@@ -44,20 +44,18 @@ jobs:
 
       - name: Generate Deterministic Permanent Signing Keystore
         run: |
-          pip install cryptography -q
+          pip install cryptography sympy -q
           python3 - << 'EOF'
-          import datetime, hashlib, random, subprocess, os
+          import datetime, hashlib, random, os
+          from sympy import nextprime
           from cryptography import x509
           from cryptography.x509.oid import NameOID
           from cryptography.hazmat.primitives import hashes, serialization
           from cryptography.hazmat.primitives.asymmetric import rsa
 
-          # Deterministic PRNG seeded with fixed project string so the RSA key is 100% identical on every run!
           seed_bytes = hashlib.sha512(b"ShahnamehApp_Permanent_Signing_Key_2026_Iran_Ferdowsi").digest()
           rng = random.Random(int.from_bytes(seed_bytes, "big"))
 
-          # Generate deterministic RSA-2048 components
-          from sympy import nextprime
           p = nextprime(rng.getrandbits(1024) | (1 << 1023) | 1)
           q = nextprime(rng.getrandbits(1024) | (1 << 1023) | 1)
           n = p * q
@@ -78,7 +76,6 @@ jobs:
               x509.NameAttribute(NameOID.COMMON_NAME, "Shahnameh Ferdowsi"),
           ])
 
-          # Fixed dates so the X.509 certificate bytes & SHA-256 fingerprint never change!
           not_before = datetime.datetime(2025, 1, 1, 0, 0, 0, tzinfo=datetime.timezone.utc)
           not_after = datetime.datetime(2060, 1, 1, 0, 0, 0, tzinfo=datetime.timezone.utc)
 
@@ -104,7 +101,6 @@ jobs:
           with open("android/app/release-key.p12", "wb") as f:
               f.write(p12_bytes)
 
-          # Configure build.gradle.kts
           kts_path = "android/app/build.gradle.kts"
           if os.path.exists(kts_path):
               with open(kts_path, "r") as f:
