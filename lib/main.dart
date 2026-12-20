@@ -19,7 +19,7 @@ class ShahnamehApp extends StatefulWidget {
 
 class _ShahnamehAppState extends State<ShahnamehApp> {
   bool isDarkMode = false;
-  double fontSize = 18.0;
+  double fontSize = 19.0;
 
   @override
   void initState() {
@@ -31,7 +31,7 @@ class _ShahnamehAppState extends State<ShahnamehApp> {
     final prefs = await SharedPreferences.getInstance();
     setState(() {
       isDarkMode = prefs.getBool('isDarkMode') ?? false;
-      fontSize = prefs.getDouble('fontSize') ?? 18.0;
+      fontSize = prefs.getDouble('fontSize') ?? 19.0;
     });
   }
 
@@ -53,11 +53,10 @@ class _ShahnamehAppState extends State<ShahnamehApp> {
 
   @override
   Widget build(BuildContext context) {
-    // تم سنتی کاغذی و فیروزه‌ای شاهانه (روز)
     final lightTheme = ThemeData(
       brightness: Brightness.light,
-      primaryColor: const Color(0xFF1B4F72), // لاجوردی ایرانی
-      scaffoldBackgroundColor: const Color(0xFFFAF6EE), // کاغذ کاهی اصیل
+      primaryColor: const Color(0xFF1B4F72),
+      scaffoldBackgroundColor: const Color(0xFFFAF6EE),
       cardColor: Colors.white,
       appBarTheme: const AppBarTheme(
         backgroundColor: Color(0xFF1B4F72),
@@ -67,13 +66,12 @@ class _ShahnamehAppState extends State<ShahnamehApp> {
       ),
       colorScheme: ColorScheme.fromSeed(
         seedColor: const Color(0xFF1B4F72),
-        secondary: const Color(0xFFB7950B), // طلایی تذهیب
+        secondary: const Color(0xFFB7950B),
         brightness: Brightness.light,
       ),
       useMaterial3: true,
     );
 
-    // تم شب (تاریک و چشم‌نواز برای مطالعه شبانه)
     final darkTheme = ThemeData(
       brightness: Brightness.dark,
       primaryColor: const Color(0xFF154360),
@@ -159,6 +157,78 @@ class StorySection {
   }
 }
 
+// فرهنگ اختصاصی واژگان و ترکیبات کهن شاهنامه (اولویت اول بر لغت‌نامه‌های عمومی)
+const Map<String, String> shahnamehLiteraryGlossary = {
+  'زو': 'مخفف «از او» (در ادبیات حماسی و کهن فارسی)',
+  'کزو': 'مخفف «که از او»',
+  'وزو': 'مخفف «و از او»',
+  'بدو': 'مخفف «به او»',
+  'کجا': 'در شاهنامه اغلب به معنی «که» به کار می‌رود',
+  'همی': 'نشانه استمرار فعل (معادل «می» امروزی)',
+  'مر': 'حرف اضافه تأکید (معمولاً همراه با «را» می‌آید و معنی اضافی ندارد)',
+  'ایدون': 'این‌چنین، این‌گونه، اکنون',
+  'ایدر': 'اینجا، در این مکان',
+  'اندر': 'در، داخل، درون',
+  'ابا': 'با، به همراه',
+  'ابر': 'بر، بر روی (و همچنین به معنی ابر آسمان)',
+  'بیار': 'مخفف «بیاور»',
+  'بداد': 'داد، بخشید، عطا کرد',
+  'ببود': 'بود، شد، قرار گرفت',
+  'بگفت': 'گفت، سخن راند',
+  'بشد': 'رفت، حرکت کرد (در فارسی کهن «شدن» به معنی رفتن است)',
+  'نیوشنده': 'شنونده، گوش‌دهنده، پندپذیر',
+  'نیوشیدن': 'گوش دادن، شنیدن و پذیرفتن',
+  'برخورد': 'بهره ببرد، سود ببرد، بهره‌مند شود',
+  'خرد': 'عقل، دانش، بینش و نیروی تشخیص نیک و بد',
+  'گیتی': 'جهان، دنیا، روزگار',
+  'سپهر': 'آسمان، فلک، چرخ گردون',
+  'کیوان': 'سیاره زحل (بلندترین فلک در نجوم قدیم)',
+  'ناهید': 'سیاره زهره',
+  'مهر': 'خورشید؛ همچنین به معنی محبت و پیمان',
+  'فر': 'شکوه و جلال ایزدی که به پادشاهان دادگر می‌رسد',
+  'فره': 'شکوه و نور ایزدی',
+  'یل': 'پهلوان، دلاور، جنگجوی بزرگ',
+  'گرد': 'پهلوان، دلیر (با ضمه گاف)',
+  'گبر': 'زره جنگی، خفتان',
+  'خفتان': 'جامه جنگی ضخیم که زیر زره می‌پوشیدند',
+  'تیغ': 'شمشیر برنده',
+  'سنان': 'سرنیزه',
+  'گurz': 'گرز، سلاح سنگین پهلوانان',
+  'گرز': 'سلاح سنگین و سرگرد پهلوانان',
+  'رخش': 'نام اسب افسانه‌ای و وفادار رستم',
+  'سیمرغ': 'پرنده افسانه‌ای و خردمند ساکن البرزکوه که زال را پرورد',
+  'موبد': 'دانشمند و روحانی زرتشتی، مشاور خردمند پادشاه',
+  'درفش': 'پرچم، علم سپاه',
+  'اختر': 'ستاره؛ همچنین به معنی بخت و اقبال',
+  'نژاد': 'اصل و نسب، تبار',
+  'گوهر': 'ذات و سرشت؛ سنگ قیمتی',
+  'داد': 'عدالت، انصاف، قانون',
+  'بیداد': 'ظلم، ستم، بی‌عدالتی',
+  'آز': 'طمع، حرص و زیاده‌خواهی',
+  'ننگ': 'عار، رسوایی، بی‌آبرویی',
+  'نام': 'آوازه نیک، شهرت و افتخار',
+  'رزم': 'جنگ، نبرد',
+  'بزم': 'مجلس جشن، شادی و مهمانی',
+  'شهریار': 'پادشاه بزرگ',
+  'خسرو': 'پادشاه نیک‌نام',
+  'ار': 'مخفف «اگر»',
+  'گر': 'مخفف «اگر»',
+  'ور': 'مخفف «و اگر»',
+  'چو': 'چون، هنگامی که، مانند',
+  'زین': 'از این؛ همچنین به معنی زین اسب',
+  'زان': 'از آن',
+  'کان': 'که آن',
+  'کاین': 'که این',
+};
+
+// حذف اعراب و حرکات (فتحه، کسره، ضمه، تشدید، تنوین، سکون) از متن شعر برای تطبیق دقیق با لغت‌نامه
+String stripDiacritics(String input) {
+  return input
+      .replaceAll(RegExp(r'[ً-ٰٟـ]'), '')
+      .replaceAll(RegExp(r'[،؛.؟!«»:()ـ\d]'), '')
+      .trim();
+}
+
 class StoryLineScreen extends StatefulWidget {
   final bool isDarkMode;
   final double fontSize;
@@ -187,7 +257,6 @@ class _StoryLineScreenState extends State<StoryLineScreen> {
   bool showOnlyBookmarks = false;
   String searchQuery = '';
 
-  // لینک فایل آپدیت آنلاین در مخزن گیت‌هاب شما (اختیاری برای افزودن یادداشت‌های جدید در آینده)
   final String onlineUpdateUrl =
       'https://raw.githubusercontent.com/animemovie629-design/Shahnameh/main/updates.json';
 
@@ -202,12 +271,18 @@ class _StoryLineScreenState extends State<StoryLineScreen> {
     bookmarkedTitles = prefs.getStringList('bookmarks') ?? [];
 
     try {
-      // ۱. بارگذاری لغت‌نامه آفلاین
       final String dictString = await rootBundle.loadString('assets/dictionary.json');
       final Map<String, dynamic> dictJson = json.decode(dictString);
-      dictionary = dictJson.map((key, value) => MapEntry(key, value.toString()));
+      // نرمال‌سازی کلیدهای لغت‌نامه بدون اعراب
+      dictJson.forEach((key, value) {
+        final cleanKey = stripDiacritics(key);
+        if (cleanKey.isNotEmpty) {
+          dictionary[cleanKey] = value.toString();
+        }
+      });
+      // تزریق واژگان ادبی شاهنامه با اولویت بالا
+      dictionary.addAll(shahnamehLiteraryGlossary);
 
-      // ۲. بارگذاری متن کامل شاهنامه آفلاین
       final String jsonString = await rootBundle.loadString('assets/shahnameh.json');
       final List<dynamic> jsonList = json.decode(jsonString);
       final loaded = jsonList.map((e) => StorySection.fromJson(e)).toList();
@@ -218,7 +293,6 @@ class _StoryLineScreenState extends State<StoryLineScreen> {
         isLoading = false;
       });
 
-      // ۳. بررسی آپدیت آنلاین در پس‌زمینه (اگر اینترنت وصل باشد)
       _checkOnlineUpdates();
     } catch (e) {
       setState(() {
@@ -235,7 +309,7 @@ class _StoryLineScreenState extends State<StoryLineScreen> {
         if (data['dictionary'] != null) {
           Map<String, dynamic> newWords = data['dictionary'];
           setState(() {
-            newWords.forEach((k, v) => dictionary[k] = v.toString());
+            newWords.forEach((k, v) => dictionary[stripDiacritics(k)] = v.toString());
           });
         }
         if (data['scholarNotes'] != null) {
@@ -245,9 +319,7 @@ class _StoryLineScreenState extends State<StoryLineScreen> {
           });
         }
       }
-    } catch (_) {
-      // در صورت نبود اینترنت یا نبود فایل آپدیت، برنامه کاملاً آفلاین ادامه می‌دهد
-    }
+    } catch (_) {}
   }
 
   void _applyFilters() {
@@ -364,7 +436,6 @@ class _StoryLineScreenState extends State<StoryLineScreen> {
       ),
       body: Column(
         children: [
-          // نوار جستجو
           Padding(
             padding: const EdgeInsets.fromLTRB(14, 12, 14, 8),
             child: TextField(
@@ -512,27 +583,36 @@ class _StoryDetailScreenState extends State<StoryDetailScreen> {
     currentDarkMode = widget.isDarkMode;
   }
 
-  // جستجوی هوشمند ریشه کلمه در لغت‌نامه (حذف پیشوندها و پسوندهای رایج فارسی مثل می، ب، ی، ها، را)
   String? _lookupWord(String rawWord) {
-    String clean = rawWord.replaceAll(RegExp(r'[،؛.؟!«»:()ـ]'), '').trim();
+    String clean = stripDiacritics(rawWord);
     if (clean.isEmpty) return null;
 
-    if (widget.dictionary.containsKey(clean)) return widget.dictionary[clean];
+    // اولویت اول: واژه‌نامه اختصاصی ادبیات شاهنامه
+    if (shahnamehLiteraryGlossary.containsKey(clean)) {
+      return shahnamehLiteraryGlossary[clean];
+    }
 
-    // حذف پسوندهای جمع و نکره و مفعولی
+    // اولویت دوم: لغت‌نامه جامع معین و دهخدا
+    if (widget.dictionary.containsKey(clean)) {
+      return widget.dictionary[clean];
+    }
+
+    // بررسی ریشه بدون پسوندهای رایج
     final suffixes = ['ها', 'ان', 'را', 'اش', 'ام', 'ات', 'ی', 'تر', 'ترین'];
     for (var suf in suffixes) {
       if (clean.endsWith(suf) && clean.length > suf.length + 2) {
         String stem = clean.substring(0, clean.length - suf.length);
+        if (shahnamehLiteraryGlossary.containsKey(stem)) return shahnamehLiteraryGlossary[stem];
         if (widget.dictionary.containsKey(stem)) return widget.dictionary[stem];
       }
     }
 
-    // حذف پیشوندهای فعلی و صفتی
+    // بررسی ریشه بدون پیشوندهای فعلی
     final prefixes = ['نمی', 'می', 'بی', 'نا', 'ب', 'ن'];
     for (var pre in prefixes) {
       if (clean.startsWith(pre) && clean.length > pre.length + 2) {
         String stem = clean.substring(pre.length);
+        if (shahnamehLiteraryGlossary.containsKey(stem)) return shahnamehLiteraryGlossary[stem];
         if (widget.dictionary.containsKey(stem)) return widget.dictionary[stem];
       }
     }
@@ -541,7 +621,7 @@ class _StoryDetailScreenState extends State<StoryDetailScreen> {
   }
 
   void _showWordDefinition(String rawWord) {
-    final cleanWord = rawWord.replaceAll(RegExp(r'[،؛.؟!«»:()ـ]'), '').trim();
+    final cleanWord = stripDiacritics(rawWord);
     final definition = _lookupWord(cleanWord);
 
     showModalBottomSheet(
@@ -619,17 +699,28 @@ class _StoryDetailScreenState extends State<StoryDetailScreen> {
     if (v.meaning.isNotEmpty) return v.meaning;
     final allWords = '${v.firstHemistich} ${v.secondHemistich}'.split(' ');
     List<String> hints = [];
-    // کلمات بسیار رایج که نیازی به نمایش در راهنمای زیر بیت ندارند
-    const stopWords = {'به', 'از', 'در', 'با', 'که', 'را', 'این', 'آن', 'بر', 'تا', 'شد', 'بود', 'کرد', 'گفت', 'همه', 'هر', 'یک', 'دو'};
+
+    // فهرست کلمات دستوری و روزمره که نیازی به توضیح زیر بیت ندارند تا معانی بی‌ربط نمایش داده نشود
+    const commonWords = {
+      'به', 'از', 'در', 'با', 'که', 'را', 'این', 'آن', 'بر', 'تا', 'شد', 'بود',
+      'کرد', 'گفت', 'همه', 'هر', 'یک', 'دو', 'سه', 'چهار', 'پنج', 'ده', 'صد',
+      'هزار', 'ما', 'شما', 'او', 'ایشان', 'من', 'تو', 'چه', 'چون', 'اگر', 'یا',
+      'نه', 'نیست', 'هست', 'دارد', 'داری', 'دارم', 'کن', 'کنون', 'اکنون', 'باز',
+      'پیش', 'پس', 'زیر', 'بالا', 'سر', 'دست', 'پای', 'چشم', 'گوش', 'دل', 'جان',
+      'تن', 'مرد', 'زن', 'پسر', 'دختر', 'پدر', 'مادر', 'شاه', 'نام', 'روز', 'شب',
+      'سال', 'ماه', 'زمین', 'آب', 'آتش', 'باد', 'خاک', 'کوه', 'دشت', 'راه', 'کار',
+      'سخن', 'بهتر', 'بدتر', 'بسیار', 'اندک', 'همی', 'اندر', 'ابا', 'ابر', 'مر'
+    };
 
     for (var w in allWords) {
-      final clean = w.replaceAll(RegExp(r'[،؛.؟!«»:()ـ]'), '').trim();
-      if (clean.length > 2 && !stopWords.contains(clean)) {
+      final clean = stripDiacritics(w);
+      if (clean.length >= 2 && !commonWords.contains(clean)) {
         final def = _lookupWord(clean);
         if (def != null && !hints.any((h) => h.startsWith('$clean:'))) {
-          // کوتاه کردن معنی برای نمایش تمیز زیر بیت
-          final shortDef = def.split('،').take(2).join('،');
-          hints.add('$clean: $shortDef');
+          final shortDef = def.split(RegExp(r'[؛|]')).first.trim();
+          if (shortDef.length <= 55) {
+            hints.add('$clean: $shortDef');
+          }
         }
       }
     }
@@ -702,7 +793,7 @@ class _StoryDetailScreenState extends State<StoryDetailScreen> {
         title: Text(widget.story.title, style: const TextStyle(fontSize: 15)),
         actions: [
           IconButton(
-            tooltip: 'نمایش/مخفی کردن معنی واژگان زیر بیت',
+            tooltip: 'نمایش/مخفی کردن راهنمای واژگان',
             icon: Icon(showMeanings ? Icons.subtitles : Icons.subtitles_off),
             onPressed: () {
               setState(() {
@@ -724,7 +815,6 @@ class _StoryDetailScreenState extends State<StoryDetailScreen> {
           if (index == 0) {
             return Column(
               children: [
-                // کادر تذهیب شده نگاه شاهنامه‌پژوهان
                 Container(
                   padding: const EdgeInsets.all(16),
                   margin: const EdgeInsets.only(bottom: 14),
@@ -767,7 +857,7 @@ class _StoryDetailScreenState extends State<StoryDetailScreen> {
                 const Padding(
                   padding: EdgeInsets.only(bottom: 10),
                   child: Text(
-                    '✨ روی هر واژه ضربه بزنید تا معنی کامل آن نمایش داده شود',
+                    '✨ روی هر واژه ضربه بزنید تا معنی ادبی آن نمایش داده شود',
                     textAlign: TextAlign.center,
                     style: TextStyle(fontSize: 12, color: Colors.grey),
                   ),
@@ -801,7 +891,7 @@ class _StoryDetailScreenState extends State<StoryDetailScreen> {
                       verseMeaning,
                       textAlign: TextAlign.center,
                       style: TextStyle(
-                        fontSize: (currentFontSize - 4.5).clamp(12.0, 20.0),
+                        fontSize: (currentFontSize - 5.0).clamp(12.0, 19.0),
                         height: 1.6,
                         color: isDark ? Colors.amber.shade200 : const Color(0xFF7E5109),
                       ),
