@@ -1,4 +1,6 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_localizations/flutter_localizations.dart';
 
 void main() {
@@ -45,6 +47,14 @@ class Verse {
     required this.secondHemistich,
     required this.meaning,
   });
+
+  factory Verse.fromJson(Map<String, dynamic> json) {
+    return Verse(
+      firstHemistich: json['m1'] ?? '',
+      secondHemistich: json['m2'] ?? '',
+      meaning: json['meaning'] ?? '',
+    );
+  }
 }
 
 class StorySection {
@@ -59,8 +69,20 @@ class StorySection {
     required this.scholarNote,
     required this.verses,
   });
+
+  factory StorySection.fromJson(Map<String, dynamic> json) {
+    var list = json['verses'] as List? ?? [];
+    List<Verse> verseList = list.map((i) => Verse.fromJson(i)).toList();
+    return StorySection(
+      title: json['title'] ?? '',
+      era: json['era'] ?? '',
+      scholarNote: json['scholarNote'] ?? '',
+      verses: verseList,
+    );
+  }
 }
 
+// لغت‌نامه واژگان کلیدی شاهنامه
 final Map<String, String> dictionary = {
   'خداوند': 'صاحب، مالک، آفریننده',
   'خرد': 'عقل، دانش، اندیشه',
@@ -74,102 +96,178 @@ final Map<String, String> dictionary = {
   'سپهر': 'آسمان، فلک',
   'کیوان': 'سیاره زحل',
   'ناهید': 'سیاره زهره',
-  'مهر': 'خورشید، محبت',
+  'مهر': 'خورشید، محبت، پیمان',
   'تندباد': 'باد شدید و طوفانی',
-  'ترنج': 'میوه‌ای خوشبو شبیه بالنگ (کنایه از جوانی و زیبایی)',
+  'ترنج': 'میوه‌ای خوشبو شبیه بالنگ (کنایه از جوانی)',
   'ستمکاره': 'ظالم، ستمگر',
   'دادگر': 'عادل، انصاف‌دهنده',
   'هنرمند': 'باکمال، دانا، بافضیلت',
+  'یل': 'پهلوان، دلاور، شجاع',
+  'خفتان': 'جامه جنگی، زره',
+  'گبر': 'زره جنگی، خفتان',
+  'تیغ': 'شمشیر',
+  'سنان': 'سرنیزه',
+  'کمان': 'تیرانداز، قوس',
+  'رخش': 'نام اسب وفادار رستم',
+  'سیمرغ': 'پرنده افسانه‌ای و دانا در البرزکوه',
+  'زال': 'پدر رستم و پسر سام',
+  'کیخسرو': 'پادشاه دادگر و آرمانی کیانی',
+  'فریدون': 'پادشاه دادگر که ضحاک را شکست داد',
+  'ضحاک': 'پادشاه ستمگر ماردوش',
+  'کاوه': 'آهنگر دادخواهی که علیه ضحاک قیام کرد',
+  'درفش': 'پرچم، علم',
+  'موبد': 'دانشمند و روحانی زرتشتی، وزیر دانا',
+  'شهریار': 'پادشاه بزرگ',
+  'تاج': 'افسر پادشاهی',
+  'تخت': 'اورنگ پادشاهی',
+  'سپاه': 'لشکر، ارتش',
+  'رزم': 'جنگ، نبرد',
+  'بزم': 'مهمانی، جشن و شادی',
+  'نژاد': 'اصل و نسب، تبار',
+  'گوهر': 'اصل و ذات، سنگ قیمتی',
+  'فر': 'شکوه و جلال ایزدی',
+  'ایزد': 'خداوند، فرشته',
+  'اهریمن': 'شیطان، نماد بدی و تاریکی',
 };
 
-final List<StorySection> shahnamehStories = [
-  StorySection(
-    title: '۱. آغاز کتاب (ستایش خرد)',
-    era: 'پیشگفتار',
-    scholarNote:
-        'شاهنامه‌پژوهان (مانند دکتر اسلامی ندوشن و خالقی مطلق) اشاره می‌کنند که فردوسی برخلاف سنت رایج که کتاب را با ستایش پادشاه آغاز می‌کردند، اثر خود را با نام خدا و بلافاصله پس از آن «ستایش خرد» شروع می‌کند که نشان‌دهنده جهان‌بینی خردگرایانه اوست.',
-    verses: [
-      Verse(
-        firstHemistich: 'به نام خداوند جان و خرد',
-        secondHemistich: 'کزین برتر اندیشه برنگذرد',
-        meaning: 'آغاز می‌کنم به نام آفریننده جان و عقل، که فکر و اندیشه انسان از او بالاتر نمی‌تواند برود.',
-      ),
-      Verse(
-        firstHemistich: 'خداوند نام و خداوند جای',
-        secondHemistich: 'خداوند روزی‌ده رهنمای',
-        meaning: 'او صاحب نام و مکان است و روزی‌دهنده و راهنمای همه موجودات است.',
-      ),
-      Verse(
-        firstHemistich: 'خداوند کیوان و گردان سپهر',
-        secondHemistich: 'فروزنده ماه و ناهید و مهر',
-        meaning: 'آفریننده سیاره زحل و آسمان چرخان، و روشن‌کننده ماه و زهره و خورشید است.',
-      ),
-    ],
-  ),
-  StorySection(
-    title: '۲. داستان رستم و سهراب (آغاز نبرد)',
-    era: 'دوره پهلوانی',
-    scholarNote:
-        'تراژدی رستم و سهراب یکی از شاهکارهای ادبیات جهان است. پژوهشگران معتقدند این داستان نماد تقابل نسل قدیم (سنت و حفظ وضع موجود) و نسل جدید (آرمان‌گرایی و تغییر) است که به دلیل نشناختن یکدیگر به فاجعه ختم می‌شود.',
-    verses: [
-      Verse(
-        firstHemistich: 'اگر تندبادی برآید ز کنج',
-        secondHemistich: 'به خاک افکند نارسیده ترنج',
-        meaning: 'اگر باد تندی از گوشه‌ای بوزد، میوه ترنج نارس را پیش از رسیدن به زمین می‌اندازد (کنایه از مرگ جوانان).',
-      ),
-      Verse(
-        firstHemistich: 'ستمکاره خوانیمش ار دادگر',
-        secondHemistich: 'هنرمند دانیمش ار بی‌هنر',
-        meaning: 'آیا این سرنوشت را ظالم بدانیم یا عادل؟ باهوش بدانیم یا بی‌تدبیر؟',
-      ),
-    ],
-  ),
-];
+// معانی اختصاصی برای ابیات مشهور
+final Map<String, String> famousMeanings = {
+  'به نام خداوند جان و خرد': 'آغاز می‌کنم به نام آفریننده جان و عقل، که فکر و اندیشه انسان از او بالاتر نمی‌رود.',
+  'خداوند نام و خداوند جای': 'او صاحب نام و مکان است و روزی‌دهنده و راهنمای همه موجودات است.',
+  'خداوند کیوان و گردان سپهر': 'آفریننده سیاره زحل و آسمان چرخان، و روشن‌کننده ماه و زهره و خورشید است.',
+  'اگر تندبادی برآید ز کنج': 'اگر باد تندی از گوشه‌ای بوزد، میوه ترنج نارس را پیش از رسیدن به زمین می‌اندازد.',
+};
 
-class StoryLineScreen extends StatelessWidget {
+class StoryLineScreen extends StatefulWidget {
   const StoryLineScreen({super.key});
+
+  @override
+  State<StoryLineScreen> createState() => _StoryLineScreenState();
+}
+
+class _StoryLineScreenState extends State<StoryLineScreen> {
+  List<StorySection> allStories = [];
+  List<StorySection> filteredStories = [];
+  bool isLoading = true;
+  String searchQuery = '';
+
+  @override
+  void initState() {
+    super.initState();
+    _loadShahnamehData();
+  }
+
+  Future<void> _loadShahnamehData() async {
+    try {
+      final String jsonString = await rootBundle.loadString('assets/shahnameh.json');
+      final List<dynamic> jsonList = json.decode(jsonString);
+      final loaded = jsonList.map((e) => StorySection.fromJson(e)).toList();
+      setState(() {
+        allStories = loaded;
+        filteredStories = loaded;
+        isLoading = false;
+      });
+    } catch (e) {
+      setState(() {
+        isLoading = false;
+      });
+    }
+  }
+
+  void _filterStories(String query) {
+    setState(() {
+      searchQuery = query;
+      if (query.isEmpty) {
+        filteredStories = allStories;
+      } else {
+        filteredStories = allStories
+            .where((story) =>
+                story.title.contains(query) ||
+                story.era.contains(query))
+            .toList();
+      }
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('شاهنامه فردوسی (خط داستانی)')),
-      body: ListView.builder(
-        padding: const EdgeInsets.all(16),
-        itemCount: shahnamehStories.length,
-        itemBuilder: (context, index) {
-          final story = shahnamehStories[index];
-          return Card(
-            elevation: 3,
-            margin: const EdgeInsets.only(bottom: 16),
-            color: Colors.white,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-            child: ListTile(
-              contentPadding: const EdgeInsets.all(16),
-              leading: CircleAvatar(
-                backgroundColor: const Color(0xFF8D6E63),
-                foregroundColor: Colors.white,
-                child: Text('${index + 1}'),
+      appBar: AppBar(
+        title: Text('شاهنامه فردوسی (${allStories.length} بخش)'),
+      ),
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(12.0),
+            child: TextField(
+              onChanged: _filterStories,
+              decoration: InputDecoration(
+                hintText: 'جستجوی داستان (مثلاً: رستم، سهراب، سیاوش، ضحاک...)',
+                prefixIcon: const Icon(Icons.search, color: Colors.brown),
+                filled: true,
+                fillColor: Colors.white,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide(color: Colors.brown.shade200),
+                ),
               ),
-              title: Text(
-                story.title,
-                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
-              ),
-              subtitle: Padding(
-                padding: const EdgeInsets.only(top: 6),
-                child: Text('بخش: ${story.era}', style: TextStyle(color: Colors.brown[700])),
-              ),
-              trailing: const Icon(Icons.arrow_forward_ios, size: 18),
-              onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => StoryDetailScreen(story: story),
-                  ),
-                );
-              },
             ),
-          );
-        },
+          ),
+          Expanded(
+            child: isLoading
+                ? const Center(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        CircularProgressIndicator(color: Colors.brown),
+                        SizedBox(height: 16),
+                        Text('در حال بارگذاری گنجینه شاهنامه...'),
+                      ],
+                    ),
+                  )
+                : ListView.builder(
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                    itemCount: filteredStories.length,
+                    itemBuilder: (context, index) {
+                      final story = filteredStories[index];
+                      return Card(
+                        elevation: 2,
+                        margin: const EdgeInsets.only(bottom: 12),
+                        color: Colors.white,
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                        child: ListTile(
+                          contentPadding: const EdgeInsets.all(14),
+                          leading: CircleAvatar(
+                            backgroundColor: const Color(0xFF8D6E63),
+                            foregroundColor: Colors.white,
+                            child: Text('${index + 1}', style: const TextStyle(fontSize: 12)),
+                          ),
+                          title: Text(
+                            story.title,
+                            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                          ),
+                          subtitle: Padding(
+                            padding: const EdgeInsets.only(top: 6),
+                            child: Text(
+                              'تعداد ابیات: ${story.verses.length} بیت',
+                              style: TextStyle(color: Colors.brown[700], fontSize: 13),
+                            ),
+                          ),
+                          trailing: const Icon(Icons.arrow_forward_ios, size: 16),
+                          onTap: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => StoryDetailScreen(story: story),
+                              ),
+                            );
+                          },
+                        ),
+                      );
+                    },
+                  ),
+          ),
+        ],
       ),
     );
   }
@@ -214,7 +312,7 @@ class _StoryDetailScreenState extends State<StoryDetailScreen> {
               ),
               const Divider(height: 24),
               Text(
-                definition ?? 'معنی این واژه در لغت‌نامه نمونه ثبت نشده است. (آماده اتصال به دیتابیس دهخدا/معین)',
+                definition ?? 'این واژه در فرهنگ لغت پایه ثبت نشده است. می‌توانید معنی آن را در فرهنگ دهخدا یا معین بررسی کنید.',
                 style: const TextStyle(fontSize: 16, height: 1.6),
               ),
               const SizedBox(height: 16),
@@ -232,6 +330,7 @@ class _StoryDetailScreenState extends State<StoryDetailScreen> {
       spacing: 6,
       children: words.map((word) {
         final cleanWord = word.replaceAll(RegExp(r'[،؛.؟!«»:]'), '');
+        final hasDef = dictionary.containsKey(cleanWord);
         return GestureDetector(
           onTap: () => _showWordDefinition(word),
           child: Container(
@@ -239,9 +338,7 @@ class _StoryDetailScreenState extends State<StoryDetailScreen> {
             decoration: BoxDecoration(
               border: Border(
                 bottom: BorderSide(
-                  color: dictionary.containsKey(cleanWord)
-                      ? Colors.brown.withValues(alpha: 0.4)
-                      : Colors.transparent,
+                  color: hasDef ? Colors.brown.withValues(alpha: 0.5) : Colors.transparent,
                   width: 1.5,
                 ),
               ),
@@ -260,14 +357,34 @@ class _StoryDetailScreenState extends State<StoryDetailScreen> {
     );
   }
 
+  String _getMeaningForVerse(Verse v) {
+    if (v.meaning.isNotEmpty) return v.meaning;
+    if (famousMeanings.containsKey(v.firstHemistich)) {
+      return famousMeanings[v.firstHemistich]!;
+    }
+    // استخراج خودکار واژگان دشوار موجود در بیت برای کمک به درک سریع بیت
+    final allWords = '${v.firstHemistich} ${v.secondHemistich}'.split(' ');
+    List<String> hints = [];
+    for (var w in allWords) {
+      final clean = w.replaceAll(RegExp(r'[،؛.؟!«»:]'), '').trim();
+      if (dictionary.containsKey(clean) && !hints.any((h) => h.startsWith('$clean:'))) {
+        hints.add('$clean: ${dictionary[clean]}');
+      }
+    }
+    if (hints.isNotEmpty) {
+      return 'راهنمای واژگان بیت ← ${hints.join(' | ')}';
+    }
+    return '';
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.story.title, style: const TextStyle(fontSize: 16)),
+        title: Text(widget.story.title, style: const TextStyle(fontSize: 15)),
         actions: [
           IconButton(
-            tooltip: 'نمایش/مخفی کردن معنی ابیات',
+            tooltip: 'نمایش/مخفی کردن معنی و راهنما',
             icon: Icon(showMeanings ? Icons.visibility : Icons.visibility_off),
             onPressed: () {
               setState(() {
@@ -277,77 +394,86 @@ class _StoryDetailScreenState extends State<StoryDetailScreen> {
           )
         ],
       ),
-      body: ListView(
+      body: ListView.builder(
         padding: const EdgeInsets.all(16),
-        children: [
-          Container(
-            padding: const EdgeInsets.all(16),
-            margin: const EdgeInsets.only(bottom: 20),
-            decoration: BoxDecoration(
-              color: const Color(0xFFEFEBE9),
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: const Color(0xFFBCAAA4)),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+        itemCount: widget.story.verses.length + 1,
+        itemBuilder: (context, index) {
+          if (index == 0) {
+            return Column(
               children: [
-                const Row(
-                  children: [
-                    Icon(Icons.history_edu, color: Color(0xFF4E342E)),
-                    SizedBox(width: 8),
-                    Text(
-                      'نگاه شاهنامه‌پژوهان به این داستان',
-                      style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: Color(0xFF4E342E)),
-                    ),
-                  ],
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  margin: const EdgeInsets.only(bottom: 16),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFEFEBE9),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: const Color(0xFFBCAAA4)),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Row(
+                        children: [
+                          Icon(Icons.history_edu, color: Color(0xFF4E342E)),
+                          SizedBox(width: 8),
+                          Text(
+                            'نگاه شاهنامه‌پژوهان به این بخش',
+                            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: Color(0xFF4E342E)),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        widget.story.scholarNote,
+                        style: const TextStyle(fontSize: 14, height: 1.7, color: Colors.black87),
+                      ),
+                    ],
+                  ),
                 ),
-                const SizedBox(height: 8),
-                Text(
-                  widget.story.scholarNote,
-                  style: const TextStyle(fontSize: 14, height: 1.7, color: Colors.black87),
+                const Padding(
+                  padding: EdgeInsets.only(bottom: 12),
+                  child: Text(
+                    '💡 روی کلمات خط‌دار ضربه بزنید تا معنی لغت باز شود:',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(fontSize: 12, color: Colors.grey),
+                  ),
                 ),
               ],
-            ),
-          ),
-          const Padding(
-            padding: EdgeInsets.only(bottom: 12),
-            child: Text(
-              '💡 روی هر کلمه در ابیات ضربه بزنید تا معنی آن نمایش داده شود:',
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 12, color: Colors.grey),
-            ),
-          ),
-          ...widget.story.verses.map((verse) {
-            return Card(
-              margin: const EdgeInsets.only(bottom: 16),
-              elevation: 2,
-              color: Colors.white,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  children: [
-                    _buildInteractiveHemistich(verse.firstHemistich),
-                    const SizedBox(height: 8),
-                    _buildInteractiveHemistich(verse.secondHemistich),
-                    if (showMeanings) ...[
-                      const Divider(height: 24, thickness: 0.8),
-                      Text(
-                        verse.meaning,
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          fontSize: 14,
-                          height: 1.6,
-                          color: Colors.brown,
-                        ),
-                      ),
-                    ]
-                  ],
-                ),
-              ),
             );
-          }),
-        ],
+          }
+
+          final verse = widget.story.verses[index - 1];
+          final verseMeaning = _getMeaningForVerse(verse);
+
+          return Card(
+            margin: const EdgeInsets.only(bottom: 14),
+            elevation: 2,
+            color: Colors.white,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                children: [
+                  _buildInteractiveHemistich(verse.firstHemistich),
+                  const SizedBox(height: 8),
+                  _buildInteractiveHemistich(verse.secondHemistich),
+                  if (showMeanings && verseMeaning.isNotEmpty) ...[
+                    const Divider(height: 22, thickness: 0.8),
+                    Text(
+                      verseMeaning,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        fontSize: 13.5,
+                        height: 1.6,
+                        color: Colors.brown,
+                      ),
+                    ),
+                  ]
+                ],
+              ),
+            ),
+          );
+        },
       ),
     );
   }
