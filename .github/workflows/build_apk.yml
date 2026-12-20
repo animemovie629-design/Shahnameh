@@ -143,7 +143,8 @@ jobs:
 
       - name: Verify APK Signature Fingerprint
         run: |
-          keytool -printcert -jarfile build/app/outputs/flutter-apk/app-release.apk | grep -E "Owner:|SHA256:"
+          APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name "apksigner" | sort -V | tail -n 1)
+          "$APKSIGNER" verify --print-certs build/app/outputs/flutter-apk/app-release.apk | grep -E "Signer #1"
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
