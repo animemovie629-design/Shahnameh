@@ -1,4 +1,4 @@
-name: Build Full Offline Shahnameh APK
+name: Build Shahnameh V3 APK (Fast Cache)
 
 on:
   push:
@@ -12,12 +12,21 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Cache Shahnameh & Dictionary Assets
+        id: cache-assets
+        uses: actions/cache@v4
+        with:
+          path: assets
+          key: shahnameh-assets-v3
+
       - name: Setup Python
+        if: steps.cache-assets.outputs.cache-hit != 'true'
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
 
-      - name: Fetch Full Shahnameh Offline Database from Ganjoor
+      - name: Fetch Full Shahnameh & Dictionary (Parallel Fast)
+        if: steps.cache-assets.outputs.cache-hit != 'true'
         run: python fetch_shahnameh.py
 
       - name: Setup Java
@@ -43,5 +52,5 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: shahnameh-full-offline-apk
+          name: shahnameh-v3-release-apk
           path: build/app/outputs/flutter-apk/app-release.apk
