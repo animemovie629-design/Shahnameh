@@ -2,11 +2,10 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_localizations/flutter_localizations.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:http/http.dart' as http;
+import 'package:shared_preferences/shared_preferences.dart';
 
-void main() async {
-  WidgetsFlutterBinding.ensureInitialized();
+void main() {
   runApp(const ShahnamehApp());
 }
 
@@ -18,8 +17,8 @@ class ShahnamehApp extends StatefulWidget {
 }
 
 class _ShahnamehAppState extends State<ShahnamehApp> {
-  bool isDarkMode = false;
-  double fontSize = 19.0;
+  bool _isDarkMode = false;
+  double _fontSize = 18.0;
 
   @override
   void initState() {
@@ -30,63 +29,49 @@ class _ShahnamehAppState extends State<ShahnamehApp> {
   Future<void> _loadSettings() async {
     final prefs = await SharedPreferences.getInstance();
     setState(() {
-      isDarkMode = prefs.getBool('isDarkMode') ?? false;
-      fontSize = prefs.getDouble('fontSize') ?? 19.0;
+      _isDarkMode = prefs.getBool('isDarkMode') ?? false;
+      _fontSize = prefs.getDouble('fontSize') ?? 18.0;
     });
   }
 
-  Future<void> _toggleTheme(bool val) async {
+  Future<void> _toggleTheme(bool value) async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool('isDarkMode', val);
-    setState(() {
-      isDarkMode = val;
-    });
+    await prefs.setBool('isDarkMode', value);
+    setState(() => _isDarkMode = value);
   }
 
-  Future<void> _changeFontSize(double val) async {
+  Future<void> _changeFontSize(double value) async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setDouble('fontSize', val);
-    setState(() {
-      fontSize = val;
-    });
+    await prefs.setDouble('fontSize', value);
+    setState(() => _fontSize = value);
   }
 
   @override
   Widget build(BuildContext context) {
     final lightTheme = ThemeData(
       brightness: Brightness.light,
-      primaryColor: const Color(0xFF1B4F72),
-      scaffoldBackgroundColor: const Color(0xFFFAF6EE),
+      primaryColor: const Color(0xFF1B365D),
+      scaffoldBackgroundColor: const Color(0xFFFBF8F1),
       cardColor: Colors.white,
       appBarTheme: const AppBarTheme(
-        backgroundColor: Color(0xFF1B4F72),
-        foregroundColor: Color(0xFFFCF3CF),
+        backgroundColor: Color(0xFF1B365D),
+        foregroundColor: Color(0xFFF9E79F),
         centerTitle: true,
         elevation: 2,
-      ),
-      colorScheme: ColorScheme.fromSeed(
-        seedColor: const Color(0xFF1B4F72),
-        secondary: const Color(0xFFB7950B),
-        brightness: Brightness.light,
       ),
       useMaterial3: true,
     );
 
     final darkTheme = ThemeData(
       brightness: Brightness.dark,
-      primaryColor: const Color(0xFF154360),
-      scaffoldBackgroundColor: const Color(0xFF121417),
-      cardColor: const Color(0xFF1E2229),
+      primaryColor: const Color(0xFFD4AF37),
+      scaffoldBackgroundColor: const Color(0xFF12151C),
+      cardColor: const Color(0xFF1C212B),
       appBarTheme: const AppBarTheme(
-        backgroundColor: Color(0xFF1A2530),
-        foregroundColor: Color(0xFFF9E79F),
+        backgroundColor: Color(0xFF181D26),
+        foregroundColor: Color(0xFFD4AF37),
         centerTitle: true,
         elevation: 2,
-      ),
-      colorScheme: ColorScheme.fromSeed(
-        seedColor: const Color(0xFF2E86C1),
-        secondary: const Color(0xFFD4AC0D),
-        brightness: Brightness.dark,
       ),
       useMaterial3: true,
     );
@@ -101,10 +86,10 @@ class _ShahnamehAppState extends State<ShahnamehApp> {
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
-      theme: isDarkMode ? darkTheme : lightTheme,
+      theme: _isDarkMode ? darkTheme : lightTheme,
       home: StoryLineScreen(
-        isDarkMode: isDarkMode,
-        fontSize: fontSize,
+        isDarkMode: _isDarkMode,
+        fontSize: _fontSize,
         onToggleTheme: _toggleTheme,
         onChangeFontSize: _changeFontSize,
       ),
@@ -115,19 +100,40 @@ class _ShahnamehAppState extends State<ShahnamehApp> {
 class Verse {
   final String firstHemistich;
   final String secondHemistich;
-  final String meaning;
 
-  Verse({
-    required this.firstHemistich,
-    required this.secondHemistich,
-    required this.meaning,
-  });
+  Verse({required this.firstHemistich, required this.secondHemistich});
 
   factory Verse.fromJson(Map<String, dynamic> json) {
     return Verse(
       firstHemistich: json['m1'] ?? '',
       secondHemistich: json['m2'] ?? '',
-      meaning: json['meaning'] ?? '',
+    );
+  }
+}
+
+class StoryEpisode {
+  final int id;
+  final String title;
+  final String intro;
+  final String scholarAnalysis;
+  final List<Verse> verses;
+
+  StoryEpisode({
+    required this.id,
+    required this.title,
+    required this.intro,
+    required this.scholarAnalysis,
+    required this.verses,
+  });
+
+  factory StoryEpisode.fromJson(Map<String, dynamic> json) {
+    var list = (json['verses'] as List?) ?? [];
+    return StoryEpisode(
+      id: json['id'] ?? 0,
+      title: json['title'] ?? 'بخش داستان',
+      intro: json['intro'] ?? '',
+      scholarAnalysis: json['scholarAnalysis'] ?? '',
+      verses: list.map((i) => Verse.fromJson(i)).toList(),
     );
   }
 }
@@ -135,98 +141,28 @@ class Verse {
 class StorySection {
   final String title;
   final String era;
-  final String scholarNote;
-  final List<Verse> verses;
+  final String intro;
+  final String scholarEnd;
+  final List<StoryEpisode> episodes;
 
   StorySection({
     required this.title,
     required this.era,
-    required this.scholarNote,
-    required this.verses,
+    required this.intro,
+    required this.scholarEnd,
+    required this.episodes,
   });
 
   factory StorySection.fromJson(Map<String, dynamic> json) {
-    var list = json['verses'] as List? ?? [];
-    List<Verse> verseList = list.map((i) => Verse.fromJson(i)).toList();
+    var epList = (json['episodes'] as List?) ?? [];
     return StorySection(
       title: json['title'] ?? '',
-      era: json['era'] ?? '',
-      scholarNote: json['scholarNote'] ?? '',
-      verses: verseList,
+      era: json['era'] ?? 'شاهنامه',
+      intro: json['intro'] ?? '',
+      scholarEnd: json['scholarEnd'] ?? '',
+      episodes: epList.map((e) => StoryEpisode.fromJson(e)).toList(),
     );
   }
-}
-
-// فرهنگ اختصاصی واژگان و ترکیبات کهن شاهنامه (اولویت اول بر لغت‌نامه‌های عمومی)
-const Map<String, String> shahnamehLiteraryGlossary = {
-  'زو': 'مخفف «از او» (در ادبیات حماسی و کهن فارسی)',
-  'کزو': 'مخفف «که از او»',
-  'وزو': 'مخفف «و از او»',
-  'بدو': 'مخفف «به او»',
-  'کجا': 'در شاهنامه اغلب به معنی «که» به کار می‌رود',
-  'همی': 'نشانه استمرار فعل (معادل «می» امروزی)',
-  'مر': 'حرف اضافه تأکید (معمولاً همراه با «را» می‌آید و معنی اضافی ندارد)',
-  'ایدون': 'این‌چنین، این‌گونه، اکنون',
-  'ایدر': 'اینجا، در این مکان',
-  'اندر': 'در، داخل، درون',
-  'ابا': 'با، به همراه',
-  'ابر': 'بر، بر روی (و همچنین به معنی ابر آسمان)',
-  'بیار': 'مخفف «بیاور»',
-  'بداد': 'داد، بخشید، عطا کرد',
-  'ببود': 'بود، شد، قرار گرفت',
-  'بگفت': 'گفت، سخن راند',
-  'بشد': 'رفت، حرکت کرد (در فارسی کهن «شدن» به معنی رفتن است)',
-  'نیوشنده': 'شنونده، گوش‌دهنده، پندپذیر',
-  'نیوشیدن': 'گوش دادن، شنیدن و پذیرفتن',
-  'برخورد': 'بهره ببرد، سود ببرد، بهره‌مند شود',
-  'خرد': 'عقل، دانش، بینش و نیروی تشخیص نیک و بد',
-  'گیتی': 'جهان، دنیا، روزگار',
-  'سپهر': 'آسمان، فلک، چرخ گردون',
-  'کیوان': 'سیاره زحل (بلندترین فلک در نجوم قدیم)',
-  'ناهید': 'سیاره زهره',
-  'مهر': 'خورشید؛ همچنین به معنی محبت و پیمان',
-  'فر': 'شکوه و جلال ایزدی که به پادشاهان دادگر می‌رسد',
-  'فره': 'شکوه و نور ایزدی',
-  'یل': 'پهلوان، دلاور، جنگجوی بزرگ',
-  'گرد': 'پهلوان، دلیر (با ضمه گاف)',
-  'گبر': 'زره جنگی، خفتان',
-  'خفتان': 'جامه جنگی ضخیم که زیر زره می‌پوشیدند',
-  'تیغ': 'شمشیر برنده',
-  'سنان': 'سرنیزه',
-  'گurz': 'گرز، سلاح سنگین پهلوانان',
-  'گرز': 'سلاح سنگین و سرگرد پهلوانان',
-  'رخش': 'نام اسب افسانه‌ای و وفادار رستم',
-  'سیمرغ': 'پرنده افسانه‌ای و خردمند ساکن البرزکوه که زال را پرورد',
-  'موبد': 'دانشمند و روحانی زرتشتی، مشاور خردمند پادشاه',
-  'درفش': 'پرچم، علم سپاه',
-  'اختر': 'ستاره؛ همچنین به معنی بخت و اقبال',
-  'نژاد': 'اصل و نسب، تبار',
-  'گوهر': 'ذات و سرشت؛ سنگ قیمتی',
-  'داد': 'عدالت، انصاف، قانون',
-  'بیداد': 'ظلم، ستم، بی‌عدالتی',
-  'آز': 'طمع، حرص و زیاده‌خواهی',
-  'ننگ': 'عار، رسوایی، بی‌آبرویی',
-  'نام': 'آوازه نیک، شهرت و افتخار',
-  'رزم': 'جنگ، نبرد',
-  'بزم': 'مجلس جشن، شادی و مهمانی',
-  'شهریار': 'پادشاه بزرگ',
-  'خسرو': 'پادشاه نیک‌نام',
-  'ار': 'مخفف «اگر»',
-  'گر': 'مخفف «اگر»',
-  'ور': 'مخفف «و اگر»',
-  'چو': 'چون، هنگامی که، مانند',
-  'زین': 'از این؛ همچنین به معنی زین اسب',
-  'زان': 'از آن',
-  'کان': 'که آن',
-  'کاین': 'که این',
-};
-
-// حذف اعراب و حرکات (فتحه، کسره، ضمه، تشدید، تنوین، سکون) از متن شعر برای تطبیق دقیق با لغت‌نامه
-String stripDiacritics(String input) {
-  return input
-      .replaceAll(RegExp(r'[ً-ٰٟـ]'), '')
-      .replaceAll(RegExp(r'[،؛.؟!«»:()ـ\d]'), '')
-      .trim();
 }
 
 class StoryLineScreen extends StatefulWidget {
@@ -252,86 +188,64 @@ class _StoryLineScreenState extends State<StoryLineScreen> {
   List<StorySection> filteredStories = [];
   Map<String, String> dictionary = {};
   Map<String, String> onlineScholarNotes = {};
-  List<String> bookmarkedTitles = [];
+  Set<String> bookmarkedTitles = {};
   bool isLoading = true;
   bool showOnlyBookmarks = false;
   String searchQuery = '';
 
-  final String onlineUpdateUrl =
-      'https://raw.githubusercontent.com/animemovie629-design/Shahnameh/main/updates.json';
-
   @override
   void initState() {
     super.initState();
-    _initAllData();
+    _initData();
   }
 
-  Future<void> _initAllData() async {
-    final prefs = await SharedPreferences.getInstance();
-    bookmarkedTitles = prefs.getStringList('bookmarks') ?? [];
-
+  Future<void> _initData() async {
     try {
-      final String dictString = await rootBundle.loadString('assets/dictionary.json');
-      final Map<String, dynamic> dictJson = json.decode(dictString);
-      // نرمال‌سازی کلیدهای لغت‌نامه بدون اعراب
-      dictJson.forEach((key, value) {
-        final cleanKey = stripDiacritics(key);
-        if (cleanKey.isNotEmpty) {
-          dictionary[cleanKey] = value.toString();
-        }
-      });
-      // تزریق واژگان ادبی شاهنامه با اولویت بالا
-      dictionary.addAll(shahnamehLiteraryGlossary);
+      final prefs = await SharedPreferences.getInstance();
+      final savedBookmarks = prefs.getStringList('bookmarks') ?? [];
+      bookmarkedTitles = savedBookmarks.toSet();
 
-      final String jsonString = await rootBundle.loadString('assets/shahnameh.json');
-      final List<dynamic> jsonList = json.decode(jsonString);
-      final loaded = jsonList.map((e) => StorySection.fromJson(e)).toList();
+      final String shahnamehStr = await rootBundle.loadString('assets/shahnameh.json');
+      final List<dynamic> shahnamehJson = json.decode(shahnamehStr);
+      final loadedStories = shahnamehJson.map((e) => StorySection.fromJson(e)).toList();
+
+      final String dictStr = await rootBundle.loadString('assets/dictionary.json');
+      final Map<String, dynamic> dictJson = json.decode(dictStr);
+      final loadedDict = dictJson.map((k, v) => MapEntry(k, v.toString()));
 
       setState(() {
-        allStories = loaded;
-        filteredStories = loaded;
+        allStories = loadedStories;
+        filteredStories = loadedStories;
+        dictionary = loadedDict;
         isLoading = false;
       });
 
-      _checkOnlineUpdates();
+      _fetchOnlineUpdates();
     } catch (e) {
-      setState(() {
-        isLoading = false;
-      });
+      setState(() => isLoading = false);
     }
   }
 
-  Future<void> _checkOnlineUpdates() async {
+  Future<void> _fetchOnlineUpdates() async {
     try {
-      final response = await http.get(Uri.parse(onlineUpdateUrl)).timeout(const Duration(seconds: 6));
+      const updateUrl = 'https://raw.githubusercontent.com/animeir65-cmyk/Shahnameh/main/updates.json';
+      final response = await http.get(Uri.parse(updateUrl)).timeout(const Duration(seconds: 6));
       if (response.statusCode == 200) {
         final data = json.decode(utf8.decode(response.bodyBytes));
         if (data['dictionary'] != null) {
-          Map<String, dynamic> newWords = data['dictionary'];
+          final Map<String, dynamic> newWords = data['dictionary'];
           setState(() {
-            newWords.forEach((k, v) => dictionary[stripDiacritics(k)] = v.toString());
+            newWords.forEach((k, v) => dictionary[k] = v.toString());
           });
         }
         if (data['scholarNotes'] != null) {
-          Map<String, dynamic> notes = data['scholarNotes'];
+          final Map<String, dynamic> newNotes = data['scholarNotes'];
           setState(() {
-            notes.forEach((k, v) => onlineScholarNotes[k] = v.toString());
+            newNotes.forEach((k, v) => onlineScholarNotes[k] = v.toString());
           });
         }
       }
     } catch (_) {}
-  }
-
-  void _applyFilters() {
-    setState(() {
-      filteredStories = allStories.where((story) {
-        final matchesSearch = searchQuery.isEmpty ||
-            story.title.contains(searchQuery) ||
-            story.era.contains(searchQuery);
-        final matchesBookmark = !showOnlyBookmarks || bookmarkedTitles.contains(story.title);
-        return matchesSearch && matchesBookmark;
-      }).toList();
-    });
   }
 
   Future<void> _toggleBookmark(String title) async {
@@ -343,16 +257,24 @@ class _StoryLineScreenState extends State<StoryLineScreen> {
         bookmarkedTitles.add(title);
       }
     });
-    await prefs.setStringList('bookmarks', bookmarkedTitles);
+    await prefs.setStringList('bookmarks', bookmarkedTitles.toList());
     _applyFilters();
+  }
+
+  void _applyFilters() {
+    setState(() {
+      filteredStories = allStories.where((s) {
+        final matchesSearch = searchQuery.isEmpty || s.title.contains(searchQuery);
+        final matchesBookmark = !showOnlyBookmarks || bookmarkedTitles.contains(s.title);
+        return matchesSearch && matchesBookmark;
+      }).toList();
+    });
   }
 
   void _openSettingsSheet() {
     showModalBottomSheet(
       context: context,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
       builder: (context) {
         return StatefulBuilder(
           builder: (context, setModalState) {
@@ -361,14 +283,10 @@ class _StoryLineScreenState extends State<StoryLineScreen> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Text(
-                    'تنظیمات نمایش و مطالعه',
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                  ),
+                  const Text('تنظیمات نمایش و مطالعه', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
                   const Divider(height: 24),
                   SwitchListTile(
-                    title: const Text('حالت شب (Dark Mode)'),
-                    subtitle: const Text('مناسب برای مطالعه در نور کم'),
+                    title: const Text('حالت شب (مطالعه در تاریکی)'),
                     secondary: Icon(widget.isDarkMode ? Icons.dark_mode : Icons.light_mode),
                     value: widget.isDarkMode,
                     onChanged: (val) {
@@ -381,13 +299,13 @@ class _StoryLineScreenState extends State<StoryLineScreen> {
                     children: [
                       const Icon(Icons.format_size),
                       const SizedBox(width: 12),
-                      const Text('اندازه قلم اشعار:'),
+                      const Text('اندازه قلم ابیات:'),
                       Expanded(
                         child: Slider(
                           min: 14.0,
                           max: 28.0,
                           divisions: 7,
-                          label: '${widget.fontSize.round()}',
+                          label: widget.fontSize.round().toString(),
                           value: widget.fontSize,
                           onChanged: (val) {
                             widget.onChangeFontSize(val);
@@ -397,11 +315,6 @@ class _StoryLineScreenState extends State<StoryLineScreen> {
                       ),
                       Text('${widget.fontSize.round()}'),
                     ],
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    'تعداد واژگان موجود در لغت‌نامه آفلاین: ${dictionary.length} واژه',
-                    style: const TextStyle(fontSize: 12, color: Colors.grey),
                   ),
                 ],
               ),
@@ -414,13 +327,14 @@ class _StoryLineScreenState extends State<StoryLineScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = widget.isDarkMode;
+    final goldColor = widget.isDarkMode ? const Color(0xFFD4AF37) : const Color(0xFF1B365D);
+
     return Scaffold(
       appBar: AppBar(
-        title: const Text('شاهنامه فردوسی'),
+        title: const Text('شاهنامه فردوسی', style: TextStyle(fontWeight: FontWeight.bold)),
         actions: [
           IconButton(
-            tooltip: 'نشان‌شده‌ها (علاقه‌مندی‌ها)',
+            tooltip: 'نشان‌شده‌ها',
             icon: Icon(showOnlyBookmarks ? Icons.bookmark : Icons.bookmark_border),
             onPressed: () {
               showOnlyBookmarks = !showOnlyBookmarks;
@@ -428,118 +342,253 @@ class _StoryLineScreenState extends State<StoryLineScreen> {
             },
           ),
           IconButton(
-            tooltip: 'تنظیمات فونت و حالت شب',
-            icon: const Icon(Icons.tune),
+            tooltip: 'تنظیمات',
+            icon: const Icon(Icons.settings),
             onPressed: _openSettingsSheet,
           ),
         ],
       ),
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(14, 12, 14, 8),
-            child: TextField(
-              onChanged: (val) {
-                searchQuery = val;
-                _applyFilters();
-              },
-              decoration: InputDecoration(
-                hintText: 'جستجو در داستان‌ها (مثلاً: رستم، سیاوش، ضحاک...)',
-                prefixIcon: const Icon(Icons.search),
-                filled: true,
-                fillColor: isDark ? const Color(0xFF1E2229) : Colors.white,
-                contentPadding: const EdgeInsets.symmetric(vertical: 0, horizontal: 16),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
-                  borderSide: BorderSide(color: isDark ? Colors.grey.shade800 : Colors.amber.shade700),
-                ),
-              ),
-            ),
-          ),
-          Expanded(
-            child: isLoading
-                ? const Center(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        CircularProgressIndicator(),
-                        SizedBox(height: 16),
-                        Text('در حال گشودن گنجینه شاهنامه...'),
-                      ],
+      body: isLoading
+          ? const Center(child: CircularProgressIndicator())
+          : Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
+                  child: TextField(
+                    decoration: InputDecoration(
+                      hintText: 'جستجو در داستان‌های شاهنامه (مثلاً: رستم، سهراب، سیاوش)...',
+                      prefixIcon: const Icon(Icons.search),
+                      filled: true,
+                      fillColor: Theme.of(context).cardColor,
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(14),
+                        borderSide: BorderSide(color: goldColor.withOpacity(0.3)),
+                      ),
                     ),
-                  )
-                : filteredStories.isEmpty
-                    ? const Center(child: Text('داستانی با این مشخصات یافت نشد.'))
-                    : ListView.builder(
-                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-                        itemCount: filteredStories.length,
-                        itemBuilder: (context, index) {
-                          final story = filteredStories[index];
-                          final isBookmarked = bookmarkedTitles.contains(story.title);
-                          return Card(
-                            elevation: 2,
-                            margin: const EdgeInsets.only(bottom: 10),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(14),
-                              side: BorderSide(
-                                color: isDark ? Colors.white10 : const Color(0xFFD4AC0D).withValues(alpha: 0.3),
-                              ),
+                    onChanged: (val) {
+                      searchQuery = val;
+                      _applyFilters();
+                    },
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 4),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text('تعداد داستان‌ها: ${filteredStories.length}', style: const TextStyle(fontSize: 12, color: Colors.grey)),
+                      Text('واژه‌نامه فارسی: ${dictionary.length} لغت', style: const TextStyle(fontSize: 12, color: Colors.grey)),
+                    ],
+                  ),
+                ),
+                Expanded(
+                  child: ListView.builder(
+                    padding: const EdgeInsets.all(14),
+                    itemCount: filteredStories.length,
+                    itemBuilder: (context, index) {
+                      final story = filteredStories[index];
+                      final isBookmarked = bookmarkedTitles.contains(story.title);
+                      final totalVerses = story.episodes.fold<int>(0, (sum, ep) => sum + ep.verses.length);
+
+                      return Card(
+                        elevation: 2,
+                        margin: const EdgeInsets.only(bottom: 12),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14),
+                          side: BorderSide(color: goldColor.withOpacity(0.2)),
+                        ),
+                        child: ListTile(
+                          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                          leading: CircleAvatar(
+                            backgroundColor: goldColor,
+                            foregroundColor: widget.isDarkMode ? Colors.black : Colors.white,
+                            child: Text('${index + 1}', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+                          ),
+                          title: Text(story.title, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                          subtitle: Padding(
+                            padding: const EdgeInsets.only(top: 4),
+                            child: Text(
+                              '${story.episodes.length} بخش داستانی  •  $totalVerses بیت',
+                              style: const TextStyle(fontSize: 12, color: Colors.grey),
                             ),
-                            child: ListTile(
-                              contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                              leading: CircleAvatar(
-                                backgroundColor: isDark ? const Color(0xFF2E86C1) : const Color(0xFF1B4F72),
-                                foregroundColor: const Color(0xFFFCF3CF),
-                                child: Text('${index + 1}', style: const TextStyle(fontSize: 12)),
-                              ),
-                              title: Text(
-                                story.title,
-                                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15.5),
-                              ),
-                              subtitle: Padding(
-                                padding: const EdgeInsets.only(top: 4),
-                                child: Text(
-                                  '${story.verses.length} بیت',
-                                  style: TextStyle(
-                                    color: isDark ? Colors.amber.shade200 : Colors.brown.shade700,
-                                    fontSize: 12.5,
-                                  ),
+                          ),
+                          trailing: IconButton(
+                            icon: Icon(
+                              isBookmarked ? Icons.bookmark : Icons.bookmark_border,
+                              color: isBookmarked ? Colors.amber[700] : Colors.grey,
+                            ),
+                            onPressed: () => _toggleBookmark(story.title),
+                          ),
+                          onTap: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => StoryEpisodesScreen(
+                                  story: story,
+                                  dictionary: dictionary,
+                                  onlineNote: onlineScholarNotes[story.title],
+                                  isDarkMode: widget.isDarkMode,
+                                  fontSize: widget.fontSize,
+                                  onChangeFontSize: widget.onChangeFontSize,
                                 ),
                               ),
-                              trailing: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  IconButton(
-                                    icon: Icon(
-                                      isBookmarked ? Icons.bookmark : Icons.bookmark_border,
-                                      color: isBookmarked ? Colors.amber.shade700 : Colors.grey,
-                                      size: 20,
-                                    ),
-                                    onPressed: () => _toggleBookmark(story.title),
-                                  ),
-                                  const Icon(Icons.arrow_forward_ios, size: 15),
-                                ],
-                              ),
-                              onTap: () {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (context) => StoryDetailScreen(
-                                      story: story,
-                                      dictionary: dictionary,
-                                      customNote: onlineScholarNotes[story.title],
-                                      isDarkMode: widget.isDarkMode,
-                                      fontSize: widget.fontSize,
-                                      onToggleTheme: widget.onToggleTheme,
-                                      onChangeFontSize: widget.onChangeFontSize,
-                                    ),
-                                  ),
-                                );
-                              },
-                            ),
-                          );
-                        },
+                            );
+                          },
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ],
+            ),
+    );
+  }
+}
+
+// --- صفحه میانی: فهرست قسمت‌های هر داستان + معرفی آغازین + تحلیل پایانی شاهنامه‌پژوهان ---
+class StoryEpisodesScreen extends StatelessWidget {
+  final StorySection story;
+  final Map<String, String> dictionary;
+  final String? onlineNote;
+  final bool isDarkMode;
+  final double fontSize;
+  final Function(double) onChangeFontSize;
+
+  const StoryEpisodesScreen({
+    super.key,
+    required this.story,
+    required this.dictionary,
+    this.onlineNote,
+    required this.isDarkMode,
+    required this.fontSize,
+    required this.onChangeFontSize,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final accentColor = isDarkMode ? const Color(0xFFD4AF37) : const Color(0xFF1B365D);
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(story.title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          // --- کارت معرفی و پیش‌درآمد داستان ---
+          Container(
+            padding: const EdgeInsets.all(16),
+            margin: const EdgeInsets.only(bottom: 16),
+            decoration: BoxDecoration(
+              color: isDarkMode ? const Color(0xFF1F2633) : const Color(0xFFEEF2F7),
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: accentColor.withOpacity(0.4)),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Icon(Icons.auto_stories, color: accentColor, size: 20),
+                    const SizedBox(width: 8),
+                    Text(
+                      'معرفی و پیشینه داستان',
+                      style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: accentColor),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  story.intro,
+                  style: const TextStyle(fontSize: 14, height: 1.7),
+                ),
+              ],
+            ),
+          ),
+
+          // --- تیتر بخش‌های داستان ---
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
+            child: Text(
+              'بخش‌های این داستان (${story.episodes.length} قسمت):',
+              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: accentColor),
+            ),
+          ),
+
+          // --- کارت‌های هر قسمت ---
+          ...List.generate(story.episodes.length, (idx) {
+            final ep = story.episodes[idx];
+            return Card(
+              elevation: 2,
+              margin: const EdgeInsets.only(bottom: 10),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+                side: BorderSide(color: accentColor.withOpacity(0.2)),
+              ),
+              child: ListTile(
+                contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                leading: CircleAvatar(
+                  radius: 16,
+                  backgroundColor: accentColor.withOpacity(0.15),
+                  child: Text(
+                    '${idx + 1}',
+                    style: TextStyle(color: accentColor, fontWeight: FontWeight.bold, fontSize: 13),
+                  ),
+                ),
+                title: Text(ep.title, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
+                subtitle: Text('${ep.verses.length} بیت', style: const TextStyle(fontSize: 12, color: Colors.grey)),
+                trailing: Icon(Icons.arrow_forward_ios, size: 16, color: accentColor),
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => EpisodeDetailScreen(
+                        storyTitle: story.title,
+                        episodes: story.episodes,
+                        initialIndex: idx,
+                        dictionary: dictionary,
+                        isDarkMode: isDarkMode,
+                        fontSize: fontSize,
+                        onChangeFontSize: onChangeFontSize,
                       ),
+                    ),
+                  );
+                },
+              ),
+            );
+          }),
+
+          const SizedBox(height: 12),
+
+          // --- کارت پایانی: قصه کامل و تحلیل شاهنامه‌پژوهان ---
+          Container(
+            padding: const EdgeInsets.all(16),
+            margin: const EdgeInsets.only(bottom: 24),
+            decoration: BoxDecoration(
+              color: isDarkMode ? const Color(0xFF231F18) : const Color(0xFFFFF8E7),
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: Colors.amber.shade700.withOpacity(0.5)),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Icon(Icons.history_edu, color: Colors.amber.shade800, size: 22),
+                    const SizedBox(width: 8),
+                    Text(
+                      'بررسی و روایت شاهنامه‌پژوهان',
+                      style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: Colors.amber.shade900),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  onlineNote ?? story.scholarEnd,
+                  style: const TextStyle(fontSize: 14, height: 1.75),
+                ),
+              ],
+            ),
           ),
         ],
       ),
@@ -547,88 +596,83 @@ class _StoryLineScreenState extends State<StoryLineScreen> {
   }
 }
 
-class StoryDetailScreen extends StatefulWidget {
-  final StorySection story;
+// --- صفحه مطالعه ابیات هر قسمت + معرفی در بالا + تحلیل پژوهشگران در انتها ---
+class EpisodeDetailScreen extends StatefulWidget {
+  final String storyTitle;
+  final List<StoryEpisode> episodes;
+  final int initialIndex;
   final Map<String, String> dictionary;
-  final String? customNote;
   final bool isDarkMode;
   final double fontSize;
-  final Function(bool) onToggleTheme;
   final Function(double) onChangeFontSize;
 
-  const StoryDetailScreen({
+  const EpisodeDetailScreen({
     super.key,
-    required this.story,
+    required this.storyTitle,
+    required this.episodes,
+    required this.initialIndex,
     required this.dictionary,
-    this.customNote,
     required this.isDarkMode,
     required this.fontSize,
-    required this.onToggleTheme,
     required this.onChangeFontSize,
   });
 
   @override
-  State<StoryDetailScreen> createState() => _StoryDetailScreenState();
+  State<EpisodeDetailScreen> createState() => _EpisodeDetailScreenState();
 }
 
-class _StoryDetailScreenState extends State<StoryDetailScreen> {
-  bool showMeanings = true;
+class _EpisodeDetailScreenState extends State<EpisodeDetailScreen> {
+  late int currentIndex;
   late double currentFontSize;
-  late bool currentDarkMode;
+  bool showAutoWordHints = true;
 
   @override
   void initState() {
     super.initState();
+    currentIndex = widget.initialIndex;
     currentFontSize = widget.fontSize;
-    currentDarkMode = widget.isDarkMode;
+  }
+
+  String _stripDiacritics(String input) {
+    return input
+        .replaceAll(RegExp(r'[\u064B-\u065F\u0670\u0640\u200c]'), '')
+        .replaceAll(RegExp(r'[،؛.؟!«»:()\[\]]'), '')
+        .trim();
   }
 
   String? _lookupWord(String rawWord) {
-    String clean = stripDiacritics(rawWord);
-    if (clean.isEmpty) return null;
+    final clean = _stripDiacritics(rawWord);
+    if (clean.length < 2) return null;
 
-    // اولویت اول: واژه‌نامه اختصاصی ادبیات شاهنامه
-    if (shahnamehLiteraryGlossary.containsKey(clean)) {
-      return shahnamehLiteraryGlossary[clean];
+    if (widget.dictionary.containsKey(clean)) return widget.dictionary[clean];
+
+    if (clean.startsWith('ب') && clean.length > 3) {
+      final withoutBe = clean.substring(1);
+      if (widget.dictionary.containsKey(withoutBe)) return widget.dictionary[withoutBe];
+    }
+    if (clean.startsWith('ن') && clean.length > 3) {
+      final withoutNe = clean.substring(1);
+      if (widget.dictionary.containsKey(withoutNe)) return widget.dictionary[withoutNe];
     }
 
-    // اولویت دوم: لغت‌نامه جامع معین و دهخدا
-    if (widget.dictionary.containsKey(clean)) {
-      return widget.dictionary[clean];
-    }
-
-    // بررسی ریشه بدون پسوندهای رایج
-    final suffixes = ['ها', 'ان', 'را', 'اش', 'ام', 'ات', 'ی', 'تر', 'ترین'];
-    for (var suf in suffixes) {
-      if (clean.endsWith(suf) && clean.length > suf.length + 2) {
-        String stem = clean.substring(0, clean.length - suf.length);
-        if (shahnamehLiteraryGlossary.containsKey(stem)) return shahnamehLiteraryGlossary[stem];
+    final suffixes = ['ها', 'ان', 'را', 'ای', 'یم', 'ید', 'ند', 'اش', 'ات', 'ام', 'ی', 'م', 'ت', 'ش'];
+    for (final s in suffixes) {
+      if (clean.endsWith(s) && clean.length > s.length + 2) {
+        final stem = clean.substring(0, clean.length - s.length);
         if (widget.dictionary.containsKey(stem)) return widget.dictionary[stem];
       }
     }
-
-    // بررسی ریشه بدون پیشوندهای فعلی
-    final prefixes = ['نمی', 'می', 'بی', 'نا', 'ب', 'ن'];
-    for (var pre in prefixes) {
-      if (clean.startsWith(pre) && clean.length > pre.length + 2) {
-        String stem = clean.substring(pre.length);
-        if (shahnamehLiteraryGlossary.containsKey(stem)) return shahnamehLiteraryGlossary[stem];
-        if (widget.dictionary.containsKey(stem)) return widget.dictionary[stem];
-      }
-    }
-
     return null;
   }
 
   void _showWordDefinition(String rawWord) {
-    final cleanWord = stripDiacritics(rawWord);
-    final definition = _lookupWord(cleanWord);
+    final cleanWord = _stripDiacritics(rawWord);
+    final definition = _lookupWord(rawWord);
+    final accentColor = widget.isDarkMode ? const Color(0xFFD4AF37) : const Color(0xFF1B365D);
 
     showModalBottomSheet(
       context: context,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
       builder: (context) {
         return Padding(
           padding: const EdgeInsets.all(24.0),
@@ -638,17 +682,17 @@ class _StoryDetailScreenState extends State<StoryDetailScreen> {
             children: [
               Row(
                 children: [
-                  const Icon(Icons.menu_book, color: Color(0xFFB7950B)),
-                  const SizedBox(width: 8),
+                  Icon(Icons.menu_book, color: accentColor),
+                  const SizedBox(width: 10),
                   Text(
-                    'واژه: $cleanWord',
-                    style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                    'واژه: $rawWord',
+                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: accentColor),
                   ),
                 ],
               ),
               const Divider(height: 24),
               Text(
-                definition ?? 'معنی این واژه در فرهنگ لغت آفلاین یافت نشد.',
+                definition ?? 'معنی اختصاصی برای «$cleanWord» در لغت‌نامه آفلاین ثبت نشده است.',
                 style: const TextStyle(fontSize: 16, height: 1.7),
               ),
               const SizedBox(height: 16),
@@ -659,8 +703,27 @@ class _StoryDetailScreenState extends State<StoryDetailScreen> {
     );
   }
 
+  List<String> _getVerseWordHints(Verse v) {
+    final words = '${v.firstHemistich} ${v.secondHemistich}'.split(' ');
+    final List<String> hints = [];
+    final Set<String> seen = {};
+    for (final w in words) {
+      final clean = _stripDiacritics(w);
+      if (clean.length >= 2 && !seen.contains(clean)) {
+        final def = _lookupWord(w);
+        if (def != null) {
+          seen.add(clean);
+          hints.add('$clean: $def');
+        }
+      }
+    }
+    return hints;
+  }
+
   Widget _buildInteractiveHemistich(String text) {
     final words = text.split(' ');
+    final accentColor = widget.isDarkMode ? const Color(0xFFD4AF37) : const Color(0xFF1B365D);
+
     return Wrap(
       alignment: WrapAlignment.center,
       spacing: 6,
@@ -670,14 +733,12 @@ class _StoryDetailScreenState extends State<StoryDetailScreen> {
         return GestureDetector(
           onTap: () => _showWordDefinition(word),
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 1),
+            padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 2),
             decoration: BoxDecoration(
               border: Border(
                 bottom: BorderSide(
-                  color: hasDef
-                      ? const Color(0xFFB7950B).withValues(alpha: 0.65)
-                      : Colors.transparent,
-                  width: 1.5,
+                  color: hasDef ? accentColor.withOpacity(0.45) : Colors.transparent,
+                  width: 1.3,
                 ),
               ),
             ),
@@ -695,213 +756,153 @@ class _StoryDetailScreenState extends State<StoryDetailScreen> {
     );
   }
 
-  String _getMeaningForVerse(Verse v) {
-    if (v.meaning.isNotEmpty) return v.meaning;
-    final allWords = '${v.firstHemistich} ${v.secondHemistich}'.split(' ');
-    List<String> hints = [];
-
-    // فهرست کلمات دستوری و روزمره که نیازی به توضیح زیر بیت ندارند تا معانی بی‌ربط نمایش داده نشود
-    const commonWords = {
-      'به', 'از', 'در', 'با', 'که', 'را', 'این', 'آن', 'بر', 'تا', 'شد', 'بود',
-      'کرد', 'گفت', 'همه', 'هر', 'یک', 'دو', 'سه', 'چهار', 'پنج', 'ده', 'صد',
-      'هزار', 'ما', 'شما', 'او', 'ایشان', 'من', 'تو', 'چه', 'چون', 'اگر', 'یا',
-      'نه', 'نیست', 'هست', 'دارد', 'داری', 'دارم', 'کن', 'کنون', 'اکنون', 'باز',
-      'پیش', 'پس', 'زیر', 'بالا', 'سر', 'دست', 'پای', 'چشم', 'گوش', 'دل', 'جان',
-      'تن', 'مرد', 'زن', 'پسر', 'دختر', 'پدر', 'مادر', 'شاه', 'نام', 'روز', 'شب',
-      'سال', 'ماه', 'زمین', 'آب', 'آتش', 'باد', 'خاک', 'کوه', 'دشت', 'راه', 'کار',
-      'سخن', 'بهتر', 'بدتر', 'بسیار', 'اندک', 'همی', 'اندر', 'ابا', 'ابر', 'مر'
-    };
-
-    for (var w in allWords) {
-      final clean = stripDiacritics(w);
-      if (clean.length >= 2 && !commonWords.contains(clean)) {
-        final def = _lookupWord(clean);
-        if (def != null && !hints.any((h) => h.startsWith('$clean:'))) {
-          final shortDef = def.split(RegExp(r'[؛|]')).first.trim();
-          if (shortDef.length <= 55) {
-            hints.add('$clean: $shortDef');
-          }
-        }
-      }
-    }
-    if (hints.isNotEmpty) {
-      return hints.take(3).join('  •  ');
-    }
-    return '';
-  }
-
-  void _openQuickReaderSettings() {
-    showModalBottomSheet(
-      context: context,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (context) {
-        return StatefulBuilder(
-          builder: (context, setModalState) {
-            return Padding(
-              padding: const EdgeInsets.all(24.0),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Text('تنظیمات صفحه مطالعه', style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
-                  const Divider(height: 20),
-                  SwitchListTile(
-                    title: const Text('حالت شب'),
-                    value: currentDarkMode,
-                    onChanged: (val) {
-                      setState(() => currentDarkMode = val);
-                      setModalState(() {});
-                      widget.onToggleTheme(val);
-                    },
-                  ),
-                  Row(
-                    children: [
-                      const Text('اندازه خط:'),
-                      Expanded(
-                        child: Slider(
-                          min: 14.0,
-                          max: 28.0,
-                          divisions: 7,
-                          value: currentFontSize,
-                          onChanged: (val) {
-                            setState(() => currentFontSize = val);
-                            setModalState(() {});
-                            widget.onChangeFontSize(val);
-                          },
-                        ),
-                      ),
-                      Text('${currentFontSize.round()}'),
-                    ],
-                  ),
-                ],
-              ),
-            );
-          },
-        );
-      },
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final noteText = widget.customNote ?? widget.story.scholarNote;
+    final episode = widget.episodes[currentIndex];
+    final accentColor = widget.isDarkMode ? const Color(0xFFD4AF37) : const Color(0xFF1B365D);
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.story.title, style: const TextStyle(fontSize: 15)),
+        title: Text(episode.title, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
         actions: [
           IconButton(
-            tooltip: 'نمایش/مخفی کردن راهنمای واژگان',
-            icon: Icon(showMeanings ? Icons.subtitles : Icons.subtitles_off),
-            onPressed: () {
-              setState(() {
-                showMeanings = !showMeanings;
-              });
-            },
+            tooltip: 'نمایش/مخفی راهنمای واژگان',
+            icon: Icon(showAutoWordHints ? Icons.subtitles : Icons.subtitles_off),
+            onPressed: () => setState(() => showAutoWordHints = !showAutoWordHints),
           ),
           IconButton(
-            tooltip: 'تنظیمات فونت و نور',
+            tooltip: 'تغییر اندازه قلم',
             icon: const Icon(Icons.format_size),
-            onPressed: _openQuickReaderSettings,
+            onPressed: () {
+              final nextSize = currentFontSize >= 24 ? 16.0 : currentFontSize + 2.0;
+              setState(() => currentFontSize = nextSize);
+              widget.onChangeFontSize(nextSize);
+            },
           ),
         ],
       ),
-      body: ListView.builder(
-        padding: const EdgeInsets.all(14),
-        itemCount: widget.story.verses.length + 1,
-        itemBuilder: (context, index) {
-          if (index == 0) {
-            return Column(
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          // --- کارت معرفی آغاز بخش ---
+          Container(
+            padding: const EdgeInsets.all(14),
+            margin: const EdgeInsets.only(bottom: 14),
+            decoration: BoxDecoration(
+              color: widget.isDarkMode ? const Color(0xFF1F2633) : const Color(0xFFEEF2F7),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: accentColor.withOpacity(0.4)),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Container(
-                  padding: const EdgeInsets.all(16),
-                  margin: const EdgeInsets.only(bottom: 14),
-                  decoration: BoxDecoration(
-                    color: isDark ? const Color(0xFF1A2530) : const Color(0xFFEBF5FB),
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(
-                      color: isDark ? Colors.amber.shade700 : const Color(0xFF1B4F72),
-                      width: 1.2,
-                    ),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Icon(
-                            Icons.history_edu,
-                            color: isDark ? Colors.amber.shade300 : const Color(0xFF1B4F72),
-                          ),
-                          const SizedBox(width: 8),
-                          Text(
-                            'نگاه شاهنامه‌پژوهان و پیشینه داستان',
-                            style: TextStyle(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 15,
-                              color: isDark ? Colors.amber.shade300 : const Color(0xFF1B4F72),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        noteText,
-                        style: const TextStyle(fontSize: 14, height: 1.7),
-                      ),
-                    ],
-                  ),
+                Text(
+                  'آغاز بخش (${currentIndex + 1} از ${widget.episodes.length}):',
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: accentColor),
                 ),
-                const Padding(
-                  padding: EdgeInsets.only(bottom: 10),
-                  child: Text(
-                    '✨ روی هر واژه ضربه بزنید تا معنی ادبی آن نمایش داده شود',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 12, color: Colors.grey),
-                  ),
+                const SizedBox(height: 6),
+                Text(episode.intro, style: const TextStyle(fontSize: 13.5, height: 1.65)),
+              ],
+            ),
+          ),
+
+          const Padding(
+            padding: EdgeInsets.only(bottom: 10),
+            child: Text(
+              '✨ روی هر واژه ضربه بزنید تا معنی فارسی آن نمایش داده شود',
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 12, color: Colors.grey),
+            ),
+          ),
+
+          // --- کارت‌های ابیات ---
+          ...episode.verses.map((verse) {
+            final hints = showAutoWordHints ? _getVerseWordHints(verse) : <String>[];
+            return Card(
+              margin: const EdgeInsets.only(bottom: 14),
+              elevation: 1.5,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+                side: BorderSide(color: accentColor.withOpacity(0.15)),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
+                child: Column(
+                  children: [
+                    _buildInteractiveHemistich(verse.firstHemistich),
+                    const SizedBox(height: 8),
+                    _buildInteractiveHemistich(verse.secondHemistich),
+                    if (hints.isNotEmpty) ...[
+                      const Divider(height: 22, thickness: 0.6),
+                      Text(
+                        hints.join('  •  '),
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 13,
+                          height: 1.6,
+                          color: widget.isDarkMode ? Colors.amber[200] : Colors.brown[800],
+                        ),
+                      ),
+                    ]
+                  ],
+                ),
+              ),
+            );
+          }),
+
+          // --- کارت پایانی بخش: داستان و تحلیل شاهنامه‌پژوهان ---
+          Container(
+            padding: const EdgeInsets.all(16),
+            margin: const EdgeInsets.only(top: 8, bottom: 16),
+            decoration: BoxDecoration(
+              color: widget.isDarkMode ? const Color(0xFF231F18) : const Color(0xFFFFF8E7),
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: Colors.amber.shade700.withOpacity(0.5)),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Icon(Icons.history_edu, color: Colors.amber.shade800, size: 20),
+                    const SizedBox(width: 8),
+                    Text(
+                      'شرح قصه و نگاه شاهنامه‌پژوهان به این بخش',
+                      style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: Colors.amber.shade900),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  episode.scholarAnalysis,
+                  style: const TextStyle(fontSize: 13.5, height: 1.7),
                 ),
               ],
-            );
-          }
-
-          final verse = widget.story.verses[index - 1];
-          final verseMeaning = _getMeaningForVerse(verse);
-
-          return Card(
-            margin: const EdgeInsets.only(bottom: 12),
-            elevation: 2,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(14),
-              side: BorderSide(
-                color: isDark ? Colors.white10 : const Color(0xFFD4AC0D).withValues(alpha: 0.35),
-              ),
             ),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
-              child: Column(
-                children: [
-                  _buildInteractiveHemistich(verse.firstHemistich),
-                  const SizedBox(height: 8),
-                  _buildInteractiveHemistich(verse.secondHemistich),
-                  if (showMeanings && verseMeaning.isNotEmpty) ...[
-                    const Divider(height: 22, thickness: 0.8),
-                    Text(
-                      verseMeaning,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: (currentFontSize - 5.0).clamp(12.0, 19.0),
-                        height: 1.6,
-                        color: isDark ? Colors.amber.shade200 : const Color(0xFF7E5109),
-                      ),
-                    ),
-                  ]
-                ],
+          ),
+
+          // --- دکمه‌های بخش قبلی و بخش بعدی ---
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              ElevatedButton.icon(
+                onPressed: currentIndex > 0
+                    ? () => setState(() => currentIndex--)
+                    : null,
+                icon: const Icon(Icons.arrow_back),
+                label: const Text('بخش قبلی'),
               ),
-            ),
-          );
-        },
+              ElevatedButton.icon(
+                onPressed: currentIndex < widget.episodes.length - 1
+                    ? () => setState(() => currentIndex++)
+                    : null,
+                icon: const Icon(Icons.arrow_forward),
+                label: const Text('بخش بعدی'),
+              ),
+            ],
+          ),
+          const SizedBox(height: 24),
+        ],
       ),
     );
   }
