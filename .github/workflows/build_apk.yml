@@ -1,4 +1,4 @@
-name: Build Signed Shahnameh APK (Episodes + Pure Persian Dictionary)
+name: Build Signed Shahnameh APK (Literary Dictionary + Rich Analysis)
 
 on:
   push:
@@ -17,14 +17,14 @@ jobs:
         uses: actions/cache@v4
         with:
           path: assets
-          key: shahnameh-assets-v9
+          key: shahnameh-assets-v10
 
       - name: Setup Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
 
-      - name: Fetch Hierarchical Shahnameh & Moein/Dehkhoda Dictionary
+      - name: Fetch Hierarchical Shahnameh & Clean Literary Dictionary
         if: steps.cache-assets.outputs.cache-hit != 'true'
         run: python fetch_shahnameh.py
 
@@ -139,10 +139,10 @@ jobs:
         run: flutter pub get
 
       - name: Build Signed Release APK with Auto-Increment Version
-        run: flutter build apk --release --build-number=$((400 + ${{ github.run_number }})) --build-name="3.3.${{ github.run_number }}"
+        run: flutter build apk --release --build-number=$((500 + ${{ github.run_number }})) --build-name="3.4.${{ github.run_number }}"
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: shahnameh-v9-episodes-persian-dict-apk
+          name: shahnameh-v10-literary-apk
           path: build/app/outputs/flutter-apk/app-release.apk
