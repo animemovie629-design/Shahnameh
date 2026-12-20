@@ -1,4 +1,4 @@
-name: Build Android APK
+name: Build Full Offline Shahnameh APK
 
 on:
   push:
@@ -11,6 +11,14 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Fetch Full Shahnameh Offline Database from Ganjoor
+        run: python fetch_shahnameh.py
 
       - name: Setup Java
         uses: actions/setup-java@v4
@@ -35,5 +43,5 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: shahnameh-release-apk
+          name: shahnameh-full-offline-apk
           path: build/app/outputs/flutter-apk/app-release.apk
