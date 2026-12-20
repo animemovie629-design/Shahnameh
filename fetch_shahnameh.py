@@ -12,6 +12,17 @@ def get_json(url, timeout=30):
     with urllib.request.urlopen(req, timeout=timeout) as response:
         return json.loads(response.read().decode('utf-8'))
 
+def is_pure_persian_meaning(text):
+    if not text or len(text.strip()) < 2:
+        return False
+    # Reject any definition containing English/Latin letters
+    if re.search(r'[a-zA-Z]', text):
+        return False
+    # Must contain Persian characters
+    if not re.search(r'[\u0600-\u06FF]', text):
+        return False
+    return True
+
 def fetch_poem(poem_id):
     try:
         p_detail = get_json(f"https://api.ganjoor.net/api/ganjoor/poem/{poem_id}")
@@ -84,113 +95,118 @@ def build_shahnameh():
     print(f"Saved {len(stories)} sections!")
 
 def build_dictionary():
-    print("Building massive Persian Dictionary (Moein + Dehkhoda + Kaikki)...")
+    print("Building 100% Pure Persian-to-Persian Dictionary...")
     
+    # Curated Shahnameh literary definitions (highest accuracy for Ferdowsi's vocabulary)
     dictionary = {
+        "دهقان": "در شاهنامه به معنی نجیب‌زاده ایرانی، تاریخ‌دان و راوی داستان‌های کهن است",
+        "دیهیم": "تاج پادشاهی، افسر شاهی",
+        "افسر": "تاج پادشاهی، کلاه شاهی",
         "خداوند": "صاحب، مالک، آفریننده جهان",
         "خرد": "عقل، دانش، اندیشه، بینش",
         "سپهر": "آسمان، فلک، روزگار",
-        "کیوان": "سیاره زحل",
+        "کیوان": "سیاره زحل (بلندترین فلک در نجوم قدیم)",
         "ناهید": "سیاره زهره",
-        "مهر": "خورشید، محبت، پیمان",
+        "مهر": "خورشید؛ همچنین به معنی محبت و پیمان",
         "یل": "پهلوان، دلاور، شجاع",
-        "خفتان": "جامه جنگی، زره",
-        "گبر": "زره جنگی، خفتان",
+        "گرد": "پهلوان، دلاور، جنگجو",
+        "خفتان": "جامه جنگی ضخیم که زیر زره می‌پوشیدند",
+        "گبر": "زره جنگی، جوشن",
         "تیغ": "شمشیر برنده",
         "سنان": "سرنیزه",
+        "گرز": "سلاح سنگین و سرگرد پهلوانان",
         "رخش": "اسب وفادار و بی‌همتای رستم",
         "سیمرغ": "پرنده افسانه‌ای و خردمند البرزکوه",
         "فر": "شکوه و جلال ایزدی که به پادشاهان دادگر می‌رسد",
         "ایزد": "خداوند، آفریدگار",
         "اهریمن": "شیطان، نماد بدی و تاریکی",
-        "موبد": "دانشمند و روحانی زرتشتی، مشاور شاه",
-        "درفش": "پرچم، علم",
+        "موبد": "دانشمند و روحانی زرتشتی، مشاور خردمند شاه",
+        "درفش": "پرچم، علم سپاه",
         "رزم": "جنگ، نبرد",
-        "بزم": "مهمانی، جشن و سرور",
-        "گیتی": "جهان، دنیا",
-        "ترنج": "میوه‌ای خوشبو شبیه بالنگ (کنایه از جوانی)"
+        "بزم": "مجلس جشن، شادی و مهمانی",
+        "گیتی": "جهان، دنیا، روزگار",
+        "ترنج": "میوه‌ای خوشبو شبیه بالنگ (کنایه از جوانی)",
+        "نهاد": "سرشت، طبیعت؛ همچنین به معنی گذاشت و قرار داد",
+        "جست": "جستجو کرد، طلب کرد",
+        "نخست": "اول، ابتدا، آغاز",
+        "کز": "مخفف «که از»",
+        "وز": "مخفف «و از»",
+        "زو": "مخفف «از او»",
+        "بدو": "مخفف «به او»",
+        "همی": "نشانه استمرار فعل (معادل «می» امروزی)",
+        "ایدون": "این‌چنین، این‌گونه، اکنون",
+        "ایدر": "اینجا، در این مکان",
+        "اندر": "در، داخل، درون",
+        "ابا": "با، به همراه",
+        "بیار": "مخفف «بیاور»",
+        "بداد": "داد، بخشید، عطا کرد",
+        "بشد": "رفت، حرکت کرد",
+        "نیوشنده": "شنونده، گوش‌دهنده، پندپذیر",
+        "برخورد": "بهره ببرد، سود ببرد"
     }
 
-    # Source 1: Moein Persian Dictionary SQL/JSON dataset from ham3da/moein-dictionary-free (19,827 words!)
-    try:
-        print("Downloading Moein Dictionary dataset (19,827 words)...")
-        moein_url = "https://raw.githubusercontent.com/ham3da/moein-dictionary-free/main/data/moein.sql"
-        req = urllib.request.Request(moein_url, headers={'User-Agent': 'Mozilla/5.0'})
-        with urllib.request.urlopen(req, timeout=30) as resp:
-            sql_text = resp.read().decode('utf-8', errors='ignore')
-            # Parse SQL INSERT tuples: ('word', 'meaning')
-            matches = re.findall(r"\(\s*(?:\d+\s*,\s*)?'([^']+)'\s*,\s*'([^']+)'", sql_text)
-            for w, m in matches:
-                clean_w = w.strip()
-                clean_m = re.sub(r'<[^>]+>', ' ', m).replace('\\n', ' ').replace('\\r', '').strip()
-                if len(clean_w) >= 2 and len(clean_m) >= 2:
-                    dictionary[clean_w] = clean_m[:350]
-        print(f"After Moein Dictionary: {len(dictionary)} words!")
-    except Exception as e:
-        print(f"Moein source note: {e}")
+    # Candidate open Persian-to-Persian JSON/SQL datasets on GitHub
+    persian_sources = [
+        "https://raw.githubusercontent.com/Amir-H-S/Persian-Dictionary/master/moein.json",
+        "https://raw.githubusercontent.com/Amir-H-S/Persian-Dictionary/master/amid.json",
+        "https://raw.githubusercontent.com/Amir-H-S/Persian-Dictionary/master/dehkhoda.json",
+        "https://raw.githubusercontent.com/m-hoseini/Persian-Dictionary/master/dictionary.json",
+        "https://raw.githubusercontent.com/reza-n/Persian-Dictionary/main/data.json",
+        "https://raw.githubusercontent.com/baktash/persian-dictionary/master/dict.json",
+    ]
 
-    # Source 2: DehkhodaProject Release ZIP / JSON chunks (Allameh Dehkhoda Lexicon)
-    try:
-        print("Downloading Dehkhoda Lexicon chunks...")
-        def fetch_dehkhoda_chunk(i):
-            chunk_dict = {}
-            url = f"https://raw.githubusercontent.com/DehkhodaProject/DehkhodaProject/master/dataset/dehkhoda_{i}.json"
-            try:
-                data = get_json(url, timeout=20)
-                if isinstance(data, dict):
-                    for k, v in data.items():
-                        ck = str(k).strip()
-                        cv = str(v).strip()
-                        if len(ck) >= 2 and len(cv) >= 2:
-                            chunk_dict[ck] = cv[:350]
-                elif isinstance(data, list):
-                    for item in data:
-                        if isinstance(item, dict):
-                            ck = str(item.get("word") or item.get("title") or "").strip()
-                            cv = str(item.get("meaning") or item.get("text") or "").strip()
-                            if len(ck) >= 2 and len(cv) >= 2:
-                                chunk_dict[ck] = cv[:350]
-            except Exception:
-                pass
-            return chunk_dict
-
-        with concurrent.futures.ThreadPoolExecutor(max_workers=8) as executor:
-            chunks = list(executor.map(fetch_dehkhoda_chunk, range(1, 25)))
-        for c in chunks:
-            for k, v in c.items():
-                if k not in dictionary:
-                    dictionary[k] = v
-        print(f"After Dehkhoda Lexicon: {len(dictionary)} words!")
-    except Exception as e:
-        print(f"Dehkhoda source note: {e}")
-
-    # Source 3: Kaikki.org Machine-Readable Persian Dictionary (17,651+ Persian words with definitions)
-    if len(dictionary) < 15000:
+    for url in persian_sources:
         try:
-            print("Downloading Kaikki Persian Dictionary dump...")
-            kaikki_url = "https://kaikki.org/dictionary/Persian/kaikki.org-dictionary-Persian.jsonl"
-            req = urllib.request.Request(kaikki_url, headers={'User-Agent': 'Mozilla/5.0'})
-            with urllib.request.urlopen(req, timeout=45) as resp:
-                for line in resp:
-                    try:
-                        entry = json.loads(line.decode('utf-8'))
-                        word = entry.get("word", "").strip()
-                        senses = entry.get("senses", [])
-                        glosses = []
-                        for s in senses:
-                            for g in s.get("glosses", []):
-                                glosses.append(g)
-                        if word and glosses and word not in dictionary:
-                            dictionary[word] = " ؛ ".join(glosses[:2])[:300]
-                    except Exception:
-                        continue
-            print(f"After Kaikki Dictionary: {len(dictionary)} words!")
+            print(f"Checking Persian dataset: {url}")
+            data = get_json(url, timeout=20)
+            added = 0
+            if isinstance(data, dict):
+                for k, v in data.items():
+                    ck = re.sub(r'[\u064B-\u065F\u0670\u0640]', '', str(k)).strip()
+                    cv = re.sub(r'<[^>]+>', ' ', str(v)).strip()
+                    if len(ck) >= 2 and is_pure_persian_meaning(cv) and ck not in dictionary:
+                        dictionary[ck] = cv[:320]
+                        added += 1
+            elif isinstance(data, list):
+                for item in data:
+                    if isinstance(item, dict):
+                        ck = str(item.get("word") or item.get("title") or item.get("key") or "").strip()
+                        cv = str(item.get("meaning") or item.get("definition") or item.get("value") or item.get("text") or "").strip()
+                        ck = re.sub(r'[\u064B-\u065F\u0670\u0640]', '', ck)
+                        cv = re.sub(r'<[^>]+>', ' ', cv)
+                        if len(ck) >= 2 and is_pure_persian_meaning(cv) and ck not in dictionary:
+                            dictionary[ck] = cv[:320]
+                            added += 1
+            print(f"Added {added} pure Persian entries from source.")
         except Exception as e:
-            print(f"Kaikki source note: {e}")
+            print(f"Source skipped: {e}")
+
+    # Also check Persian Wiktionary JSONL dump (only entries with Persian glosses!)
+    try:
+        print("Checking Persian Wiktionary pure Persian glosses...")
+        fawikt_url = "https://kaikki.org/dictionary/Persian/kaikki.org-dictionary-Persian.jsonl"
+        req = urllib.request.Request(fawikt_url, headers={'User-Agent': 'Mozilla/5.0'})
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            for line in resp:
+                try:
+                    entry = json.loads(line.decode('utf-8'))
+                    word = re.sub(r'[\u064B-\u065F\u0670\u0640]', '', entry.get("word", "")).strip()
+                    senses = entry.get("senses", [])
+                    persian_glosses = []
+                    for s in senses:
+                        for g in s.get("glosses", []):
+                            if is_pure_persian_meaning(g):
+                                persian_glosses.append(g.strip())
+                    if word and persian_glosses and word not in dictionary:
+                        dictionary[word] = " ؛ ".join(persian_glosses[:2])[:300]
+                except Exception:
+                    continue
+    except Exception as e:
+        print(f"Wiktionary note: {e}")
 
     with open("assets/dictionary.json", "w", encoding="utf-8") as f:
         json.dump(dictionary, f, ensure_ascii=False)
-    print(f"SUCCESS! Final dictionary saved with {len(dictionary)} words!")
+    print(f"SUCCESS! Pure Persian dictionary saved with {len(dictionary)} entries!")
 
 if __name__ == "__main__":
     build_shahnameh()
