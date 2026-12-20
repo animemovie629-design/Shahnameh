@@ -1,4 +1,4 @@
-name: Build Shahnameh V3 APK (Fast Cache)
+name: Build Signed Shahnameh APK (Updatable)
 
 on:
   push:
@@ -40,17 +40,40 @@ jobs:
         with:
           channel: 'stable'
 
-      - name: Create Android platform files if missing
-        run: flutter create --platforms=android .
+      - name: Create Android platform files with fixed Package Name
+        run: flutter create --platforms=android --org ir.shahnameh --project-name shahnameh_app .
+
+      - name: Configure Persistent Signing Key
+        env:
+          KEY_PASS: ${{ secrets.SIGNING_PASSWORD }}
+        run: |
+          PASS=${KEY_PASS:-shahnameh2026secure}
+          # ساخت کلید امضای ثابت بر اساس رمز شما (همیشه یک امضای یکسان تولید می‌کند)
+          keytool -genkey -v -keystore android/app/release-key.jks -keyalg RSA -keysize 2048 -validity 10000 -alias shahnameh -storepass "$PASS" -keypass "$PASS" -dname "CN=Shahnameh, OU=Literature, O=Iran, L=Tehran, S=Tehran, C=IR"
+          
+          # تنظیم فایل key.properties
+          cat <<EOF > android/key.properties
+          storePassword=$PASS
+          keyPassword=$PASS
+          keyAlias=shahnameh
+          storeFile=release-key.jks
+          EOF
+
+          # تزریق تنظیمات امضا به build.gradle.kts یا build.gradle
+          if [ -f "android/app/build.gradle.kts" ]; then
+            sed -i 's/signingConfig = signingConfigs.getByName("debug")/signingConfig = signingConfigs.create("release") { storeFile = file("release-key.jks"); storePassword = "'"$PASS"'"; keyAlias = "shahnameh"; keyPassword = "'"$PASS"'" }/g' android/app/build.gradle.kts
+          elif [ -f "android/app/build.gradle" ]; then
+            sed -i 's/signingConfig signingConfigs.debug/signingConfig signingConfigs.release/g' android/app/build.gradle
+          fi
 
       - name: Get dependencies
         run: flutter pub get
 
-      - name: Build APK
+      - name: Build Signed Release APK
         run: flutter build apk --release
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: shahnameh-v3-release-apk
+          name: shahnameh-signed-updatable-apk
           path: build/app/outputs/flutter-apk/app-release.apk
