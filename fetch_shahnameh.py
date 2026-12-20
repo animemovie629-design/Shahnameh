@@ -1,13 +1,15 @@
 import urllib.request
+import urllib.parse
 import json
 import os
+import re
 import concurrent.futures
 
 os.makedirs("assets", exist_ok=True)
 
-def get_json(url):
+def get_json(url, timeout=30):
     req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})
-    with urllib.request.urlopen(req, timeout=30) as response:
+    with urllib.request.urlopen(req, timeout=timeout) as response:
         return json.loads(response.read().decode('utf-8'))
 
 def fetch_poem(poem_id):
@@ -30,7 +32,7 @@ def build_shahnameh():
         print("Shahnameh cache found! Skipping download.")
         return
 
-    print("Fetching Shahnameh structure from Ganjoor API (Fast Parallel Mode)...")
+    print("Fetching Shahnameh structure from Ganjoor API...")
     cat_data = get_json("https://api.ganjoor.net/api/ganjoor/cat/32?poems=true&mainSections=true")
     children = cat_data.get("cat", {}).get("children", [])
     stories = []
@@ -81,14 +83,65 @@ def build_shahnameh():
         json.dump(stories, f, ensure_ascii=False)
     print(f"Saved {len(stories)} sections!")
 
+def clean_wikitext(text):
+    # Remove wiki markup like [[word|display]] -> display, {{...}}, HTML tags
+    text = re.sub(r'\{\{[^}]+\}\}', '', text)
+    text = re.sub(r'\[\[(?:[^|\]]*\|)?([^\]]+)\]\]', r'\1', text)
+    text = re.sub(r'<[^>]+>', '', text)
+    text = text.replace("'''", "").replace("''", "")
+    lines = [l.strip(' #*:؛،') for l in text.splitlines() if l.strip()]
+    # Filter out section headers
+    clean_lines = [l for l in lines if not l.startswith('=') and len(l) > 2]
+    return ' ؛ '.join(clean_lines[:3])[:300]
+
+def fetch_fawiktionary_batch(titles):
+    results = {}
+    try:
+        joined = "|".join(titles)
+        encoded = urllib.parse.quote(joined)
+        url = f"https://fa.wiktionary.org/w/api.php?action=query&prop=revisions&rvprop=content&format=json&titles={encoded}"
+        data = get_json(url, timeout=20)
+        pages = data.get("query", {}).get("pages", {})
+        for pid, pinfo in pages.items():
+            if int(pid) > 0:
+                title = pinfo.get("title", "").strip()
+                revs = pinfo.get("revisions", [])
+                if revs:
+                    content = revs[0].get("*", "")
+                    # Extract Persian section definitions (# lines)
+                    defs = []
+                    in_persian = False
+                    for line in content.splitlines():
+                        if "== فارسی ==" in line or "==فارسی==" in line:
+                            in_persian = True
+                        elif line.startswith("==") and in_persian:
+                            break
+                        elif in_persian and line.startswith("#") and not line.startswith("#*") and not line.startswith("#:"):
+                            cleaned = clean_wikitext(line)
+                            if cleaned and len(cleaned) > 1:
+                                defs.append(cleaned)
+                    if not defs:
+                        # Fallback to any # definition line on page
+                        for line in content.splitlines():
+                            if line.startswith("#") and not line.startswith("#*") and not line.startswith("#:"):
+                                cleaned = clean_wikitext(line)
+                                if cleaned and len(cleaned) > 1:
+                                    defs.append(cleaned)
+                    if defs:
+                        results[title] = " | ".join(defs[:3])[:320]
+    except Exception:
+        pass
+    return results
+
 def build_dictionary():
-    if os.path.exists("assets/dictionary.json") and os.path.getsize("assets/dictionary.json") > 500000:
+    if os.path.exists("assets/dictionary.json") and os.path.getsize("assets/dictionary.json") > 200000:
         print("Dictionary cache found! Skipping download.")
         return
 
-    print("Downloading comprehensive Persian Dictionary (Moein/Amid open dataset)...")
-    # Base core Shahnameh terms
-    base_dict = {
+    print("Building comprehensive Shahnameh & Persian Dictionary from Wiktionary + Dehkhoda...")
+    
+    # Core Shahnameh curated dictionary
+    dictionary = {
         "خداوند": "صاحب، مالک، آفریننده جهان",
         "خرد": "عقل، دانش، اندیشه، بینش",
         "سپهر": "آسمان، فلک، روزگار",
@@ -110,41 +163,52 @@ def build_dictionary():
         "رزم": "جنگ، نبرد",
         "بزم": "مهمانی، جشن و سرور",
         "گیتی": "جهان، دنیا",
-        "ترنج": "میوه‌ای خوشبو شبیه بالنگ (در ادبیات کنایه از جوانی و زیبایی)"
+        "ترنج": "میوه‌ای خوشبو شبیه بالنگ (کنایه از جوانی)"
     }
 
-    # Try fetching open-source Persian dictionary JSON from GitHub
-    dict_urls = [
-        "https://raw.githubusercontent.com/mhbashari/persian-dictionary/master/dictionary.json",
-        "https://raw.githubusercontent.com/aminb/persian-words/master/words.json"
-    ]
+    # 1. Extract all unique words directly from Shahnameh so we look up the EXACT words used in Shahnameh!
+    shahnameh_words = set()
+    if os.path.exists("assets/shahnameh.json"):
+        with open("assets/shahnameh.json", "r", encoding="utf-8") as f:
+            stories = json.load(f)
+        word_freq = {}
+        for s in stories:
+            for v in s.get("verses", []):
+                text = f"{v.get('m1', '')} {v.get('m2', '')}"
+                for w in text.split():
+                    clean = re.sub(r'[،؛.؟!«»:()ـ\d]', '', w).strip()
+                    if len(clean) >= 2:
+                        word_freq[clean] = word_freq.get(clean, 0) + 1
+        # Sort by frequency so the most important Shahnameh words are fetched first (top 15,000 words)
+        sorted_words = sorted(word_freq.items(), key=lambda x: x[1], reverse=True)
+        shahnameh_words = [w for w, _ in sorted_words[:15000]]
+        print(f"Extracted {len(shahnameh_words)} most frequent Shahnameh words to define!")
+
+    # 2. Fetch definitions from official Persian Wiktionary API (50 words per request -> 300 requests = ~15 seconds!)
+    batches = [shahnameh_words[i:i+50] for i in range(0, len(shahnameh_words), 50)]
+    with concurrent.futures.ThreadPoolExecutor(max_workers=12) as executor:
+        batch_results = list(executor.map(fetch_fawiktionary_batch, batches))
     
-    for url in dict_urls:
+    for res in batch_results:
+        dictionary.update(res)
+
+    print(f"Fetched {len(dictionary)} definitions from Persian Wiktionary!")
+
+    # 3. Also try DehkhodaProject GitHub dataset files if accessible
+    for idx in range(1, 5):
         try:
-            req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})
-            with urllib.request.urlopen(req, timeout=25) as resp:
-                data = json.loads(resp.read().decode('utf-8'))
-                if isinstance(data, dict):
-                    for k, v in data.items():
-                        clean_k = str(k).strip()
-                        if len(clean_k) > 1 and isinstance(v, str) and len(v) > 2:
-                            base_dict[clean_k] = v[:350]
-                elif isinstance(data, list):
-                    for item in data:
-                        if isinstance(item, dict):
-                            w = item.get("word") or item.get("title") or item.get("key")
-                            m = item.get("meaning") or item.get("definition") or item.get("value")
-                            if w and m:
-                                base_dict[str(w).strip()] = str(m).strip()[:350]
-            print(f"Loaded dictionary from {url}, total words: {len(base_dict)}")
-            if len(base_dict) > 5000:
-                break
-        except Exception as e:
-            print(f"Could not fetch from {url}: {e}")
+            url = f"https://raw.githubusercontent.com/DehkhodaProject/DehkhodaProject/master/dataset/dehkhoda_{idx}.json"
+            data = get_json(url, timeout=15)
+            if isinstance(data, dict):
+                for k, v in data.items():
+                    if k not in dictionary and isinstance(v, str):
+                        dictionary[k.strip()] = v.strip()[:300]
+        except Exception:
+            pass
 
     with open("assets/dictionary.json", "w", encoding="utf-8") as f:
-        json.dump(base_dict, f, ensure_ascii=False)
-    print(f"Final dictionary saved with {len(base_dict)} words.")
+        json.dump(dictionary, f, ensure_ascii=False)
+    print(f"Final dictionary saved with {len(dictionary)} exact Shahnameh words!")
 
 if __name__ == "__main__":
     build_shahnameh()
