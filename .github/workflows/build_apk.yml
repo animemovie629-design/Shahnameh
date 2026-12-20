@@ -1,4 +1,4 @@
-name: Build Signed Shahnameh APK (Full Dictionary)
+name: Build Signed Shahnameh APK (True Updatable)
 
 on:
   push:
@@ -17,7 +17,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: assets
-          key: shahnameh-assets-v4
+          key: shahnameh-assets-v6
 
       - name: Setup Python
         if: steps.cache-assets.outputs.cache-hit != 'true'
@@ -25,7 +25,7 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Fetch Full Shahnameh & Exact Word Dictionary
+      - name: Fetch Full Shahnameh & Bulk Persian Dictionary
         if: steps.cache-assets.outputs.cache-hit != 'true'
         run: python fetch_shahnameh.py
 
@@ -43,34 +43,46 @@ jobs:
       - name: Create Android platform files with fixed Package Name
         run: flutter create --platforms=android --org ir.shahnameh --project-name shahnameh_app .
 
-      - name: Configure Persistent Signing Key
+      - name: Configure Persistent Signing Key (Kotlin & Groovy Gradle)
         env:
           KEY_PASS: ${{ secrets.SIGNING_PASSWORD }}
         run: |
           PASS=${KEY_PASS:-shahnameh2026secure}
           keytool -genkey -v -keystore android/app/release-key.jks -keyalg RSA -keysize 2048 -validity 10000 -alias shahnameh -storepass "$PASS" -keypass "$PASS" -dname "CN=Shahnameh, OU=Literature, O=Iran, L=Tehran, S=Tehran, C=IR"
-          
-          cat <<EOF > android/key.properties
-          storePassword=$PASS
-          keyPassword=$PASS
-          keyAlias=shahnameh
-          storeFile=release-key.jks
-          EOF
 
-          if [ -f "android/app/build.gradle.kts" ]; then
-            sed -i 's/signingConfig = signingConfigs.getByName("debug")/signingConfig = signingConfigs.create("release") { storeFile = file("release-key.jks"); storePassword = "'"$PASS"'"; keyAlias = "shahnameh"; keyPassword = "'"$PASS"'" }/g' android/app/build.gradle.kts
-          elif [ -f "android/app/build.gradle" ]; then
-            sed -i 's/signingConfig signingConfigs.debug/signingConfig signingConfigs.release/g' android/app/build.gradle
-          fi
+          python3 -c '
+          import os
+          pwd = os.environ.get("KEY_PASS") or "shahnameh2026secure"
+          kts_path = "android/app/build.gradle.kts"
+          if os.path.exists(kts_path):
+              with open(kts_path, "r") as f:
+                  content = f.read()
+              signing_block = f"""
+              signingConfigs {{
+                  create("release") {{
+                      storeFile = file("release-key.jks")
+                      storePassword = "{pwd}"
+                      keyAlias = "shahnameh"
+                      keyPassword = "{pwd}"
+                  }}
+              }}
+              buildTypes {{
+          """
+              content = content.replace("buildTypes {", signing_block, 1)
+              content = content.replace("signingConfigs.getByName(\"debug\")", "signingConfigs.getByName(\"release\")")
+              with open(kts_path, "w") as f:
+                  f.write(content)
+              print("Successfully injected persistent signing into build.gradle.kts")
+          '
 
       - name: Get dependencies
         run: flutter pub get
 
-      - name: Build Signed Release APK
-        run: flutter build apk --release
+      - name: Build Signed Release APK with Auto-Increment Version
+        run: flutter build apk --release --build-number=$((100 + ${{ github.run_number }})) --build-name="3.0.${{ github.run_number }}"
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: shahnameh-v4-full-dictionary-apk
+          name: shahnameh-signed-v6-apk
           path: build/app/outputs/flutter-apk/app-release.apk
