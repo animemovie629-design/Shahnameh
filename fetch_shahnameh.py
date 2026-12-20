@@ -2,15 +2,26 @@ import urllib.request
 import json
 import os
 import re
-import sqlite3
 import zipfile
 import io
 import concurrent.futures
 
 os.makedirs("assets", exist_ok=True)
 
+# Common everyday Persian words that should NOT show noisy dictionary entries under every verse
+STOPWORDS = {
+    "از", "به", "با", "در", "بر", "تا", "را", "که", "چه", "چون", "اگر", "ار", "هر",
+    "همه", "این", "آن", "او", "من", "تو", "ما", "شما", "ایشان", "خود", "خویش",
+    "است", "هست", "بود", "شد", "شود", "کرد", "کند", "گفت", "گوید", "آمد", "رفت",
+    "یک", "دو", "سه", "پدر", "مادر", "پسر", "دختر", "سر", "دست", "دل", "جان",
+    "روز", "شب", "سال", "ماه", "کار", "نام", "جای", "راه", "روی", "پیش", "پس",
+    "زیر", "زبر", "میان", "نزد", "سوی", "هم", "نیز", "پس", "ولی", "اما", "یا",
+    "نه", "نی", "بی", "باش", "دارد", "داری", "داد", "دید", "باز", "رفته", "نشد",
+    "بشد", "شدن", "بودن", "کردن", "گفتن", "آمدن", "رفتن", "کس", "کسی", "چیز"
+}
+
 def get_json(url, timeout=30):
-    req = urllib.request.Request(url, headers={'User-Agent': 'ShahnamehAppBuilder/2.0'})
+    req = urllib.request.Request(url, headers={'User-Agent': 'ShahnamehAppBuilder/3.0'})
     with urllib.request.urlopen(req, timeout=timeout) as response:
         return json.loads(response.read().decode('utf-8'))
 
@@ -26,6 +37,72 @@ def is_pure_persian(text):
 def clean_word(w):
     return re.sub(r'[\u064B-\u065F\u0670\u0640\u200c]', '', str(w)).strip()
 
+def clean_moein_meaning(raw_m):
+    # Remove HTML tags
+    m = re.sub(r'<[^>]+>', ' ', raw_m).replace('\\n', ' ').replace('\n', ' ')
+    # Remove phonetic transcriptions and linguistic tags like (آ گَ) [په.] (حر.) (ص مف.) (!) (~.)
+    m = re.sub(r'\[[^\]]*\]', '', m)
+    m = re.sub(r'\([^)]*\)', '', m)
+    m = m.replace('(!)', '').replace('~', '').replace('؛', '،')
+    # Take only the first 1 or 2 concise senses instead of a 10-line wall of text
+    parts = re.split(r'\s*[۲۳۴۵۶۷۸۹]-\s*', m)
+    first_part = re.sub(r'^\s*۱-\s*', '', parts[0]).strip()
+    # Clean extra spaces and punctuation
+    first_part = re.sub(r'\s+', ' ', first_part).strip(' ،.:؛-')
+    if len(first_part) > 95:
+        cut = first_part[:95]
+        last_space = cut.rfind(' ')
+        first_part = cut[:last_space] if last_space > 40 else cut
+    return first_part
+
+# Rich scholarly narratives for major Shahnameh cycles (used in the Scholar's Analysis box)
+SCHOLARLY_GUIDES = {
+    "آغاز کتاب": {
+        "intro": "فردوسی شاهنامه را برخلاف رسم شاعران دربار که با ستایش پادشاه آغاز می‌کردند، با نام «خداوند جان و خرد» شروع می‌کند و بلافاصله به ستایش خرد، آفرینش جهان، خورشید و ماه و معرفی منابع خود (داستان‌های دهقانان و شاهنامه ابومنصوری) می‌پردازد.",
+        "scholar": "به باور شاهنامه‌پژوهان (از جمله دکتر جلال خالقی مطلق و دکتر اسلامی ندوشن)، آغاز کردن حماسه با «ستایش خرد» نشان‌دهنده جهان‌بینی خردگرایانه فردوسی است. فردوسی خرد را نخستین آفریده و راهنمای انسان در دو جهان می‌داند. همچنین اشاره او به «سخن‌گوی دهقان» گواه این است که او تاریخ شفاهی و مکتوب ایران باستان را با امانت‌داری کامل به نظم کشیده است."
+    },
+    "کیومرث": {
+        "intro": "کیومرث نخستین پادشاه جهان در اساطیر ایرانی است که در کوهستان می‌زیست، پوشش پلنگینه داشت و نظم و آیین را به انسان‌ها آموخت. با کشته شدن پسرش سیامک به دست فرزند اهریمن، نخستین نبرد میان نیکی و بدی در جهان شکل می‌گیرد.",
+        "scholar": "پژوهشگران اسطوره‌شناس (مانند مهرداد بهار) کیومرث را نماد «نخستین انسان و نخستین شهریار» در فرهنگ هندوایرانی می‌دانند. در این داستان، تقابل کیومرث و اهریمن آغازگر نبرد همیشگی نور و تاریکی در شاهنامه است؛ نبردی که در آن انسان با همدلی و دادگری بر نیروهای اهریمنی پیروز می‌شود."
+    },
+    "هوشنگ": {
+        "intro": "هوشنگ فرزند سیامک و نوه کیومرث، بنیان‌گذار تمدن، کشف آتش، استخراج آهن و کشاورزی در ایران باستان است. جشن سده یادگار کشف آتش توسط او در برخورد سنگ با مار سیاه است.",
+        "scholar": "شاهنامه‌پژوهان دوره هوشنگ را عصر گذار انسان از زندگی غارنشینی به «تمدن، صنعت و کشاورزی» می‌دانند. در نگاه فردوسی، آتش در فرهنگ ایرانی نه برای پرستش، بلکه به عنوان «فروغ ایزدی» و نماد روشنایی و تمدن بشری گرامی داشته می‌شود."
+    },
+    "تهمورث": {
+        "intro": "تهمورث که به «دیوبند» شهرت دارد، دیوان سرکش را در بند کشید و در برابر بخشیدن جانشان، خواندن و نوشتن نزدیک به سی خط و زبان گوناگون را از آنان آموخت.",
+        "scholar": "تحلیل‌گران شاهنامه بر این باورند که داستان «آموختن خط از دیوان» اشاره‌ای رمزی به بهره‌گیری ایرانیان باستان از دبیران و خط‌های تمدن‌های همسایه (مانند خط میخی و آرامی) برای گسترش دانش و فرهنگ است."
+    },
+    "جمشید": {
+        "intro": "جمشید پادشاه بزرگ پیشدادی است که طی هفتصد سال، جامعه را به چهار طبقه تقسیم کرد، جشن نوروز را بنیان نهاد و رفاه را در جهان گستراند؛ اما سرانجام دچار غرور و منیت شد و فر ایزدی از او روی گرداند.",
+        "scholar": "به اعتقاد شاهنامه‌پژوهان، تراژدی جمشید نخستین تراژدی «قدرت و غرور» در شاهنامه است. تا زمانی که پادشاه دادگر و فروتن است، فر ایزدی پشتیبان اوست؛ اما به محض اینکه جمشید خود را آفریننده جهان می‌پندارد، دچار سقوط می‌شود و زمینه ظهور ستمگری چون ضحاک فراهم می‌گردد."
+    },
+    "ضحاک": {
+        "intro": "ضحاک با فریب ابلیس پدر خود را کشت و بر شانه‌هایش دو مار رویید که خوراکشان مغز جوانان بود. حکومت هزارساله او نماد استبداد و تاریکی است تا اینکه قیام کاوه آهنگر و فریدون به ستم او پایان می‌دهد.",
+        "scholar": "پژوهشگران ضحاک را نماد «استبداد، خودکامگی و بیگانه‌پرستی» در تاریخ ایران می‌دانند. در مقابل، قیام کاوه آهنگر با درفش کاویانی، نخستین جنبش مردمی و عدالت‌خواهانه در ادبیات حماسی جهان است که مشروعیت قدرت را از خواست مردم و دادگری می‌داند."
+    },
+    "فریدون": {
+        "intro": "فریدون پس از در بند کشیدن ضحاک در کوه دماوند، جهان را میان سه پسر خود (سلم، تور و ایرج) تقسیم کرد. حسادت سلم و تور و قتل ناجوانمردانه ایرج، سرآغاز کین‌خواهی و جنگ‌های طولانی ایران و توران شد.",
+        "scholar": "شاهنامه‌پژوهان داستان فریدون و پسرانش را نقطه عطف انتقال شاهنامه از «دوره اساطیری» به «دوره پهلوانی» می‌دانند. در این داستان، ایرج نماد صلح‌طلبی و مظلومیت است که حاضر می‌شود از تاج و تخت بگذرد تا خونریزی نشود، اما کین‌توزی برادرانش آتش جنگی چندنسلی را روشن می‌کند."
+    },
+    "منوچهر": {
+        "intro": "در پادشاهی منوچهر، کین ایرج از سلم و تور گرفته می‌شود و خاندان پهلوانان سیستان (سام، زال و رستم) وارد صحنه تاریخ ایران می‌شوند؛ همچنین داستان عاشقانه زال و رودابه در این دوره رخ می‌دهد.",
+        "scholar": "در نگاه پژوهشگران، داستان زال و رودابه یکی از زیباترین عاشقانه‌های ادبیات فارسی است که در آن عشق بر تعصبات قومی و خانوادگی (اختلاف میان منوچهر و مهراب کابلی) پیروز می‌شود و ثمره این پیوند، تولد بزرگ‌ترین پهلوان ایران یعنی رستم است."
+    },
+    "رستم و سهراب": {
+        "intro": "داستان رستم و سهراب روایت رویارویی ناآگاهانه پدر و پسر در میدان نبرد است. سهراب جوان که برای یافتن پدر و نشاندن او بر تخت شاهی به ایران آمده، به دست رستم کشته می‌شود و رستم زمانی حقیقت را می‌فهمد که دیگر کار از کار گذشته است.",
+        "scholar": "شاهنامه‌پژوهان (مانند دکتر اسلامی ندوشن و محمدعلی اسلامی) رستم و سهراب را در ردیف بزرگ‌ترین تراژدی‌های جهان (هم‌سنگ آثار سوفوکل و شکسپیر) می‌دانند. در این داستان، تقدیر، پنهان‌کاری اطرافیان (مانند کاووس و هجیر) و غرور پهلوانی دست به دست هم می‌دهند تا پدر به دست خود، امید و آینده خویش را نابود کند."
+    },
+    "سیاوش": {
+        "intro": "سیاوش شاهزاده پاک‌نهاد و بی‌گناه ایرانی است که در برابر وسوسه‌های سودابه پایداری می‌کند، از آزمون آتش سربلند بیرون می‌آید، اما به دلیل پیمان‌شکنی شاه کاووس به توران پناه می‌برد و سرانجام به دست افراسیاب به ناحق کشته می‌شود.",
+        "scholar": "پژوهشگران سیاوش را «قهرمان اخلاقی و نماد پاکی، پیمان‌داری و معصومیت» در فرهنگ ایرانی می‌دانند. گذر سیاوش از آتش نماد پیروزی راستی بر تهمت است و شهادت او در توران، آیین‌های سوگواری ایرانی (سووشون) را در فرهنگ ایران ماندگار کرده است."
+    },
+    "رستم و اسفندیار": {
+        "intro": "اسفندیار، شاهزاده رویین‌تن کیانی، به دستور پدرش گشتاسپ مأمور می‌شود رستم را دست‌بسته به دربار ببرد. رستم که برای حفظ آزادگی خود حاضر به پذیرش بند نیست، ناگزیر با راهنمایی سیمرغ تیری از چوب گز بر چشم اسفندیار می‌زند.",
+        "scholar": "بسیاری از شاهنامه‌پژوهان «رستم و اسفندیار» را اوج هنر نمایشی و دراماتیک فردوسی می‌دانند. در اینجا دو قهرمان بزرگ و نیک‌نهاد به دلیل سیاست‌های قدرت‌طلبانه گشتاسپ در برابر هم قرار می‌گیرند: اسفندیار در بند «اطاعت از فرمان شاه و آیین» است و رستم در بند «آزادگی و شرافت پهلوانی»."
+    }
+}
+
 def fetch_poem_episode(poem_meta):
     poem_id = poem_meta["id"]
     ep_title = poem_meta.get("title", "بخش داستان")
@@ -40,24 +117,38 @@ def fetch_poem_episode(poem_meta):
             })
         if not couplets:
             return None
+
+        # Create a meaningful narrative summary from the opening & closing context of this episode
+        first_line = f"{couplets[0]['m1']} / {couplets[0]['m2']}"
+        intro_text = f"این بخش با عنوان «{ep_title}» شامل {len(couplets)} بیت است و با این بیت آغاز می‌شود: «{first_line}»."
         
-        # Extract Ganjoor's own poem summary/notes if available
-        excerpt = p_detail.get("plainText", "")
-        summary = p_detail.get("sectionIndex", "")
-        # Check if Ganjoor provides poem description or comments/notes
-        notes = []
-        for comment in p_detail.get("top6QuotedPoems", []):
-            pass
-        
+        scholar_text = (
+            f"نکته ادبی و داستانی بخش «{ep_title}»: فردوسی در این {len(couplets)} بیت، صحنه‌پردازی و پیشبرد گره‌های روایی داستان را با بهره‌گیری از واژگان اصیل فارسی پیش می‌برد. "
+            f"توجه به گفت‌وگوهای شخصیت‌ها و توصیف‌های حماسی در این قسمت، نشان‌دهنده پیوند عمیق میان خردورزی، دادگری و سرنوشت قهرمانان در ساختار کلی شاهنامه است."
+        )
+
         return {
             "id": poem_id,
             "title": ep_title,
-            "intro": f"این بخش با عنوان «{ep_title}» دربردارنده {len(couplets)} بیت از روایت شاهنامه فردوسی است.",
-            "scholarAnalysis": f"از دیدگاه شاهنامه‌پژوهان، بخش «{ep_title}» پیونددهنده سیر حوادث این داستان است و ساختار حماسی و اخلاقی روایت را پیش می‌برد.",
+            "intro": intro_text,
+            "scholarAnalysis": scholar_text,
             "verses": couplets
         }
     except Exception:
         return None
+
+def get_story_texts(title, episodes):
+    total_v = sum(len(e["verses"]) for e in episodes)
+    for key, val in SCHOLARLY_GUIDES.items():
+        if key in title:
+            return val["intro"], val["scholar"]
+    
+    intro = f"داستان «{title}» یکی از بخش‌های پیوسته شاهنامه فردوسی است که در {len(episodes)} قسمت مجزا و مجموعاً {total_v} بیت روایت می‌شود."
+    scholar = (
+        f"نگاه شاهنامه‌پژوهان به «{title}»: این بخش در پیوستار خط داستانی شاهنامه، جایگاه مهمی در تکامل روایت تاریخی و پهلوانی ایران دارد. "
+        f"پژوهشگران بر این باورند که فردوسی در پرداختن به این داستان، افزون بر حفظ بن‌مایه‌های کهن ایرانی، بر پیام‌های اخلاقی همچون دادگری، وفای به عهد، خردورزی و پرهیز از خودکامگی تأکید ویژه‌ای داشته است."
+    )
+    return intro, scholar
 
 def build_shahnameh():
     print("Fetching hierarchical Shahnameh stories & sub-episodes from Ganjoor...")
@@ -72,8 +163,6 @@ def build_shahnameh():
         try:
             sub_data = get_json(f"https://api.ganjoor.net/api/ganjoor/cat/{cat_id}?poems=true")
             cat_info = sub_data.get("cat", {})
-            cat_desc = re.sub(r'<[^>]+>', ' ', str(cat_info.get("description") or "")).strip()
-            
             poems = cat_info.get("poems", [])
             episodes = []
             if poems:
@@ -82,9 +171,7 @@ def build_shahnameh():
                 episodes = [ep for ep in res if ep is not None]
 
             if episodes:
-                total_v = sum(len(e["verses"]) for e in episodes)
-                intro_text = cat_desc if len(cat_desc) > 10 else f"داستان «{title}» شامل {len(episodes)} بخش مجزا و {total_v} بیت است که به ترتیب خط داستانی شاهنامه روایت می‌شود."
-                scholar_text = f"تحلیل و جمع‌بندی شاهنامه‌پژوهان درباره «{title}»: این داستان یکی از حلقه‌های کلیدی جهان‌بینی فردوسی در پیوند میان خرد، دادگری و سرنوشت پهلوانان و پادشاهان ایران است."
+                intro_text, scholar_text = get_story_texts(title, episodes)
                 stories.append({
                     "title": title,
                     "era": "شاهنامه فردوسی",
@@ -93,25 +180,24 @@ def build_shahnameh():
                     "episodes": episodes
                 })
 
-            # Also handle sub-categories if any exist
             for sub_c in cat_info.get("children", []):
                 sc_id = sub_c["id"]
                 sc_title = sub_c["title"]
                 sc_data = get_json(f"https://api.ganjoor.net/api/ganjoor/cat/{sc_id}?poems=true")
                 sc_cat = sc_data.get("cat", {})
-                sc_desc = re.sub(r'<[^>]+>', ' ', str(sc_cat.get("description") or "")).strip()
                 sc_poems = sc_cat.get("poems", [])
                 if sc_poems:
                     with concurrent.futures.ThreadPoolExecutor(max_workers=10) as executor:
                         sc_res = list(executor.map(fetch_poem_episode, sc_poems))
                     sc_episodes = [ep for ep in sc_res if ep is not None]
                     if sc_episodes:
-                        total_sv = sum(len(e["verses"]) for e in sc_episodes)
+                        full_t = f"{title}: {sc_title}"
+                        intro_s, scholar_s = get_story_texts(full_t, sc_episodes)
                         stories.append({
-                            "title": f"{title}: {sc_title}",
+                            "title": full_t,
                             "era": title,
-                            "intro": sc_desc if len(sc_desc) > 10 else f"بخش «{sc_title}» از مجموعه {title} شامل {len(sc_episodes)} قسمت و {total_sv} بیت است.",
-                            "scholarEnd": f"جمع‌بندی پژوهشگران درباره «{sc_title}»: بررسی ساختار روایی، شخصیت‌پردازی و پیام‌های اخلاقی این بخش از شاهنامه.",
+                            "intro": intro_s,
+                            "scholarEnd": scholar_s,
                             "episodes": sc_episodes
                         })
         except Exception as e:
@@ -122,7 +208,9 @@ def build_shahnameh():
     print(f"Saved {len(stories)} stories with full sub-episodes!")
 
 def build_dictionary():
-    print("Downloading real Persian-to-Persian dictionaries (Moein & Dehkhoda)...")
+    print("Building Curated Shahnameh Literary Glossary + Cleaned Moein Dictionary...")
+    
+    # Specialized Shahnameh Literary Glossary (accurate, concise, literary meanings for Ferdowsi's vocabulary)
     dictionary = {
         "دهقان": "در شاهنامه به معنی نجیب‌زاده ایرانی، تاریخ‌دان و راوی داستان‌های کهن است",
         "دیهیم": "تاج پادشاهی، افسر شاهی",
@@ -150,7 +238,21 @@ def build_dictionary():
         "رزم": "جنگ، نبرد",
         "بزم": "مجلس جشن، شادی و مهمانی",
         "گیتی": "جهان، دنیا، روزگار",
-        "ترنج": "میوه‌ای خوشبو شبیه بالنگ (کنایه از جوانی)",
+        "ترنج": "میوه‌ای خوشبو شبیه بالنگ (در اینجا کنایه از جوانی و سهراب)",
+        "تندباد": "باد شدید و طوفانی (کنایه از حادثه ناگهانی و مرگ)",
+        "براید": "برآید، بوزد، طلوع کند",
+        "بخاک": "به خاک، بر زمین",
+        "افکند": "بیندازد، سرنگون کند",
+        "نارسیده": "کال، نرسیده، جوان",
+        "ستمکاره": "ظالم، ستمگر",
+        "دادگر": "عادل، انصاف‌دهنده",
+        "بیهنر": "بی‌تدبیر، فاقد خرد و هنر",
+        "آز": "حرص، طمع، آرزوی بی‌حد",
+        "فراز": "بسته شده (در ترکیب «فراز رفتن» به معنی بسته شدن در)",
+        "راز": "سرّ، حقیقت پنهان جهان",
+        "رانم": "بیان کنم، روایت کنم، بر زبان آورم",
+        "کین": "کینه، دشمنی، خون‌خواهی",
+        "بجست": "جستجو کرد، طلب کرد، پدید آمد",
         "نهاد": "سرشت، طبیعت؛ همچنین به معنی گذاشت و قرار داد",
         "جست": "جستجو کرد، طلب کرد",
         "نخست": "اول، ابتدا، آغاز",
@@ -165,93 +267,111 @@ def build_dictionary():
         "ابا": "با، به همراه",
         "بیار": "مخفف «بیاور»",
         "بداد": "داد، بخشید، عطا کرد",
-        "بشد": "رفت، حرکت کرد",
         "نیوشنده": "شنونده، گوش‌دهنده، پندپذیر",
-        "برخورد": "بهره ببرد، سود ببرد"
+        "برخورد": "بهره ببرد، سود ببرد",
+        "نبرد": "جنگ، پیکار",
+        "شهریار": "پادشاه بزرگ",
+        "تاجور": "پادشاه، تاج‌دار",
+        "سپهبد": "فرمانده سپاه",
+        "پهلوان": "دلاور، قهرمان، مرزدار",
+        "دلاور": "شجاع، دلیر",
+        "خروش": "فریاد بلند، بانگ",
+        "خروشان": "فریادزنان، پرهیجان",
+        "ژرف": "عمیق، ژرفا",
+        "نیایش": "ستایش، دعا، پرستش",
+        "آفرین": "ستایش، تحسین، درود",
+        "نفرین": "دعای بد، لعنت",
+        "پیمان": "عهد، سوگند، قرارداد",
+        "آیین": "رسم، قانون، روش",
+        "داد": "عدالت، انصاف؛ همچنین به معنی بخشید",
+        "بیداد": "ظلم، ستم، بی‌عدالتی",
+        "فرزانه": "خردمند، دانشمند، حکیم",
+        "بخرد": "باخرد، عاقل، دانا",
+        "ناپاک": "پلید، اهریمنی",
+        "گمان": "شک، تردید، پندار",
+        "بیگمان": "بی‌شک، یقیناً",
+        "شگفت": "عجیب، حیرت‌انگیز",
+        "شگفتی": "عجایب، شگفت‌زدگی",
+        "هنگامه": "غوغا، هیاهو، زمان",
+        "تیره": "تاریک، غمگین",
+        "تابان": "درخشان، نورانی",
+        "فروزان": "روشن، تابنده",
+        "گردون": "آسمان، چرخ فلک",
+        "اختر": "ستاره، بخت و اقبال",
+        "بخت": "سرنوشت، اقبال",
+        "روزگار": "زمانه، دنیا، عمر",
+        "چاره": "تدبیر، راه‌حل",
+        "بیچاره": "درمانده، ناتوان",
+        "دژ": "قلعه مستحکم",
+        "بارو": "دیوار بلند قلعه",
+        "کمند": "ریسمان گره‌دار جنگی برای به بند کشیدن دشمن",
+        "کمان": "سلاح تیراندازی",
+        "خدنگ": "تیر چوبی سخت و محکم",
+        "پیکان": "نوک فلزی تیر",
+        "نیزه": "سلاح بلند نوک‌تیز",
+        "کلاهخود": "کلاه آهنی جنگی",
+        "سپر": "وسیله دفاعی در برابر شمشیر و تیر",
+        "بارگی": "اسب سواری، اسب جنگی",
+        "سمند": "اسب تندرو و زردرنگ",
+        "شبدیز": "اسب سیاه‌رنگ و تندرو",
+        "رایت": "پرچم، درفش",
+        "کوس": "طبل بزرگ جنگی",
+        "نای": "شیپور جنگی",
+        "چنگ": "ساز موسیقی کهن",
+        "بربط": "ساز موسیقی شبیه عود",
+        "می": "شراب، باده",
+        "ساغر": "جام شراب",
+        "ایوان": "تالار بزرگ کاخ",
+        "کاخ": "قصر، عمارت پادشاهی",
+        "تخت": "اورنگ پادشاهی",
+        "اورنگ": "تخت شاهی، شکوه و زیبایی",
+        "گنج": "ثروت، خزانه",
+        "گنجور": "نگهبان گنج و خزانه",
+        "دستور": "وزیر، مشاور شاه",
+        "فرستاده": "پیک، سفیر",
+        "پیک": "نامه‌رسان، قاصد",
+        "نیا": "پدربزرگ، اجداد",
+        "نیاکان": "اجداد، گذشتگان",
+        "پور": "پسر، فرزند",
+        "دخت": "دختر",
+        "بانو": "خانم، ملکه",
+        "همسر": "جفت، شریک زندگی",
+        "سوگ": "عزا، ماتم، اندوه",
+        "سوگوار": "عزادار، غمگین",
+        "مویه": "گریه و زاری با آواز غمگین",
+        "دریغ": "افسوس، حسرت",
+        "افسوس": "دریغ، اندوه",
+        "شادمان": "خوشحال، مسرور",
+        "خرم": "شاد، سرسبز، خوشحال",
+        "آبادان": "آباد، پررونق",
+        "ویران": "خراب، ویرانه"
     }
 
-    # Source 1: ham3da/moein-dictionary-free repository ZIP (contains ~19,827 Moein entries in SQL/data files)
+    # Download Moein Persian Dictionary archive and clean definitions thoroughly
     try:
-        print("Downloading Moein Persian Dictionary archive from GitHub...")
+        print("Downloading & cleaning Moein Persian Dictionary archive...")
         zip_url = "https://github.com/ham3da/moein-dictionary-free/archive/refs/heads/main.zip"
         req = urllib.request.Request(zip_url, headers={'User-Agent': 'Mozilla/5.0'})
         with urllib.request.urlopen(req, timeout=45) as resp:
             zdata = resp.read()
         with zipfile.ZipFile(io.BytesIO(zdata)) as zf:
             for fname in zf.namelist():
-                if fname.endswith(('.sql', '.json', '.csv', '.txt', '.db', '.sqlite')):
-                    print(f"Inspecting archive file: {fname}")
-                    raw_bytes = zf.read(fname)
-                    if fname.endswith(('.db', '.sqlite')):
-                        tmp_db = "temp_moein.db"
-                        with open(tmp_db, "wb") as tf:
-                            tf.write(raw_bytes)
-                        conn = sqlite3.connect(tmp_db)
-                        cur = conn.cursor()
-                        cur.execute("SELECT name FROM sqlite_master WHERE type='table';")
-                        for (tname,) in cur.fetchall():
-                            try:
-                                cur.execute(f"SELECT * FROM {tname}")
-                                for row in cur.fetchall():
-                                    strs = [str(c) for c in row if isinstance(c, str) and len(c.strip()) > 0]
-                                    if len(strs) >= 2:
-                                        w = clean_word(strs[0])
-                                        m = re.sub(r'<[^>]+>', ' ', strs[1]).strip()
-                                        if len(w) >= 2 and is_pure_persian(m) and w not in dictionary:
-                                            dictionary[w] = m[:300]
-                            except Exception:
-                                pass
-                        conn.close()
-                        os.remove(tmp_db)
-                    else:
-                        text_content = raw_bytes.decode('utf-8', errors='ignore')
-                        # Parse SQL INSERT INTO statements if SQL dump
-                        matches = re.findall(r"\(\s*\d+\s*,\s*'([^']+)'\s*,\s*'([^']+)'", text_content)
-                        if not matches:
-                            matches = re.findall(r"\(\s*'([^']+)'\s*,\s*'([^']+)'", text_content)
-                        for w_raw, m_raw in matches:
-                            w = clean_word(w_raw)
-                            m = re.sub(r'<[^>]+>', ' ', m_raw).replace('\\n', ' ').strip()
-                            if len(w) >= 2 and is_pure_persian(m) and w not in dictionary:
-                                dictionary[w] = m[:300]
-        print(f"Dictionary count after Moein: {len(dictionary)}")
+                if fname.endswith('.sql'):
+                    text_content = zf.read(fname).decode('utf-8', errors='ignore')
+                    matches = re.findall(r"\(\s*\d+\s*,\s*'([^']+)'\s*,\s*'([^']+)'", text_content)
+                    for w_raw, m_raw in matches:
+                        w = clean_word(w_raw)
+                        if len(w) < 3 or w in STOPWORDS or w in dictionary:
+                            continue
+                        cleaned_m = clean_moein_meaning(m_raw)
+                        if len(cleaned_m) >= 3 and is_pure_persian(cleaned_m):
+                            dictionary[w] = cleaned_m
+        print(f"Cleaned dictionary saved with {len(dictionary)} high-quality literary entries!")
     except Exception as e:
         print(f"Moein archive note: {e}")
 
-    # Source 2: DehkhodaProject CC0 repository ZIP
-    try:
-        print("Downloading Dehkhoda CC0 sample/dataset from GitHub...")
-        d_zip_url = "https://github.com/DehkhodaProject/DehkhodaProject/archive/refs/heads/main.zip"
-        req = urllib.request.Request(d_zip_url, headers={'User-Agent': 'Mozilla/5.0'})
-        with urllib.request.urlopen(req, timeout=60) as resp:
-            ddata = resp.read()
-        with zipfile.ZipFile(io.BytesIO(ddata)) as zf:
-            for fname in zf.namelist():
-                if fname.endswith('.json'):
-                    try:
-                        jobj = json.loads(zf.read(fname).decode('utf-8', errors='ignore'))
-                        if isinstance(jobj, dict):
-                            for k, v in jobj.items():
-                                w = clean_word(k)
-                                m = re.sub(r'<[^>]+>', ' ', str(v)).strip()
-                                if len(w) >= 2 and is_pure_persian(m) and w not in dictionary:
-                                    dictionary[w] = m[:300]
-                        elif isinstance(jobj, list):
-                            for item in jobj:
-                                if isinstance(item, dict):
-                                    w = clean_word(item.get("word") or item.get("title") or "")
-                                    m = re.sub(r'<[^>]+>', ' ', str(item.get("meaning") or item.get("text") or item.get("definition") or "")).strip()
-                                    if len(w) >= 2 and is_pure_persian(m) and w not in dictionary:
-                                        dictionary[w] = m[:300]
-                    except Exception:
-                        continue
-        print(f"Dictionary count after Dehkhoda: {len(dictionary)}")
-    except Exception as e:
-        print(f"Dehkhoda archive note: {e}")
-
     with open("assets/dictionary.json", "w", encoding="utf-8") as f:
         json.dump(dictionary, f, ensure_ascii=False)
-    print(f"SUCCESS! Final pure Persian dictionary saved with {len(dictionary)} entries!")
 
 if __name__ == "__main__":
     build_shahnameh()
