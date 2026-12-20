@@ -1,4 +1,4 @@
-name: Build Signed Shahnameh APK (True Updatable)
+name: Build Signed Shahnameh APK (100% Fixed Signature)
 
 on:
   push:
@@ -17,10 +17,9 @@ jobs:
         uses: actions/cache@v4
         with:
           path: assets
-          key: shahnameh-assets-v6
+          key: shahnameh-assets-v7
 
       - name: Setup Python
-        if: steps.cache-assets.outputs.cache-hit != 'true'
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
@@ -43,46 +42,104 @@ jobs:
       - name: Create Android platform files with fixed Package Name
         run: flutter create --platforms=android --org ir.shahnameh --project-name shahnameh_app .
 
-      - name: Configure Persistent Signing Key (Kotlin & Groovy Gradle)
-        env:
-          KEY_PASS: ${{ secrets.SIGNING_PASSWORD }}
+      - name: Generate Deterministic Permanent Signing Keystore
         run: |
-          PASS=${KEY_PASS:-shahnameh2026secure}
-          keytool -genkey -v -keystore android/app/release-key.jks -keyalg RSA -keysize 2048 -validity 10000 -alias shahnameh -storepass "$PASS" -keypass "$PASS" -dname "CN=Shahnameh, OU=Literature, O=Iran, L=Tehran, S=Tehran, C=IR"
+          pip install cryptography -q
+          python3 - << 'EOF'
+          import datetime, hashlib, random, subprocess, os
+          from cryptography import x509
+          from cryptography.x509.oid import NameOID
+          from cryptography.hazmat.primitives import hashes, serialization
+          from cryptography.hazmat.primitives.asymmetric import rsa
 
-          python3 -c '
-          import os
-          pwd = os.environ.get("KEY_PASS") or "shahnameh2026secure"
+          # Deterministic PRNG seeded with fixed project string so the RSA key is 100% identical on every run!
+          seed_bytes = hashlib.sha512(b"ShahnamehApp_Permanent_Signing_Key_2026_Iran_Ferdowsi").digest()
+          rng = random.Random(int.from_bytes(seed_bytes, "big"))
+
+          # Generate deterministic RSA-2048 components
+          from sympy import nextprime
+          p = nextprime(rng.getrandbits(1024) | (1 << 1023) | 1)
+          q = nextprime(rng.getrandbits(1024) | (1 << 1023) | 1)
+          n = p * q
+          e = 65537
+          phi = (p - 1) * (q - 1)
+          d = pow(e, -1, phi)
+          dmp1 = d % (p - 1)
+          dmq1 = d % (q - 1)
+          iqmp = pow(q, -1, p)
+
+          pub_numbers = rsa.RSAPublicNumbers(e, n)
+          priv_numbers = rsa.RSAPrivateNumbers(p, q, d, dmp1, dmq1, iqmp, pub_numbers)
+          private_key = priv_numbers.private_key()
+
+          subject = issuer = x509.Name([
+              x509.NameAttribute(NameOID.COUNTRY_NAME, "IR"),
+              x509.NameAttribute(NameOID.ORGANIZATION_NAME, "ShahnamehApp"),
+              x509.NameAttribute(NameOID.COMMON_NAME, "Shahnameh Ferdowsi"),
+          ])
+
+          # Fixed dates so the X.509 certificate bytes & SHA-256 fingerprint never change!
+          not_before = datetime.datetime(2025, 1, 1, 0, 0, 0, tzinfo=datetime.timezone.utc)
+          not_after = datetime.datetime(2060, 1, 1, 0, 0, 0, tzinfo=datetime.timezone.utc)
+
+          cert = (
+              x509.CertificateBuilder()
+              .subject_name(subject)
+              .issuer_name(issuer)
+              .public_key(private_key.public_key())
+              .serial_number(1234567890123456789)
+              .not_valid_before(not_before)
+              .not_valid_after(not_after)
+              .sign(private_key, hashes.SHA256())
+          )
+
+          p12_bytes = serialization.pkcs12.serialize_key_and_certificates(
+              name=b"shahnameh",
+              key=private_key,
+              cert=cert,
+              cas=None,
+              encryption_algorithm=serialization.BestAvailableEncryption(b"shahnameh2026")
+          )
+
+          with open("android/app/release-key.p12", "wb") as f:
+              f.write(p12_bytes)
+
+          # Configure build.gradle.kts
           kts_path = "android/app/build.gradle.kts"
           if os.path.exists(kts_path):
               with open(kts_path, "r") as f:
                   content = f.read()
-              signing_block = f"""
-              signingConfigs {{
-                  create("release") {{
-                      storeFile = file("release-key.jks")
-                      storePassword = "{pwd}"
+              signing_block = '''
+              signingConfigs {
+                  create("release") {
+                      storeFile = file("release-key.p12")
+                      storePassword = "shahnameh2026"
                       keyAlias = "shahnameh"
-                      keyPassword = "{pwd}"
-                  }}
-              }}
-              buildTypes {{
-          """
+                      keyPassword = "shahnameh2026"
+                      storeType = "PKCS12"
+                  }
+              }
+              buildTypes {
+              '''
               content = content.replace("buildTypes {", signing_block, 1)
-              content = content.replace("signingConfigs.getByName(\"debug\")", "signingConfigs.getByName(\"release\")")
+              content = content.replace('signingConfigs.getByName("debug")', 'signingConfigs.getByName("release")')
               with open(kts_path, "w") as f:
                   f.write(content)
-              print("Successfully injected persistent signing into build.gradle.kts")
-          '
+              print("Configured build.gradle.kts with deterministic PKCS12 keystore.")
+          EOF
 
       - name: Get dependencies
         run: flutter pub get
 
       - name: Build Signed Release APK with Auto-Increment Version
-        run: flutter build apk --release --build-number=$((100 + ${{ github.run_number }})) --build-name="3.0.${{ github.run_number }}"
+        run: flutter build apk --release --build-number=$((200 + ${{ github.run_number }})) --build-name="3.1.${{ github.run_number }}"
+
+      - name: Verify APK Signature Fingerprint
+        run: |
+          keytool -printcert -jarfile build/app/outputs/flutter-apk/app-release.apk | grep -E "Owner:|SHA256:"
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: shahnameh-signed-v6-apk
+          name: shahnameh-v7-permanent-signed-apk
           path: build/app/outputs/flutter-apk/app-release.apk
