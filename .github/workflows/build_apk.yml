@@ -1,4 +1,4 @@
-name: Build Signed Shahnameh APK (Literary Dictionary + Rich Analysis)
+name: Build Signed Shahnameh APK (All 61 Stories Scholarly Guide)
 
 on:
   push:
@@ -17,7 +17,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: assets
-          key: shahnameh-assets-v10
+          key: shahnameh-assets-v11
 
       - name: Setup Python
         uses: actions/setup-python@v5
@@ -139,10 +139,10 @@ jobs:
         run: flutter pub get
 
       - name: Build Signed Release APK with Auto-Increment Version
-        run: flutter build apk --release --build-number=$((500 + ${{ github.run_number }})) --build-name="3.4.${{ github.run_number }}"
+        run: flutter build apk --release --build-number=$((600 + ${{ github.run_number }})) --build-name="3.5.${{ github.run_number }}"
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: shahnameh-v10-literary-apk
+          name: shahnameh-v11-complete-scholar-apk
           path: build/app/outputs/flutter-apk/app-release.apk
