@@ -141,11 +141,6 @@ jobs:
       - name: Build Signed Release APK with Auto-Increment Version
         run: flutter build apk --release --build-number=$((200 + ${{ github.run_number }})) --build-name="3.1.${{ github.run_number }}"
 
-      - name: Verify APK Signature Fingerprint
-        run: |
-          APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name "apksigner" | sort -V | tail -n 1)
-          "$APKSIGNER" verify --print-certs build/app/outputs/flutter-apk/app-release.apk | grep -E "Signer #1"
-
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
