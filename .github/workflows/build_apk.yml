@@ -46,7 +46,7 @@ jobs:
         run: |
           pip install cryptography sympy -q
           python3 - << 'EOF'
-          import datetime, hashlib, random, os
+          import datetime, hashlib, random, subprocess, os
           from sympy import nextprime
           from cryptography import x509
           from cryptography.x509.oid import NameOID
@@ -90,16 +90,27 @@ jobs:
               .sign(private_key, hashes.SHA256())
           )
 
-          p12_bytes = serialization.pkcs12.serialize_key_and_certificates(
-              name=b"shahnameh",
-              key=private_key,
-              cert=cert,
-              cas=None,
-              encryption_algorithm=serialization.BestAvailableEncryption(b"shahnameh2026")
-          )
+          with open("key.pem", "wb") as f:
+              f.write(private_key.private_bytes(
+                  encoding=serialization.Encoding.PEM,
+                  format=serialization.PrivateFormat.TraditionalOpenSSL,
+                  encryption_algorithm=serialization.NoEncryption()
+              ))
 
-          with open("android/app/release-key.p12", "wb") as f:
-              f.write(p12_bytes)
+          with open("cert.pem", "wb") as f:
+              f.write(cert.public_bytes(serialization.Encoding.PEM))
+
+          subprocess.run([
+              "openssl", "pkcs12", "-export",
+              "-in", "cert.pem",
+              "-inkey", "key.pem",
+              "-out", "android/app/release-key.p12",
+              "-name", "shahnameh",
+              "-passout", "pass:shahnameh2026"
+          ], check=True)
+
+          os.remove("key.pem")
+          os.remove("cert.pem")
 
           kts_path = "android/app/build.gradle.kts"
           if os.path.exists(kts_path):
