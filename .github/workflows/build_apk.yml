@@ -19,8 +19,10 @@ jobs:
         id: cache-assets
         uses: actions/cache@v4
         with:
-          path: assets/shahnameh.json
-          key: shahnameh-data-v12
+          path: |
+            assets/shahnameh.json
+            assets/dictionary.json
+          key: shahnameh-data-v13
 
       - name: Setup Python
         uses: actions/setup-python@v5
