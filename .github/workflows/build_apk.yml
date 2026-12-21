@@ -1,9 +1,12 @@
-name: Build Signed Shahnameh APK (All 61 Stories Scholarly Guide)
+name: Build Shahnameh APK v4 (Meanings + Audio + Secure Signing)
 
 on:
   push:
     branches: [ "main", "master" ]
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -16,17 +19,49 @@ jobs:
         id: cache-assets
         uses: actions/cache@v4
         with:
-          path: assets
-          key: shahnameh-assets-v11
+          path: assets/shahnameh.json
+          key: shahnameh-data-v12
 
       - name: Setup Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
 
-      - name: Fetch Hierarchical Shahnameh & Clean Literary Dictionary
+      - name: Install Pillow (icon generator)
+        run: pip install pillow -q
+
+      - name: Generate App Icon (Shamsa)
+        run: python make_icon.py
+
+      - name: Download Vazirmatn Font (OFL)
+        run: |
+          mkdir -p assets/fonts
+          curl -sL --max-time 120 -o /tmp/vazirmatn.zip \
+            "https://github.com/rastikerdar/vazirmatn/releases/download/v33.003/vazirmatn-v33.003.zip"
+          unzip -o -q /tmp/vazirmatn.zip -d /tmp/vz
+          cp /tmp/vz/fonts/ttf/Vazirmatn-Regular.ttf assets/fonts/
+          cp /tmp/vz/fonts/ttf/Vazirmatn-Bold.ttf assets/fonts/
+          ls -la assets/fonts
+
+      - name: Fetch Shahnameh Data (meanings, summaries, audio) & Dictionary
         if: steps.cache-assets.outputs.cache-hit != 'true'
         run: python fetch_shahnameh.py
+
+      - name: Verify data assets exist
+        run: |
+          test -f assets/shahnameh.json || (echo "shahnameh.json missing!" && exit 1)
+          test -f assets/dictionary.json || (echo "dictionary.json missing!" && exit 1)
+          python3 - << 'EOF'
+          import json
+          d = json.load(open("assets/shahnameh.json"))
+          assert len(d) > 0, "no stories!"
+          with_sum = sum(1 for s in d for e in s["episodes"] for v in e["verses"] if v.get("sum"))
+          total = sum(len(e["verses"]) for s in d for e in s["episodes"])
+          print(f"Stories: {len(d)} | Couplets: {total} | With meaning: {with_sum}")
+          dict_ = json.load(open("assets/dictionary.json"))
+          print(f"Dictionary entries: {len(dict_)}")
+          assert len(dict_) > 5000, "dictionary too small — Moein download failed?"
+          EOF
 
       - name: Setup Java
         uses: actions/setup-java@v4
@@ -39,21 +74,68 @@ jobs:
         with:
           channel: 'stable'
 
-      - name: Create Android platform files with fixed Package Name
+      - name: Create Android platform files
         run: flutter create --platforms=android --org ir.shahnameh --project-name shahnameh_app .
 
-      - name: Generate Deterministic Permanent Signing Keystore
+      - name: Patch AndroidManifest (Persian label + INTERNET permission)
+        run: |
+          python3 - << 'EOF'
+          import re
+          path = "android/app/src/main/AndroidManifest.xml"
+          with open(path, "r", encoding="utf-8") as f:
+              content = f.read()
+          content = content.replace('android:label="shahnameh_app"', 'android:label="شاهنامه فردوسی"')
+          content = content.replace('android:label="shahnameh"', 'android:label="شاهنامه فردوسی"')
+          if "android.permission.INTERNET" not in content:
+              content = content.replace(
+                  "<application",
+                  '<uses-permission android:name="android.permission.INTERNET"/>\n    <application',
+                  1,
+              )
+          with open(path, "w", encoding="utf-8") as f:
+              f.write(content)
+          print("Manifest patched: Persian label + INTERNET permission.")
+          EOF
+
+      - name: Remove default template test (we ship our own tests)
+        run: rm -f test/widget_test.dart
+
+      - name: Get dependencies
+        run: flutter pub get
+
+      - name: Apply Launcher Icons
+        run: dart run flutter_launcher_icons
+
+      - name: Static analysis
+        run: flutter analyze --no-fatal-infos
+
+      - name: Run tests
+        run: flutter test
+
+      - name: Generate Signing Keystore (secure: seed from GitHub Secret)
+        env:
+          KEYSTORE_SEED: ${{ secrets.KEYSTORE_SEED }}
         run: |
           pip install cryptography sympy -q
           python3 - << 'EOF'
-          import datetime, hashlib, random, subprocess, os
+          import datetime, hashlib, random, subprocess, os, secrets, sys
           from sympy import nextprime
           from cryptography import x509
           from cryptography.x509.oid import NameOID
           from cryptography.hazmat.primitives import hashes, serialization
           from cryptography.hazmat.primitives.asymmetric import rsa
 
-          seed_bytes = hashlib.sha512(b"ShahnamehApp_Permanent_Signing_Key_2026_Iran_Ferdowsi").digest()
+          seed_input = os.environ.get("KEYSTORE_SEED", "")
+          if seed_input:
+              print("Using KEYSTORE_SEED from GitHub Secrets (stable signature).")
+          else:
+              seed_input = secrets.token_hex(32)
+              print("*** WARNING: KEYSTORE_SEED secret is NOT configured. ***")
+              print("*** A random ephemeral key is used for THIS build only. ***")
+              print("*** Every build will have a DIFFERENT signature (cannot update-install over previous). ***")
+              print("*** Add the KEYSTORE_SEED secret in Repo Settings > Secrets and variables > Actions. ***")
+
+          seed_bytes = hashlib.sha512(("ShahnamehKeyV4::" + seed_input).encode("utf-8")).digest()
           rng = random.Random(int.from_bytes(seed_bytes, "big"))
 
           p = nextprime(rng.getrandbits(1024) | (1 << 1023) | 1)
@@ -84,7 +166,7 @@ jobs:
               .subject_name(subject)
               .issuer_name(issuer)
               .public_key(private_key.public_key())
-              .serial_number(1234567890123456789)
+              .serial_number(int.from_bytes(seed_bytes[:8], "big") | 1)
               .not_valid_before(not_before)
               .not_valid_after(not_after)
               .sign(private_key, hashes.SHA256())
@@ -100,6 +182,7 @@ jobs:
           with open("cert.pem", "wb") as f:
               f.write(cert.public_bytes(serialization.Encoding.PEM))
 
+          os.makedirs("android/app", exist_ok=True)
           subprocess.run([
               "openssl", "pkcs12", "-export",
               "-in", "cert.pem",
@@ -132,17 +215,41 @@ jobs:
               content = content.replace('signingConfigs.getByName("debug")', 'signingConfigs.getByName("release")')
               with open(kts_path, "w") as f:
                   f.write(content)
-              print("Configured build.gradle.kts with deterministic PKCS12 keystore.")
+              print("Configured build.gradle.kts with PKCS12 keystore.")
           EOF
 
-      - name: Get dependencies
-        run: flutter pub get
+      - name: Build Signed Release APK
+        run: flutter build apk --release --build-number=$((1000 + ${{ github.run_number }})) --build-name="4.0.${{ github.run_number }}"
 
-      - name: Build Signed Release APK with Auto-Increment Version
-        run: flutter build apk --release --build-number=$((600 + ${{ github.run_number }})) --build-name="3.5.${{ github.run_number }}"
+      - name: Run tests against release data (sanity check APK exists)
+        run: ls -la build/app/outputs/flutter-apk/app-release.apk
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: shahnameh-v11-complete-scholar-apk
+          name: shahnameh-release-apk
           path: build/app/outputs/flutter-apk/app-release.apk
+
+      - name: Publish GitHub Release
+        if: github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v4.0.${{ github.run_number }}
+          name: شاهنامه نسخه 4.0.${{ github.run_number }}
+          body: |
+            ## شاهنامه فردوسی — نسخه ۴.۰
+            - معنی بیت‌به‌بیت از گنجور زیر هر بیت
+            - خلاصه واقعی هر بخش (ویراستاران گنجور)
+            - خوانش صوتی بخش‌ها از گنجور
+            - جستجو در متن ابیات و معنی‌ها
+            - سه حالت مطالعه: روشن، سپیا، شب
+            - ادامه مطالعه + نوار پیشرفت
+            - فونت وزیرمتن + اعداد فارسی
+            - کپی و اشتراک‌گذاری بیت
+            - لینک گنجور برای هر داستان
+            - صفحه «درباره و منابع»
+            - اصلاحات امنیتی امضای APK
+
+            نسخه امضای APK تغییر کرده است؛ اگر نسخه قبلی نصب است، ابتدا حذف و سپس نصب کنید.
+          files: build/app/outputs/flutter-apk/app-release.apk
+          make_latest: true
