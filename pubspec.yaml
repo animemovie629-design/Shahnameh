@@ -1,7 +1,7 @@
 name: shahnameh_app
-description: اپلیکیشن جامع و آفلاین شاهنامه فردوسی با خط داستانی، حالت شب و واژه‌نامه جامع
+description: اپلیکیشن جامع و آفلاین شاهنامه فردوسی با خط داستانی، معنی بیت‌به‌بیت گنجور، خوانش صوتی، واژه‌نامه جامع و سه حالت مطالعه
 publish_to: 'none'
-version: 3.0.0+3
+version: 4.0.0+4
 
 environment:
   sdk: '>=3.0.0 <4.0.0'
@@ -14,14 +14,25 @@ dependencies:
   cupertino_icons: ^1.0.6
   shared_preferences: ^2.2.2
   http: ^1.2.0
+  url_launcher: ^6.3.0
+  share_plus: ^10.0.0
+  just_audio: ^0.10.6
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
-  flutter_lints: ^3.0.0
+  flutter_lints: ^6.0.0
+  flutter_launcher_icons: ^0.14.4
+
+flutter_launcher_icons:
+  image_path: "assets/icon/icon.png"
+  android: "launcher_icon"
+  adaptive_icon_background: "#1B365D"
+  adaptive_icon_foreground: "assets/icon/icon_foreground.png"
 
 flutter:
   uses-material-design: true
   assets:
     - assets/shahnameh.json
     - assets/dictionary.json
+    - assets/fonts/
