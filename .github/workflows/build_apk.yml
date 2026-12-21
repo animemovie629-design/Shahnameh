@@ -112,7 +112,7 @@ jobs:
       - name: Run tests
         run: flutter test
 
-      - name: Generate Signing Keystore (secure: seed from GitHub Secret)
+      - name: "Generate Signing Keystore (secure: seed from GitHub Secret)"
         env:
           KEYSTORE_SEED: ${{ secrets.KEYSTORE_SEED }}
         run: |
