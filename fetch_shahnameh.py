@@ -783,6 +783,48 @@ def build_dictionary():
         "همی‌رفت": "می‌رفت (نشانه استمرار در فارسی کهن)"
     }
 
+    # ----- استفاده از لغت‌نامهٔ متصل به ریپو (لایهٔ آمادهٔ دهخدا) در صورت وجود -----
+    committed = None
+    try:
+        if os.path.exists("assets/dictionary.json"):
+            with open("assets/dictionary.json", encoding="utf-8") as f:
+                loaded = json.load(f)
+            if len(loaded) >= 15000 and (
+                sum(len(str(v)) for v in loaded.values()) // len(loaded)) >= 100:
+                committed = {str(k): str(v) for k, v in loaded.items()}
+    except Exception as e:
+        print(f"Committed dictionary note: {e}")
+        committed = None
+    if committed:
+        dictionary.update(committed)
+        print(f"Reusing committed Dehkhoda dictionary: {len(committed)} entries.")
+        try:
+            import sqlite3
+            vocab = build_shahnameh_vocab()
+            missing = [w for w, c in vocab
+                       if c >= 2 and w not in dictionary and w not in STOPWORDS]
+            print(f"Vocabulary missing from committed dictionary: {len(missing)}")
+            if len(missing) >= 50 and download_dehkhoda():
+                con = sqlite3.connect("/tmp/dehkhoda.sqlite")
+                cur = con.cursor()
+                added = 0
+                for w in missing:
+                    rows = cur.execute(
+                        "SELECT meaning FROM words WHERE word = ?",
+                        (w,)).fetchall()
+                    m = pick_dehkhoda_meaning(rows, DEHKHODA_MAXLEN)
+                    if m and is_pure_persian(m):
+                        dictionary[w] = m
+                        added += 1
+                con.close()
+                print(f"Dehkhoda top-up: {added} new words.")
+        except Exception as e:
+            print(f"Dehkhoda top-up skipped ({e})")
+        with open("assets/dictionary.json", "w", encoding="utf-8") as f:
+            json.dump(dictionary, f, ensure_ascii=False)
+        print(f"Dictionary ready with {len(dictionary)} entries!")
+        return
+
     # ----- لایهٔ معین (پشتیبان) — جدا نگه داشته می‌شود تا مرجع امتیازدهی دهخدا هم باشد -----
     moein = {}
     try:
