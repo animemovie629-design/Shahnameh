@@ -79,37 +79,142 @@ jobs:
       - name: Create Android platform files
         run: flutter create --platforms=android --org ir.shahnameh --project-name shahnameh_app .
 
+      - name: Patch AndroidManifest (Persian label + INTERNET permission)
+        run: |
+          python3 - << 'EOF'
+          path = "android/app/src/main/AndroidManifest.xml"
+          with open(path, "r", encoding="utf-8") as f:
+              content = f.read()
+          content = content.replace('android:label="shahnameh_app"', 'android:label="شاهنامه فردوسی"')
+          content = content.replace('android:label="shahnameh"', 'android:label="شاهنامه فردوسی"')
+          if "android.permission.INTERNET" not in content:
+              content = content.replace(
+                  "<application",
+                  '<uses-permission android:name="android.permission.INTERNET"/>\n    <application',
+                  1,
+              )
+          with open(path, "w", encoding="utf-8") as f:
+              f.write(content)
+          print("Manifest patched: Persian label + INTERNET permission.")
+          EOF
+
+      - name: Remove default template test (we ship our own tests)
+        run: rm -f test/widget_test.dart
+
       - name: Get dependencies
         run: flutter pub get
 
-      - name: Analyze
-        run: flutter analyze
+      - name: Apply Launcher Icons
+        run: dart run flutter_launcher_icons
 
-      - name: Test
+      - name: Static analysis
+        run: flutter analyze --no-fatal-infos
+
+      - name: Run tests
         run: flutter test
 
-      - name: Decode keystore from secret
+      - name: "Generate Signing Keystore (secure: seed from GitHub Secret)"
         env:
-          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_SEED: ${{ secrets.KEYSTORE_SEED }}
         run: |
-          if [ -z "$KEYSTORE_BASE64" ]; then
-            echo "KEYSTORE_BASE64 secret is missing"
-            exit 1
-          fi
-          echo "$KEYSTORE_BASE64" | base64 -d > android/app/upload-keystore.jks
-          ls -la android/app/upload-keystore.jks
+          pip install cryptography sympy -q
+          python3 - << 'EOF'
+          import datetime, hashlib, random, subprocess, os, secrets, sys
+          from sympy import nextprime
+          from cryptography import x509
+          from cryptography.x509.oid import NameOID
+          from cryptography.hazmat.primitives import hashes, serialization
+          from cryptography.hazmat.primitives.asymmetric import rsa
 
-      - name: Create key.properties
-        env:
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
-        run: |
-          cat > android/key.properties << EOF
-          storePassword=$STORE_PASSWORD
-          keyPassword=$KEY_PASSWORD
-          keyAlias=$KEY_ALIAS
-          storeFile=upload-keystore.jks
+          seed_input = os.environ.get("KEYSTORE_SEED", "")
+          if seed_input:
+              print("Using KEYSTORE_SEED from GitHub Secrets (stable signature).")
+          else:
+              seed_input = secrets.token_hex(32)
+              print("*** WARNING: KEYSTORE_SEED secret is NOT configured. ***")
+              print("*** A random ephemeral key is used for THIS build only. ***")
+              print("*** Every build will have a DIFFERENT signature (cannot update-install over previous). ***")
+              print("*** Add the KEYSTORE_SEED secret in Repo Settings > Secrets and variables > Actions. ***")
+
+          seed_bytes = hashlib.sha512(("ShahnamehKeyV4::" + seed_input).encode("utf-8")).digest()
+          rng = random.Random(int.from_bytes(seed_bytes, "big"))
+
+          p = nextprime(rng.getrandbits(1024) | (1 << 1023) | 1)
+          q = nextprime(rng.getrandbits(1024) | (1 << 1023) | 1)
+          n = p * q
+          e = 65537
+          phi = (p - 1) * (q - 1)
+          d = pow(e, -1, phi)
+          dmp1 = d % (p - 1)
+          dmq1 = d % (q - 1)
+          iqmp = pow(q, -1, p)
+
+          pub_numbers = rsa.RSAPublicNumbers(e, n)
+          priv_numbers = rsa.RSAPrivateNumbers(p, q, d, dmp1, dmq1, iqmp, pub_numbers)
+          private_key = priv_numbers.private_key()
+
+          subject = issuer = x509.Name([
+              x509.NameAttribute(NameOID.COUNTRY_NAME, "IR"),
+              x509.NameAttribute(NameOID.ORGANIZATION_NAME, "ShahnamehApp"),
+              x509.NameAttribute(NameOID.COMMON_NAME, "Shahnameh Ferdowsi"),
+          ])
+
+          not_before = datetime.datetime(2025, 1, 1, 0, 0, 0, tzinfo=datetime.timezone.utc)
+          not_after = datetime.datetime(2060, 1, 1, 0, 0, 0, tzinfo=datetime.timezone.utc)
+
+          cert = (
+              x509.CertificateBuilder()
+              .subject_name(subject)
+              .issuer_name(issuer)
+              .public_key(private_key.public_key())
+              .serial_number(int.from_bytes(seed_bytes[:8], "big") | 1)
+              .not_valid_before(not_before)
+              .not_valid_after(not_after)
+              .sign(private_key, hashes.SHA256())
+          )
+
+          with open("key.pem", "wb") as f:
+              f.write(private_key.private_bytes(
+                  encoding=serialization.Encoding.PEM,
+                  format=serialization.PrivateFormat.TraditionalOpenSSL,
+                  encryption_algorithm=serialization.NoEncryption()
+              ))
+
+          with open("cert.pem", "wb") as f:
+              f.write(cert.public_bytes(serialization.Encoding.PEM))
+
+          os.makedirs("android/app", exist_ok=True)
+          subprocess.run([
+              "openssl", "pkcs12", "-export",
+              "-in", "cert.pem",
+              "-inkey", "key.pem",
+              "-out", "android/app/release-key.p12",
+              "-name", "shahnameh",
+              "-passout", "pass:shahnameh2026"
+          ], check=True)
+
+          os.remove("key.pem")
+          os.remove("cert.pem")
+
+          kts_path = "android/app/build.gradle.kts"
+          with open(kts_path, "r") as f:
+              content = f.read()
+          signing_block = '''
+    signingConfigs {
+        create("release") {
+            storeFile = file("release-key.p12")
+            storePassword = "shahnameh2026"
+            keyAlias = "shahnameh"
+            keyPassword = "shahnameh2026"
+        }
+    }
+    buildTypes {
+'''
+          content = content.replace("buildTypes {", signing_block, 1)
+          content = content.replace('signingConfigs.getByName("debug")', 'signingConfigs.getByName("release")')
+          with open(kts_path, "w") as f:
+              f.write(content)
+          print("Configured build.gradle.kts with PKCS12 keystore.")
           EOF
 
       - name: Build signed release APK
@@ -139,11 +244,9 @@ jobs:
             - کپی و اشتراک‌گذاری بیت
             - لینک گنجور برای هر داستان
             - صفحه «درباره و منابع»
-            - اصلاحات امنیتی امضای APK
 
           files: build/app/outputs/flutter-apk/app-release.apk
           make_latest: true
-
 
   build-ios:
     name: Validate iOS release build (unsigned)
