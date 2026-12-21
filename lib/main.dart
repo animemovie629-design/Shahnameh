@@ -8,7 +8,8 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart' show Clipboard, ClipboardData, rootBundle;
+import 'package:flutter/services.dart'
+    show Clipboard, ClipboardData, rootBundle;
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:http/http.dart' as http;
 import 'package:just_audio/just_audio.dart';
@@ -136,8 +137,16 @@ class StorySection {
 // ابزارها
 // ---------------------------------------------------------------------------
 const Map<String, String> _faDigits = {
-  '0': '۰', '1': '۱', '2': '۲', '3': '۳', '4': '۴',
-  '5': '۵', '6': '۶', '7': '۷', '8': '۸', '9': '۹',
+  '0': '۰',
+  '1': '۱',
+  '2': '۲',
+  '3': '۳',
+  '4': '۴',
+  '5': '۵',
+  '6': '۶',
+  '7': '۷',
+  '8': '۸',
+  '9': '۹',
 };
 
 /// تبدیل ارقام لاتین به فارسی برای نمایش.
@@ -361,6 +370,7 @@ class _StoryLineScreenState extends State<StoryLineScreen> {
 
   int? lastReadCatId;
   int? lastReadPoemId;
+  final Map<int, int> _storyPositions = {};
 
   final Map<int, String> _storyHaystackCache = {};
 
@@ -387,6 +397,13 @@ class _StoryLineScreenState extends State<StoryLineScreen> {
       visitedIds = (prefs.getStringList('visited') ?? []).toSet();
       lastReadCatId = prefs.getInt('lastReadCatId');
       lastReadPoemId = prefs.getInt('lastReadPoemId');
+      for (final k in prefs.getKeys()) {
+        if (k.startsWith('storyPos_')) {
+          final cid = int.tryParse(k.substring('storyPos_'.length));
+          final eid = prefs.getInt(k);
+          if (cid != null && eid != null) _storyPositions[cid] = eid;
+        }
+      }
 
       final String shahnamehStr =
           await rootBundle.loadString('assets/shahnameh.json');
@@ -460,6 +477,12 @@ class _StoryLineScreenState extends State<StoryLineScreen> {
     return idx >= 0 ? idx : null;
   }
 
+  int? _episodeIndexById(StorySection story, int? episodeId) {
+    if (episodeId == null) return null;
+    final idx = story.episodes.indexWhere((e) => e.id == episodeId);
+    return idx >= 0 ? idx : null;
+  }
+
   double get _progress {
     final total = allStories.fold<int>(0, (sum, s) => sum + s.episodes.length);
     if (total == 0) return 0;
@@ -469,9 +492,11 @@ class _StoryLineScreenState extends State<StoryLineScreen> {
   Future<void> _saveLastRead(StorySection story, StoryEpisode episode) async {
     lastReadCatId = story.catId;
     lastReadPoemId = episode.id;
+    _storyPositions[story.catId] = episode.id;
     final prefs = await SharedPreferences.getInstance();
     await prefs.setInt('lastReadCatId', story.catId);
     await prefs.setInt('lastReadPoemId', episode.id);
+    await prefs.setInt('storyPos_${story.catId}', episode.id);
   }
 
   Future<void> _markVisited(int poemId) async {
@@ -548,8 +573,8 @@ class _StoryLineScreenState extends State<StoryLineScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Text('تنظیمات نمایش و مطالعه',
-                      style: TextStyle(
-                          fontSize: 18, fontWeight: FontWeight.bold)),
+                      style:
+                          TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
                   const Divider(height: 24),
                   const Text('حالت مطالعه:',
                       style: TextStyle(fontWeight: FontWeight.bold)),
@@ -645,8 +670,8 @@ class _StoryLineScreenState extends State<StoryLineScreen> {
           ),
           IconButton(
             tooltip: 'نشان‌شده‌ها',
-            icon:
-                Icon(showOnlyBookmarks ? Icons.bookmark : Icons.bookmark_border),
+            icon: Icon(
+                showOnlyBookmarks ? Icons.bookmark : Icons.bookmark_border),
             onPressed: () {
               setState(() => showOnlyBookmarks = !showOnlyBookmarks);
               _applyFilters();
@@ -690,8 +715,8 @@ class _StoryLineScreenState extends State<StoryLineScreen> {
                       ),
                     ),
                     Padding(
-                      padding:
-                          const EdgeInsets.symmetric(horizontal: 18, vertical: 4),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 18, vertical: 4),
                       child: Column(
                         children: [
                           Row(
@@ -762,9 +787,8 @@ class _StoryLineScreenState extends State<StoryLineScreen> {
                                         color: accent.withValues(alpha: 0.2)),
                                   ),
                                   child: ListTile(
-                                    contentPadding:
-                                        const EdgeInsets.symmetric(
-                                            horizontal: 16, vertical: 10),
+                                    contentPadding: const EdgeInsets.symmetric(
+                                        horizontal: 16, vertical: 10),
                                     leading: CircleAvatar(
                                       backgroundColor: accent,
                                       foregroundColor:
@@ -807,6 +831,9 @@ class _StoryLineScreenState extends State<StoryLineScreen> {
                                             story: story,
                                             onlineNote:
                                                 onlineScholarNotes[story.title],
+                                            savedEpisodeIndex: _episodeIndexById(
+                                                story,
+                                                _storyPositions[story.catId]),
                                             onOpenEpisode: (idx) =>
                                                 _openEpisode(story, idx),
                                           ),
@@ -858,8 +885,7 @@ class _StoryLineScreenState extends State<StoryLineScreen> {
       padding: const EdgeInsets.fromLTRB(14, 12, 14, 0),
       child: Card(
         elevation: 3,
-        shape:
-            RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         color: accent,
         child: InkWell(
           borderRadius: BorderRadius.circular(14),
@@ -906,12 +932,10 @@ class _StoryLineScreenState extends State<StoryLineScreen> {
     return Padding(
       padding: const EdgeInsets.fromLTRB(14, 10, 14, 0),
       child: Card(
-        shape:
-            RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         color: Colors.amber.shade100,
         child: Padding(
-          padding:
-              const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
           child: Row(
             children: [
               const Icon(Icons.system_update, color: Colors.brown),
@@ -919,15 +943,13 @@ class _StoryLineScreenState extends State<StoryLineScreen> {
               Expanded(
                 child: Text(
                     'نسخه جدید ${toFa(updateVersionName ?? '')} منتشر شده است',
-                    style: const TextStyle(
-                        color: Colors.brown, fontSize: 13)),
+                    style: const TextStyle(color: Colors.brown, fontSize: 13)),
               ),
               TextButton(
                 onPressed: () async {
                   final url = Uri.parse(updateVersionUrl ?? kReleasesUrl);
                   try {
-                    await launchUrl(url,
-                        mode: LaunchMode.externalApplication);
+                    await launchUrl(url, mode: LaunchMode.externalApplication);
                   } catch (_) {}
                 },
                 child: const Text('دانلود'),
@@ -946,12 +968,14 @@ class _StoryLineScreenState extends State<StoryLineScreen> {
 class StoryEpisodesScreen extends StatelessWidget {
   final StorySection story;
   final String? onlineNote;
+  final int? savedEpisodeIndex;
   final void Function(int episodeIndex) onOpenEpisode;
 
   const StoryEpisodesScreen({
     super.key,
     required this.story,
     this.onlineNote,
+    this.savedEpisodeIndex,
     required this.onOpenEpisode,
   });
 
@@ -975,8 +999,7 @@ class StoryEpisodesScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(story.title,
-            style: const TextStyle(
-                fontSize: 16, fontWeight: FontWeight.bold)),
+            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
       ),
       body: ListView(
         padding: const EdgeInsets.all(16),
@@ -1009,23 +1032,67 @@ class StoryEpisodesScreen extends StatelessWidget {
               ],
             ),
           ),
-
+          if (savedEpisodeIndex != null &&
+              savedEpisodeIndex! > 0 &&
+              savedEpisodeIndex! < story.episodes.length)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: Card(
+                elevation: 3,
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14)),
+                color: accent,
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(14),
+                  onTap: () => onOpenEpisode(savedEpisodeIndex!),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 16, vertical: 12),
+                    child: Row(
+                      children: [
+                        Icon(Icons.bookmark,
+                            color: theme.colorScheme.onPrimary, size: 22),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text('ادامهٔ خواندن',
+                                  style: TextStyle(
+                                      color: theme.colorScheme.onPrimary
+                                          .withValues(alpha: 0.85),
+                                      fontSize: 11)),
+                              Text(
+                                  '${story.episodes[savedEpisodeIndex!].title} (بخش ${toFa(savedEpisodeIndex! + 1)})',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                      color: theme.colorScheme.onPrimary,
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 14)),
+                            ],
+                          ),
+                        ),
+                        Icon(Icons.arrow_back_ios_new,
+                            size: 15, color: theme.colorScheme.onPrimary),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
           TextButton.icon(
             onPressed: () => _openGanjoor(context),
             icon: const Icon(Icons.open_in_new, size: 18),
             label: const Text('مشاهده همین داستان در گنجور'),
           ),
-
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
             child: Text(
                 'بخش‌های این داستان (${toFa(story.episodes.length)} قسمت):',
                 style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 15,
-                    color: accent)),
+                    fontWeight: FontWeight.bold, fontSize: 15, color: accent)),
           ),
-
           ...List.generate(story.episodes.length, (idx) {
             final ep = story.episodes[idx];
             return Card(
@@ -1053,17 +1120,14 @@ class StoryEpisodesScreen extends StatelessWidget {
                 subtitle: Text(
                     '${toFa(ep.verses.length)} بیت'
                     '${ep.audio.isNotEmpty ? "  •  ${toFa(ep.audio.length)} خوانش صوتی" : ""}',
-                    style: const TextStyle(
-                        fontSize: 12, color: Colors.grey)),
+                    style: const TextStyle(fontSize: 12, color: Colors.grey)),
                 trailing:
                     Icon(Icons.arrow_forward_ios, size: 16, color: accent),
                 onTap: () => onOpenEpisode(idx),
               ),
             );
           }),
-
           const SizedBox(height: 12),
-
           Container(
             padding: const EdgeInsets.all(16),
             margin: const EdgeInsets.only(bottom: 24),
@@ -1132,6 +1196,8 @@ class _EpisodeDetailScreenState extends State<EpisodeDetailScreen> {
   late int currentIndex;
   late double currentFontSize;
   bool showAutoWordHints = true;
+  bool showVerseMeanings = true;
+  final Set<int> _expandedSummaries = {};
 
   final ScrollController _scrollController = ScrollController();
   final Map<String, String?> _lookupCache = {};
@@ -1145,6 +1211,12 @@ class _EpisodeDetailScreenState extends State<EpisodeDetailScreen> {
     final episode = widget.story.episodes[currentIndex];
     widget.onEpisodeOpened(widget.story, episode);
     widget.onEpisodeVisited(episode.id);
+    SharedPreferences.getInstance().then((p) {
+      if (!mounted) return;
+      setState(() {
+        showVerseMeanings = p.getBool('showVerseMeanings') ?? true;
+      });
+    });
   }
 
   @override
@@ -1167,7 +1239,16 @@ class _EpisodeDetailScreenState extends State<EpisodeDetailScreen> {
         result = dict[clean.substring(1)];
       } else {
         const suffixes = [
-          'ها', 'ان', 'را', 'ای', 'یم', 'ید', 'ند', 'اش', 'ات', 'ام'
+          'ها',
+          'ان',
+          'را',
+          'ای',
+          'یم',
+          'ید',
+          'ند',
+          'اش',
+          'ات',
+          'ام'
         ];
         for (final s in suffixes) {
           if (clean.endsWith(s) && clean.length > s.length + 2) {
@@ -1281,14 +1362,11 @@ class _EpisodeDetailScreenState extends State<EpisodeDetailScreen> {
 
   void _copyVerse(Verse verse, int number) {
     final episode = widget.story.episodes[currentIndex];
-    final text =
-        '${verse.firstHemistich}\n${verse.secondHemistich}\n'
+    final text = '${verse.firstHemistich}\n${verse.secondHemistich}\n'
         '— شاهنامه فردوسی، ${widget.story.title}، ${episode.title} (بیت ${toFa(number)})';
     Clipboard.setData(ClipboardData(text: text));
-    ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-            content: Text('بیت در حافظه کپی شد'),
-            duration: Duration(seconds: 1)));
+    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+        content: Text('بیت در حافظه کپی شد'), duration: Duration(seconds: 1)));
   }
 
   void _shareVerse(Verse verse, int number) {
@@ -1323,9 +1401,22 @@ class _EpisodeDetailScreenState extends State<EpisodeDetailScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(episode.title,
-            style: const TextStyle(
-                fontSize: 15, fontWeight: FontWeight.bold)),
+            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
         actions: [
+          IconButton(
+            tooltip: 'نمایش/مخفی معنی بیت‌ها',
+            icon: Icon(
+                showVerseMeanings ? Icons.article : Icons.article_outlined),
+            onPressed: () async {
+              final v = !showVerseMeanings;
+              setState(() {
+                showVerseMeanings = v;
+                _expandedSummaries.clear();
+              });
+              final prefs = await SharedPreferences.getInstance();
+              await prefs.setBool('showVerseMeanings', v);
+            },
+          ),
           IconButton(
             tooltip: 'نمایش/مخفی راهنمای واژگان',
             icon:
@@ -1366,8 +1457,7 @@ class _EpisodeDetailScreenState extends State<EpisodeDetailScreen> {
                           color: accent)),
                   const SizedBox(height: 6),
                   Text(episode.intro,
-                      style: const TextStyle(
-                          fontSize: 13.5, height: 1.65)),
+                      style: const TextStyle(fontSize: 13.5, height: 1.65)),
                 ],
               ),
             );
@@ -1390,9 +1480,8 @@ class _EpisodeDetailScreenState extends State<EpisodeDetailScreen> {
           final verseIndex = index - headerCount;
           if (verseIndex < episode.verses.length) {
             final verse = episode.verses[verseIndex];
-            final hints = showAutoWordHints
-                ? _hintsFor(episodeKey, verse)
-                : <String>[];
+            final hints =
+                showAutoWordHints ? _hintsFor(episodeKey, verse) : <String>[];
             return VerseCard(
               verse: verse,
               number: verseIndex + 1,
@@ -1400,6 +1489,18 @@ class _EpisodeDetailScreenState extends State<EpisodeDetailScreen> {
               fontSize: currentFontSize,
               lookupWord: _lookupWord,
               onWordTap: _showWordDefinition,
+              showSummary: showVerseMeanings,
+              summaryExpanded: _expandedSummaries.contains(verse.coupletIndex),
+              onToggleSummary: () {
+                setState(() {
+                  final ci = verse.coupletIndex;
+                  if (_expandedSummaries.contains(ci)) {
+                    _expandedSummaries.remove(ci);
+                  } else {
+                    _expandedSummaries.add(ci);
+                  }
+                });
+              },
               onCopy: () => _copyVerse(verse, verseIndex + 1),
               onShare: () => _shareVerse(verse, verseIndex + 1),
             );
@@ -1444,6 +1545,9 @@ class VerseCard extends StatelessWidget {
   final double fontSize;
   final String? Function(String) lookupWord;
   final void Function(String) onWordTap;
+  final bool showSummary;
+  final bool summaryExpanded;
+  final VoidCallback? onToggleSummary;
   final VoidCallback onCopy;
   final VoidCallback onShare;
 
@@ -1455,6 +1559,9 @@ class VerseCard extends StatelessWidget {
     required this.fontSize,
     required this.lookupWord,
     required this.onWordTap,
+    required this.showSummary,
+    required this.summaryExpanded,
+    this.onToggleSummary,
     required this.onCopy,
     required this.onShare,
   });
@@ -1518,8 +1625,8 @@ class VerseCard extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Container(
-                  padding: const EdgeInsets.symmetric(
-                      horizontal: 8, vertical: 2),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                   decoration: BoxDecoration(
                     color: accent.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(10),
@@ -1553,7 +1660,7 @@ class VerseCard extends StatelessWidget {
             const SizedBox(height: 8),
             if (verse.secondHemistich.isNotEmpty)
               _hemistich(verse.secondHemistich, context),
-            if (hasMeaning) ...[
+            if (hasMeaning && (showSummary || summaryExpanded)) ...[
               const SizedBox(height: 10),
               Container(
                 width: double.infinity,
@@ -1561,8 +1668,7 @@ class VerseCard extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: accent.withValues(alpha: 0.06),
                   borderRadius: BorderRadius.circular(10),
-                  border:
-                      Border.all(color: accent.withValues(alpha: 0.25)),
+                  border: Border.all(color: accent.withValues(alpha: 0.25)),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -1574,9 +1680,25 @@ class VerseCard extends StatelessWidget {
                             color: accent)),
                     const SizedBox(height: 4),
                     Text(verse.summary,
-                        style: const TextStyle(
-                            fontSize: 13.5, height: 1.7)),
+                        style: const TextStyle(fontSize: 13.5, height: 1.7)),
                   ],
+                ),
+              ),
+            ],
+            if (hasMeaning && !showSummary) ...[
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: TextButton.icon(
+                  onPressed: onToggleSummary,
+                  visualDensity: VisualDensity.compact,
+                  icon: Icon(
+                      summaryExpanded
+                          ? Icons.visibility_off_outlined
+                          : Icons.visibility_outlined,
+                      size: 15),
+                  label: Text(
+                      summaryExpanded ? 'پنهان کردن معنی بیت' : 'نمایش معنی بیت',
+                      style: const TextStyle(fontSize: 12)),
                 ),
               ),
             ],
@@ -1682,8 +1804,7 @@ class _AudioBarState extends State<_AudioBar> {
                   ? const SizedBox(
                       width: 22,
                       height: 22,
-                      child:
-                          CircularProgressIndicator(strokeWidth: 2.4))
+                      child: CircularProgressIndicator(strokeWidth: 2.4))
                   : Icon(_playing
                       ? Icons.pause_circle_filled
                       : Icons.play_circle_fill),
@@ -1729,8 +1850,7 @@ class _AudioBarState extends State<_AudioBar> {
               ),
             ),
             Icon(Icons.music_note,
-                size: 18,
-                color: track.url.isEmpty ? Colors.grey : accent),
+                size: 18, color: track.url.isEmpty ? Colors.grey : accent),
           ],
         ),
       ),
@@ -1766,9 +1886,7 @@ class AboutScreen extends StatelessWidget {
           Center(
             child: Text('شاهنامه فردوسی',
                 style: TextStyle(
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold,
-                    color: accent)),
+                    fontSize: 24, fontWeight: FontWeight.bold, color: accent)),
           ),
           const SizedBox(height: 6),
           Center(
@@ -1790,8 +1908,7 @@ class AboutScreen extends StatelessWidget {
           ),
           const SizedBox(height: 20),
           const Text('منابع داده',
-              style:
-                  TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
           const SizedBox(height: 8),
           ListTile(
             leading: const Icon(Icons.menu_book),
@@ -1814,7 +1931,7 @@ class AboutScreen extends StatelessWidget {
             leading: const Icon(Icons.auto_stories),
             title: const Text('فرهنگ معین (نسخه آزاد)'),
             subtitle: const Text(
-                'پشتیبان واژه‌نامه برای واژه‌هایی که در دهخدا نیامده است'),
+                'پشتیبان واژه‌نامه برای واژه‌هایی که در دهخدا نیامده است — moein-dictionary-free'),
             trailing: const Icon(Icons.open_in_new, size: 18),
             onTap: () => _openLink(
                 context, 'https://github.com/ham3da/moein-dictionary-free'),
@@ -1824,16 +1941,15 @@ class AboutScreen extends StatelessWidget {
             title: const Text('فونت وزیرمتن'),
             subtitle: const Text('قلم نمایش متن — با مجوز آزاد OFL'),
             trailing: const Icon(Icons.open_in_new, size: 18),
-            onTap: () => _openLink(
-                context, 'https://github.com/rastikerdar/vazirmatn'),
+            onTap: () =>
+                _openLink(context, 'https://github.com/rastikerdar/vazirmatn'),
           ),
           const SizedBox(height: 12),
           const Text(
             'یادداشت شفافیت: بخشی از شرح بیت‌ها در گنجور به‌کمک هوش مصنوعی تولید و '
             'با برچسب «هوش مصنوعی» منتشر شده است؛ این شرح‌ها مرجع قطعی نیستند و '
             'برای مطالعه عمیق‌تر به شرح‌های چاپی شاهنامه (تصحیح خالقی مطلق) رجوع کنید.',
-            style: TextStyle(
-                fontSize: 12.5, height: 1.8, color: Colors.grey),
+            style: TextStyle(fontSize: 12.5, height: 1.8, color: Colors.grey),
           ),
           const SizedBox(height: 20),
           const Text(
