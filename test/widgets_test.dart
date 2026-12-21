@@ -5,6 +5,11 @@ import 'package:shahnameh_app/main.dart';
 void main() {
   testWidgets('صفحه «درباره و منابع» بدون خطا ساخته می‌شود و منابع را نشان می‌دهد',
       (tester) async {
+    // صفحه بلند تا همه آیتم‌های ListView ساخته و دیده شوند
+    tester.view.physicalSize = const Size(800, 3000);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
     await tester.pumpWidget(const MaterialApp(home: AboutScreen()));
     await tester.pump();
 
@@ -35,9 +40,6 @@ void main() {
               fontSize: 18,
               lookupWord: (_) => null,
               onWordTap: (_) {},
-              showSummary: true,
-              summaryExpanded: false,
-              onToggleSummary: () {},
               onCopy: () {},
               onShare: () {},
             ),
