@@ -1,0 +1,197 @@
+name: Build Shahnameh APK v4 (Meanings + Audio + Secure Signing)
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Cache Shahnameh & Dictionary Assets
+        id: cache-assets
+        uses: actions/cache@v4
+        with:
+          path: |
+            assets/shahnameh.json
+            assets/dictionary.json
+          key: shahnameh-data-v14-${{ hashFiles('fetch_shahnameh.py', 'build_dehkhoda_dict.py') }}
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Pillow (icon generator)
+        run: pip install pillow -q
+
+      - name: Generate App Icon (Shamsa)
+        run: python make_icon.py
+
+      - name: Download Vazirmatn Font (OFL)
+        run: |
+          mkdir -p assets/fonts
+          curl -sL --max-time 120 -o /tmp/vazirmatn.zip \
+            "https://github.com/rastikerdar/vazirmatn/releases/download/v33.003/vazirmatn-v33.003.zip"
+          unzip -o -q /tmp/vazirmatn.zip -d /tmp/vz
+          cp /tmp/vz/fonts/ttf/Vazirmatn-Regular.ttf assets/fonts/
+          cp /tmp/vz/fonts/ttf/Vazirmatn-Bold.ttf assets/fonts/
+          ls -la assets/fonts
+
+      - name: Fetch Shahnameh Data (meanings, summaries, audio) & Dictionary
+        if: steps.cache-assets.outputs.cache-hit != 'true'
+        run: python fetch_shahnameh.py
+
+      - name: Verify data assets exist
+        run: |
+          test -f assets/shahnameh.json || (echo "shahnameh.json missing!" && exit 1)
+          test -f assets/dictionary.json || (echo "dictionary.json missing!" && exit 1)
+          python3 - << 'EOF'
+          import json
+          d = json.load(open("assets/shahnameh.json"))
+          assert len(d) > 0, "no stories!"
+          with_sum = sum(1 for s in d for e in s["episodes"] for v in e["verses"] if v.get("sum"))
+          total = sum(len(e["verses"]) for s in d for e in s["episodes"])
+          print(f"Stories: {len(d)} | Couplets: {total} | With meaning: {with_sum}")
+          dict_ = json.load(open("assets/dictionary.json"))
+          print(f"Dictionary entries: {len(dict_)}")
+          assert len(dict_) > 5000, "dictionary too small — Moein download failed?"
+          EOF
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'zulu'
+          java-version: '17'
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - name: Create Android platform files
+        run: flutter create --platforms=android --org ir.shahnameh --project-name shahnameh_app .
+
+      - name: Get dependencies
+        run: flutter pub get
+
+      - name: Analyze
+        run: flutter analyze
+
+      - name: Test
+        run: flutter test
+
+      - name: Decode keystore from secret
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "KEYSTORE_BASE64 secret is missing"
+            exit 1
+          fi
+          echo "$KEYSTORE_BASE64" | base64 -d > android/app/upload-keystore.jks
+          ls -la android/app/upload-keystore.jks
+
+      - name: Create key.properties
+        env:
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+        run: |
+          cat > android/key.properties << EOF
+          storePassword=$STORE_PASSWORD
+          keyPassword=$KEY_PASSWORD
+          keyAlias=$KEY_ALIAS
+          storeFile=upload-keystore.jks
+          EOF
+
+      - name: Build signed release APK
+        run: flutter build apk --release
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: shahnameh-release-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
+
+      - name: Publish GitHub Release
+        if: github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v4.0.${{ github.run_number }}
+          name: شاهنامه نسخه 4.0.${{ github.run_number }}
+          body: |
+            ## شاهنامه فردوسی — نسخه ۴.۰
+            - معنی بیت‌به‌بیت از گنجور زیر هر بیت
+            - خلاصه واقعی هر بخش (ویراستاران گنجور)
+            - خوانش صوتی بخش‌ها از گنجور
+            - جستجو در متن ابیات و معنی‌ها
+            - سه حالت مطالعه: روشن، سپیا، شب
+            - ادامه مطالعه + نوار پیشرفت
+            - فونت وزیرمتن + اعداد فارسی
+            - کپی و اشتراک‌گذاری بیت
+            - لینک گنجور برای هر داستان
+            - صفحه «درباره و منابع»
+            - اصلاحات امنیتی امضای APK
+
+          files: build/app/outputs/flutter-apk/app-release.apk
+          make_latest: true
+
+
+  build-ios:
+    name: Validate iOS release build (unsigned)
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install icon generator dependency
+        run: pip install pillow -q
+
+      - name: Generate app icon
+        run: python make_icon.py
+
+      - name: Fetch app data
+        run: python fetch_shahnameh.py
+
+      - name: Download Vazirmatn fonts
+        run: |
+          mkdir -p assets/fonts
+          curl -fsSL --max-time 120 -o /tmp/vazirmatn.zip \
+            "https://github.com/rastikerdar/vazirmatn/releases/download/v33.003/vazirmatn-v33.003.zip"
+          unzip -o -q /tmp/vazirmatn.zip -d /tmp/vz
+          cp /tmp/vz/fonts/ttf/Vazirmatn-Regular.ttf assets/fonts/
+          cp /tmp/vz/fonts/ttf/Vazirmatn-Bold.ttf assets/fonts/
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - name: Create iOS platform files
+        run: flutter create --platforms=ios --org ir.shahnameh --project-name shahnameh_app .
+
+      - name: Get dependencies
+        run: flutter pub get
+
+      - name: Build unsigned iOS app
+        run: flutter build ios --release --no-codesign
+
+      - name: Upload unsigned iOS app for validation
+        uses: actions/upload-artifact@v4
+        with:
+          name: shahnameh-ios-unsigned-app
+          path: build/ios/iphoneos/Runner.app
+          if-no-files-found: error
