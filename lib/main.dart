@@ -154,18 +154,18 @@ String stripDiacritics(String input) {
       .replaceAll('ي', 'ی')
       .replaceAll('ى', 'ی')
       .replaceAll('ك', 'ک')
-      .replaceAll(RegExp(r'[\\u064B-\\u065F\\u0670\\u0640]'), '')
-      .replaceAll(RegExp(r'[،؛.؟!«»:()\\[\\]{}،٫٬]'), '')
-      .replaceAll(RegExp(r'[\\u200c\\u200d\\ufeff]'), '')
+      .replaceAll(RegExp(r'[\u064B-\u065F\u0670\u0640]'), '')
+      .replaceAll(RegExp(r'[،؛.؟!«»:()\[\]{},٫٬]'), '')
+      .replaceAll(RegExp(r'[\u200c\u200d\ufeff]'), '')
       .trim();
 }
 
 /// نرمال‌سازی مخصوص جست‌وجوی متن؛ نیم‌فاصله و فاصله‌های متوالی معادل‌اند.
 String normalizePersianSearch(String input) {
   return stripDiacritics(
-    input.replaceAll(RegExp(r'[\\u200c\\u200d\\ufeff]'), ' '),
+    input.replaceAll(RegExp(r'[\u200c\u200d\ufeff]'), ' '),
   )
-      .replaceAll(RegExp(r'[\\s\\u00a0]+'), ' ')
+      .replaceAll(RegExp(r'[\s\u00a0]+'), ' ')
       .toLowerCase()
       .trim();
 }
@@ -226,17 +226,15 @@ class _ShahnamehAppState extends State<ShahnamehApp> {
   }
 
   Future<void> _changeMode(ReadingMode mode) async {
+    setState(() => _mode = mode);
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString('readingMode', modeToString(mode));
-    if (!mounted) return;
-    setState(() => _mode = mode);
   }
 
   Future<void> _changeFontSize(double value) async {
+    setState(() => _fontSize = value);
     final prefs = await SharedPreferences.getInstance();
     await prefs.setDouble('fontSize', value);
-    if (!mounted) return;
-    setState(() => _fontSize = value);
   }
 
   ThemeData _buildTheme(ReadingMode mode) {
@@ -321,7 +319,8 @@ class _ShahnamehAppState extends State<ShahnamehApp> {
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
-      theme: _buildTheme(ReadingMode.light),
+      theme: _buildTheme(
+          _mode == ReadingMode.sepia ? ReadingMode.sepia : ReadingMode.light),
       darkTheme: _buildTheme(ReadingMode.dark),
       themeMode: _mode == ReadingMode.dark ? ThemeMode.dark : ThemeMode.light,
       home: _settingsLoaded
@@ -1319,9 +1318,17 @@ class _EpisodeDetailScreenState extends State<EpisodeDetailScreen> {
     buf.writeln();
     buf.write(
         '— شاهنامه فردوسی، ${widget.story.title}، ${episode.title} (بیت ${toFa(number)})');
-    try {
-      Share.share(buf.toString(), subject: 'بیت ${toFa(number)} از شاهنامه');
-    } catch (_) {}
+    final size = MediaQuery.sizeOf(context);
+    unawaited(SharePlus.instance
+        .share(ShareParams(
+          text: buf.toString(),
+          subject: 'بیت ${toFa(number)} از شاهنامه',
+          // آیپد برای نمایش پنجره اشتراک به نقطه لنگر نیاز دارد
+          sharePositionOrigin: Rect.fromCenter(
+              center: size.center(Offset.zero), width: 1, height: 1),
+        ))
+        .then<void>((_) {})
+        .catchError((Object _) {}));
   }
 
   @override
@@ -1388,7 +1395,8 @@ class _EpisodeDetailScreenState extends State<EpisodeDetailScreen> {
             );
           }
           if (index == 1 && hasAudio) {
-            return _AudioBar(tracks: episode.audio);
+            return _AudioBar(
+                key: ValueKey(episode.id), tracks: episode.audio);
           }
           if (index == (hasAudio ? 2 : 1)) {
             return const Padding(
@@ -1622,13 +1630,18 @@ class VerseCard extends StatelessWidget {
 class _AudioBar extends StatefulWidget {
   final List<AudioTrack> tracks;
 
-  const _AudioBar({required this.tracks});
+  const _AudioBar({super.key, required this.tracks});
 
   @override
   State<_AudioBar> createState() => _AudioBarState();
 }
 
-class _AudioBarState extends State<_AudioBar> {
+class _AudioBarState extends State<_AudioBar>
+    with AutomaticKeepAliveClientMixin {
+  // با اسکرول کردن ابیات، صدا قطع نشود
+  @override
+  bool get wantKeepAlive => true;
+
   AudioPlayer? _player;
   StreamSubscription? _stateSub;
   int _selected = 0;
@@ -1655,14 +1668,24 @@ class _AudioBarState extends State<_AudioBar> {
       _player ??= AudioPlayer();
       _stateSub ??= _player!.playerStateStream.listen((state) {
         if (!mounted) return;
+        if (state.processingState == ProcessingState.completed) {
+          if (state.playing) {
+            _player!.pause();
+            _player!.seek(Duration.zero);
+          }
+          setState(() => _playing = false);
+          return;
+        }
         setState(() => _playing = state.playing);
       });
       if (_loadedUrl != track.url) {
         await _player!.setUrl(track.url);
         _loadedUrl = track.url;
       }
-      await _player!.play();
-      if (mounted) setState(() => _loading = false);
+      if (!mounted) return;
+      setState(() => _loading = false);
+      // play() تا پایان پخش تمام نمی‌شود؛ منتظرش نمی‌مانیم
+      unawaited(_player!.play().catchError((Object _) {}));
     } catch (_) {
       if (!mounted) return;
       setState(() => _loading = false);
@@ -1674,6 +1697,7 @@ class _AudioBarState extends State<_AudioBar> {
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
     final theme = Theme.of(context);
     final accent = theme.colorScheme.primary;
     final track = widget.tracks[_selected];
