@@ -1802,10 +1802,19 @@ class AboutScreen extends StatelessWidget {
             onTap: () => _openLink(context, kGanjoorSite),
           ),
           ListTile(
+            leading: const Icon(Icons.menu_book),
+            title: const Text('لغت‌نامه دهخدا'),
+            subtitle: const Text(
+                'معانی واژه‌ها بر پایه لغت‌نامه دهخدا — دیتاست آزاد SQLite در گیت‌هاب'),
+            trailing: const Icon(Icons.open_in_new, size: 18),
+            onTap: () => _openLink(context,
+                'https://github.com/M-Rajabi-dev/persian-dictionaries-sqlite'),
+          ),
+          ListTile(
             leading: const Icon(Icons.auto_stories),
             title: const Text('فرهنگ معین (نسخه آزاد)'),
             subtitle: const Text(
-                'معنی واژه‌ها بر پایه داده آزاد moein-dictionary-free در گیت‌هاب'),
+                'پشتیبان واژه‌نامه برای واژه‌هایی که در دهخدا نیامده است'),
             trailing: const Icon(Icons.open_in_new, size: 18),
             onTap: () => _openLink(
                 context, 'https://github.com/ham3da/moein-dictionary-free'),
