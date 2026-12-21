@@ -35,6 +35,9 @@ void main() {
               fontSize: 18,
               lookupWord: (_) => null,
               onWordTap: (_) {},
+              showSummary: true,
+              summaryExpanded: false,
+              onToggleSummary: () {},
               onCopy: () {},
               onShare: () {},
             ),
@@ -45,7 +48,7 @@ void main() {
     await tester.pump();
 
     expect(find.text('بیت ۱'), findsOneWidget);
-    expect(find.textContaining('معنی بیت'), findsOneWidget);
+    expect(find.textContaining('معنی بیت'), findsWidgets);
     expect(find.textContaining('ستایش آفریدگار'), findsOneWidget);
   });
 }
