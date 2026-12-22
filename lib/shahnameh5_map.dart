@@ -93,7 +93,6 @@ class _ShahnamehMapScreenState extends State<ShahnamehMapScreen> {
   Map<String, dynamic>? _selectedRoute;
   final TransformationController _transformController = TransformationController();
 
-  // تنظیم دقیق مختصات و جهت برچسب هر نقطه تا هیچ دو شهری روی هم نیفتند
   static const Map<String, Offset> _calibratedCoords = {
     'iranvij': Offset(0.65, 0.21),
     'alborz': Offset(0.41, 0.36),
@@ -113,7 +112,6 @@ class _ShahnamehMapScreenState extends State<ShahnamehMapScreen> {
     'jondishapur': Offset(0.34, 0.55),
   };
 
-  // جهت قرارگیری متن برچسب نسبت به پین (برای جلوگیری کامل از هم‌پوشانی)
   static const Map<String, Alignment> _labelAlignments = {
     'alborz': Alignment.centerLeft,
     'damavand': Alignment.centerRight,
@@ -163,13 +161,13 @@ class _ShahnamehMapScreenState extends State<ShahnamehMapScreen> {
     switch (era) {
       case 'mythological':
       case 'اساطیری':
-        return const Color(0xFFFFD54F); // طلایی
+        return const Color(0xFFFFD54F);
       case 'heroic':
       case 'پهلوانی':
-        return const Color(0xFF26C6DA); // فیروزه‌ای
+        return const Color(0xFF26C6DA);
       case 'historical':
       case 'تاریخی':
-        return const Color(0xFFBA68C8); // ارغوانی
+        return const Color(0xFFBA68C8);
       case 'borders':
         return const Color(0xFFFF8A65);
       default:
@@ -240,7 +238,7 @@ class _ShahnamehMapScreenState extends State<ShahnamehMapScreen> {
                       const Divider(color: Colors.white12, height: 24),
                       SwitchListTile(
                         contentPadding: EdgeInsets.zero,
-                        activeColor: const Color(0xFF26C6DA),
+                        activeThumbColor: const Color(0xFF26C6DA),
                         title: const Text('نمایش مسیرهای حماسی (هفت‌خوان، کوچ سیاوش و...)', style: TextStyle(color: Colors.white, fontSize: 14)),
                         value: _showRoutes,
                         onChanged: (val) {
@@ -250,7 +248,7 @@ class _ShahnamehMapScreenState extends State<ShahnamehMapScreen> {
                       ),
                       SwitchListTile(
                         contentPadding: EdgeInsets.zero,
-                        activeColor: const Color(0xFFFFD54F),
+                        activeThumbColor: const Color(0xFFFFD54F),
                         title: const Text('نمایش نام سرزمین‌ها (ایران‌زمین، توران، هاماوران...)', style: TextStyle(color: Colors.white, fontSize: 14)),
                         value: _showRegions,
                         onChanged: (val) {
@@ -270,7 +268,7 @@ class _ShahnamehMapScreenState extends State<ShahnamehMapScreen> {
                           return FilterChip(
                             selected: active,
                             backgroundColor: const Color(0xFF282219),
-                            selectedColor: _eraColor(id).withOpacity(0.25),
+                            selectedColor: _eraColor(id).withValues(alpha: 0.25),
                             label: Text(layer['title'] ?? '', style: TextStyle(color: active ? _eraColor(id) : Colors.white)),
                             onSelected: (_) {
                               setState(() {
@@ -353,7 +351,6 @@ class _ShahnamehMapScreenState extends State<ShahnamehMapScreen> {
         ),
         body: Column(
           children: [
-            // نوار انتخاب لایه‌ها (طراحی جمع‌وجور و شیک)
             Container(
               height: 46,
               color: const Color(0xFF1A1711),
@@ -414,8 +411,6 @@ class _ShahnamehMapScreenState extends State<ShahnamehMapScreen> {
                 },
               ),
             ),
-
-            // بوم نقشه با جهت LTR داخلی تا مختصات CustomPainter و پین‌ها ۱۰۰٪ منطبق باشند
             Expanded(
               flex: 6,
               child: Stack(
@@ -437,7 +432,6 @@ class _ShahnamehMapScreenState extends State<ShahnamehMapScreen> {
                             child: Stack(
                               clipBehavior: Clip.none,
                               children: [
-                                // نقشه توپوگرافی و خطوط ساحلی واقعی ایران بزرگ
                                 CustomPaint(
                                   size: Size(w, h),
                                   painter: _RealisticGreaterIranPainter(
@@ -446,8 +440,6 @@ class _ShahnamehMapScreenState extends State<ShahnamehMapScreen> {
                                     highlightBorders: _selectedLayer == 'borders',
                                   ),
                                 ),
-
-                                // پین‌های ظریف و بدون هم‌پوشانی
                                 ...places.map((place) {
                                   final id = (place['id'] ?? '').toString();
                                   final calibrated = _calibratedCoords[id];
@@ -478,34 +470,31 @@ class _ShahnamehMapScreenState extends State<ShahnamehMapScreen> {
                                         alignment: Alignment.center,
                                         clipBehavior: Clip.none,
                                         children: [
-                                          // هاله نورانی پین انتخاب‌شده
                                           if (isSelected)
                                             Container(
                                               width: 28,
                                               height: 28,
                                               decoration: BoxDecoration(
                                                 shape: BoxShape.circle,
-                                                color: pinColor.withOpacity(0.25),
+                                                color: pinColor.withValues(alpha: 0.25),
                                               ),
                                             ),
-                                          // آیکون قطره پین ظریف و تمیز
                                           Icon(
                                             Icons.location_on,
                                             size: isSelected ? 22 : 17,
                                             color: pinColor,
                                             shadows: [
                                               Shadow(
-                                                color: Colors.black.withOpacity(0.9),
+                                                color: Colors.black.withValues(alpha: 0.9),
                                                 blurRadius: 4,
                                               ),
                                               if (isSelected)
                                                 Shadow(
-                                                  color: pinColor.withOpacity(0.8),
+                                                  color: pinColor.withValues(alpha: 0.8),
                                                   blurRadius: 10,
                                                 ),
                                             ],
                                           ),
-                                          // برچسب نام مکان با موقعیت‌یابی هوشمند تا روی هم نیفتند
                                           Positioned(
                                             top: align == Alignment.bottomCenter ? 28 : 13,
                                             left: align == Alignment.centerRight ? 68 : (align == Alignment.centerLeft ? null : 0),
@@ -542,8 +531,6 @@ class _ShahnamehMapScreenState extends State<ShahnamehMapScreen> {
                       ),
                     ),
                   ),
-
-                  // دکمه شناور مسیرهای حماسی در گوشه پایین نقشه
                   Positioned(
                     bottom: 8,
                     left: 10,
@@ -552,9 +539,9 @@ class _ShahnamehMapScreenState extends State<ShahnamehMapScreen> {
                       child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                         decoration: BoxDecoration(
-                          color: const Color(0xFF1C1913).withOpacity(0.9),
+                          color: const Color(0xFF1C1913).withValues(alpha: 0.9),
                           borderRadius: BorderRadius.circular(14),
-                          border: Border.all(color: const Color(0xFF26C6DA).withOpacity(0.5)),
+                          border: Border.all(color: const Color(0xFF26C6DA).withValues(alpha: 0.5)),
                         ),
                         child: const Row(
                           mainAxisSize: MainAxisSize.min,
@@ -570,8 +557,6 @@ class _ShahnamehMapScreenState extends State<ShahnamehMapScreen> {
                 ],
               ),
             ),
-
-            // کارت اطلاعات پایین (مشابه کارت شیک پیش‌نمایش)
             Expanded(
               flex: 5,
               child: Container(
@@ -617,7 +602,7 @@ class _ShahnamehMapScreenState extends State<ShahnamehMapScreen> {
           children: [
             Container(
               padding: const EdgeInsets.all(7),
-              decoration: BoxDecoration(color: color.withOpacity(0.16), shape: BoxShape.circle),
+              decoration: BoxDecoration(color: color.withValues(alpha: 0.16), shape: BoxShape.circle),
               child: Icon(Icons.location_on, color: color, size: 20),
             ),
             const SizedBox(width: 10),
@@ -630,16 +615,16 @@ class _ShahnamehMapScreenState extends State<ShahnamehMapScreen> {
                     style: const TextStyle(color: Color(0xFFF7EED3), fontSize: 16.5, fontWeight: FontWeight.bold),
                   ),
                   if ((place['subtitle'] ?? '').toString().isNotEmpty)
-                    Text(place['subtitle'], style: TextStyle(color: color.withOpacity(0.9), fontSize: 11.5)),
+                    Text(place['subtitle'], style: TextStyle(color: color.withValues(alpha: 0.9), fontSize: 11.5)),
                 ],
               ),
             ),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
               decoration: BoxDecoration(
-                color: color.withOpacity(0.14),
+                color: color.withValues(alpha: 0.14),
                 borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: color.withOpacity(0.45)),
+                border: Border.all(color: color.withValues(alpha: 0.45)),
               ),
               child: Text(place['eraLabel'] ?? place['category'] ?? '', style: TextStyle(color: color, fontSize: 10.5, fontWeight: FontWeight.bold)),
             ),
@@ -694,7 +679,7 @@ class _ShahnamehMapScreenState extends State<ShahnamehMapScreen> {
             children: stories.map((st) {
               return ActionChip(
                 backgroundColor: const Color(0xFF2A241A),
-                side: BorderSide(color: color.withOpacity(0.45)),
+                side: BorderSide(color: color.withValues(alpha: 0.45)),
                 avatar: Icon(Icons.menu_book, size: 14, color: color),
                 label: Text(st, style: const TextStyle(color: Color(0xFFF7EED3), fontSize: 11.5)),
                 onPressed: () => _triggerStory(st),
@@ -760,7 +745,6 @@ class _ShahnamehMapScreenState extends State<ShahnamehMapScreen> {
   }
 }
 
-/// نقاش حرفه‌ای نقشه جغرافیایی واقعی ایران بزرگ با خطوط ساحلی طبیعی، رشته کوه‌ها، رودها و مرزهای باستانی
 class _RealisticGreaterIranPainter extends CustomPainter {
   final List<Map<String, dynamic>> routes;
   final List<Map<String, dynamic>> regions;
@@ -777,7 +761,6 @@ class _RealisticGreaterIranPainter extends CustomPainter {
     final w = size.width;
     final h = size.height;
 
-    // 1. پس‌زمینه بافت تیره توپوگرافیک (مشابه تصویر پیش‌نمایش)
     final bgPaint = Paint()
       ..shader = const RadialGradient(
         center: Alignment(0.0, -0.1),
@@ -786,49 +769,42 @@ class _RealisticGreaterIranPainter extends CustomPainter {
       ).createShader(Rect.fromLTWH(0, 0, w, h));
     canvas.drawRect(Rect.fromLTWH(0, 0, w, h), bgPaint);
 
-    // 2. خطوط ظریف مختصات جغرافیایی
     final gridPaint = Paint()
-      ..color = const Color(0xFFD4AF37).withOpacity(0.05)
+      ..color = const Color(0xFFD4AF37).withValues(alpha: 0.05)
       ..strokeWidth = 0.7;
     for (int i = 1; i < 10; i++) {
       canvas.drawLine(Offset(w * i / 10, 0), Offset(w * i / 10, h), gridPaint);
       canvas.drawLine(Offset(0, h * i / 10), Offset(w, h * i / 10), gridPaint);
     }
 
-    // 3. رشته‌کوه‌های البرز و زاگرس (سایه‌روشن برجسته توپوگرافی)
     final mountainPaint = Paint()
-      ..color = const Color(0xFF332C20).withOpacity(0.75)
+      ..color = const Color(0xFF332C20).withValues(alpha: 0.75)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 14
       ..strokeCap = StrokeCap.round
       ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8);
 
-    // رشته‌کوه البرز
     final alborzRange = Path()
       ..moveTo(w * 0.31, h * 0.33)
       ..quadraticBezierTo(w * 0.42, h * 0.36, w * 0.56, h * 0.36);
     canvas.drawPath(alborzRange, mountainPaint);
 
-    // رشته‌کوه زاگرس
     final zagrosRange = Path()
       ..moveTo(w * 0.25, h * 0.32)
       ..quadraticBezierTo(w * 0.34, h * 0.52, w * 0.52, h * 0.68);
     canvas.drawPath(zagrosRange, mountainPaint);
 
-    // رشته‌کوه هندوکش
     final hindukushRange = Path()
       ..moveTo(w * 0.76, h * 0.44)
       ..quadraticBezierTo(w * 0.84, h * 0.38, w * 0.92, h * 0.33);
     canvas.drawPath(hindukushRange, mountainPaint);
 
-    // 4. پهنه‌های آبی با خطوط ساحلی طبیعی و واقعی
     final waterFill = Paint()..color = const Color(0xFF142126);
     final coastStroke = Paint()
-      ..color = const Color(0xFF6B5D45).withOpacity(0.75)
+      ..color = const Color(0xFF6B5D45).withValues(alpha: 0.75)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.2;
 
-    // الف) دریای خزر (با انحنای واقعی خلیج گرگان، میانکاله و تالش)
     final caspian = Path()
       ..moveTo(w * 0.34, h * 0.08)
       ..quadraticBezierTo(w * 0.39, h * 0.07, w * 0.41, h * 0.14)
@@ -841,7 +817,6 @@ class _RealisticGreaterIranPainter extends CustomPainter {
     canvas.drawPath(caspian, waterFill);
     canvas.drawPath(caspian, coastStroke);
 
-    // ب) دریاچه خوارزم (آرال)
     final aral = Path()
       ..moveTo(w * 0.59, h * 0.11)
       ..quadraticBezierTo(w * 0.64, h * 0.10, w * 0.65, h * 0.15)
@@ -850,52 +825,46 @@ class _RealisticGreaterIranPainter extends CustomPainter {
     canvas.drawPath(aral, waterFill);
     canvas.drawPath(aral, coastStroke);
 
-    // ج) خلیج فارس، تنگه هرمز و دریای عمان (سواحل واقعی جنوب ایران و شبه جزیره عربستان)
     final persianGulfAndOman = Path()
       ..moveTo(w * 0.27, h * 0.58)
       ..quadraticBezierTo(w * 0.36, h * 0.65, w * 0.46, h * 0.70)
-      ..quadraticBezierTo(w * 0.51, h * 0.72, w * 0.55, h * 0.69) // تنگه هرمز
-      ..quadraticBezierTo(w * 0.63, h * 0.72, w * 0.76, h * 0.73) // سواحل مکران
+      ..quadraticBezierTo(w * 0.51, h * 0.72, w * 0.55, h * 0.69)
+      ..quadraticBezierTo(w * 0.63, h * 0.72, w * 0.76, h * 0.73)
       ..lineTo(w * 0.96, h * 0.75)
       ..lineTo(w * 0.96, h * 0.98)
       ..lineTo(w * 0.56, h * 0.98)
-      ..quadraticBezierTo(w * 0.54, h * 0.80, w * 0.52, h * 0.74) // دماغه مسندم عمان
+      ..quadraticBezierTo(w * 0.54, h * 0.80, w * 0.52, h * 0.74)
       ..quadraticBezierTo(w * 0.40, h * 0.76, w * 0.28, h * 0.65)
       ..close();
     canvas.drawPath(persianGulfAndOman, waterFill);
     canvas.drawPath(persianGulfAndOman, coastStroke);
 
-    // د) دریاچه کیانسه (هامون)
     canvas.drawOval(
       Rect.fromCenter(center: Offset(w * 0.67, h * 0.63), width: w * 0.032, height: h * 0.045),
       Paint()..color = const Color(0xFF1A353E),
     );
 
-    // 5. رودهای مهم شاهنامه (جیحون، دجله و فرات، هیرمند)
     final riverPaint = Paint()
-      ..color = const Color(0xFF4FC3F7).withOpacity(0.55)
+      ..color = const Color(0xFF4FC3F7).withValues(alpha: 0.55)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.6
       ..strokeCap = StrokeCap.round;
 
-    // رود جیحون (مرز ایران و توران)
     final jayhoon = Path()
       ..moveTo(w * 0.64, h * 0.17)
       ..quadraticBezierTo(w * 0.70, h * 0.29, w * 0.78, h * 0.35)
       ..quadraticBezierTo(w * 0.85, h * 0.38, w * 0.92, h * 0.39);
     canvas.drawPath(jayhoon, riverPaint..strokeWidth = 2.1);
 
-    // رودهای دجله و فرات (کنار تیسفون)
     final tigris = Path()
       ..moveTo(w * 0.18, h * 0.35)
       ..quadraticBezierTo(w * 0.24, h * 0.47, w * 0.28, h * 0.59);
     canvas.drawPath(tigris, riverPaint..strokeWidth = 1.3);
 
-    // 6. مرزهای سرزمین‌های باستانی
     final borderPaint = Paint()
       ..color = highlightBorders
-          ? const Color(0xFFFFB74D).withOpacity(0.45)
-          : const Color(0xFF8D7B5C).withOpacity(0.22)
+          ? const Color(0xFFFFB74D).withValues(alpha: 0.45)
+          : const Color(0xFF8D7B5C).withValues(alpha: 0.22)
       ..style = PaintingStyle.stroke
       ..strokeWidth = highlightBorders ? 1.3 : 0.9;
 
@@ -911,7 +880,6 @@ class _RealisticGreaterIranPainter extends CustomPainter {
       ..close();
     canvas.drawPath(iranBorder, borderPaint);
 
-    // 7. برچسب‌های جغرافیایی با تایپوگرافی تمیز و کم‌نور در پس‌زمینه
     for (final reg in regions) {
       final rx = (reg['x'] as num).toDouble() * w;
       final ry = (reg['y'] as num).toDouble() * h;
@@ -921,16 +889,15 @@ class _RealisticGreaterIranPainter extends CustomPainter {
         name,
         Offset(rx, ry),
         name == 'ایران‌زمین' || name == 'توران' ? 13.0 : 10.5,
-        const Color(0xFFE6D5A7).withOpacity(0.42),
+        const Color(0xFFE6D5A7).withValues(alpha: 0.42),
       );
     }
 
-    _drawMapLabel(canvas, 'دریای خزر', Offset(w * 0.39, h * 0.23), 9.0, const Color(0xFF81D4FA).withOpacity(0.45));
-    _drawMapLabel(canvas, 'خلیج فارس', Offset(w * 0.40, h * 0.71), 9.5, const Color(0xFF81D4FA).withOpacity(0.50), angle: 0.38);
-    _drawMapLabel(canvas, 'دریای عمان', Offset(w * 0.72, h * 0.83), 9.5, const Color(0xFF81D4FA).withOpacity(0.50));
-    _drawMapLabel(canvas, 'رود جیحون', Offset(w * 0.73, h * 0.28), 8.5, const Color(0xFF4FC3F7).withOpacity(0.65), angle: 0.45);
+    _drawMapLabel(canvas, 'دریای خزر', Offset(w * 0.39, h * 0.23), 9.0, const Color(0xFF81D4FA).withValues(alpha: 0.45));
+    _drawMapLabel(canvas, 'خلیج فارس', Offset(w * 0.40, h * 0.71), 9.5, const Color(0xFF81D4FA).withValues(alpha: 0.50), angle: 0.38);
+    _drawMapLabel(canvas, 'دریای عمان', Offset(w * 0.72, h * 0.83), 9.5, const Color(0xFF81D4FA).withValues(alpha: 0.50));
+    _drawMapLabel(canvas, 'رود جیحون', Offset(w * 0.73, h * 0.28), 8.5, const Color(0xFF4FC3F7).withValues(alpha: 0.65), angle: 0.45);
 
-    // 8. رسم مسیرهای حماسی (هفت‌خوان، کوچ سیاوش و...)
     for (final route in routes) {
       final waypoints = ((route['waypoints'] as List?) ?? []).cast<Map<String, dynamic>>();
       if (waypoints.length < 2) continue;
@@ -956,7 +923,7 @@ class _RealisticGreaterIranPainter extends CustomPainter {
         canvas,
         path,
         Paint()
-          ..color = routeColor.withOpacity(0.8)
+          ..color = routeColor.withValues(alpha: 0.8)
           ..style = PaintingStyle.stroke
           ..strokeWidth = 1.7,
       );
