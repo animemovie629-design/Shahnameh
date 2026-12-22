@@ -50,34 +50,72 @@ class ShahnamehMapPlace {
   }
 }
 
-/// نام کلاس دقیق مورد استفاده در lib/shahnameh5_home.dart
+/// کلاس MapScreen دقیقاً مطابق با پارامترهای ارسالی از lib/shahnameh5_home.dart
 class MapScreen extends StatelessWidget {
-  final void Function(String storyTitle)? onSelectStory;
-  final void Function(String storyTitle)? onOpenStory;
+  final List<dynamic>? stories;
+  final dynamic onSelectStory;
+  final dynamic onOpenStory;
   final bool? isDark;
 
   const MapScreen({
     super.key,
+    this.stories,
     this.onSelectStory,
     this.onOpenStory,
     this.isDark,
   });
 
+  void _handleStoryTap(String storyTitle) {
+    final callback = onSelectStory ?? onOpenStory;
+    if (callback == null) return;
+
+    // اگر callback انتظار StorySection داشته باشد و لیست stories موجود باشد:
+    if (stories != null && stories!.isNotEmpty) {
+      dynamic matched;
+      for (final item in stories!) {
+        try {
+          final itemTitle = (item.title ?? '').toString();
+          if (itemTitle.contains(storyTitle) || storyTitle.contains(itemTitle)) {
+            matched = item;
+            break;
+          }
+        } catch (_) {
+          if (item.toString().contains(storyTitle)) {
+            matched = item;
+            break;
+          }
+        }
+      }
+      if (matched != null) {
+        try {
+          callback(matched);
+          return;
+        } catch (_) {}
+      }
+    }
+
+    try {
+      callback(storyTitle);
+    } catch (_) {}
+  }
+
   @override
   Widget build(BuildContext context) {
     return ShahnamehMapScreen(
-      onOpenStory: onSelectStory ?? onOpenStory,
+      onOpenStory: _handleStoryTap,
     );
   }
 }
 
 class ShahnamehMapTab extends StatelessWidget {
-  final void Function(String storyTitle)? onSelectStory;
-  final void Function(String storyTitle)? onOpenStory;
+  final List<dynamic>? stories;
+  final dynamic onSelectStory;
+  final dynamic onOpenStory;
   final bool? isDark;
 
   const ShahnamehMapTab({
     super.key,
+    this.stories,
     this.onSelectStory,
     this.onOpenStory,
     this.isDark,
@@ -85,8 +123,11 @@ class ShahnamehMapTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ShahnamehMapScreen(
-      onOpenStory: onSelectStory ?? onOpenStory,
+    return MapScreen(
+      stories: stories,
+      onSelectStory: onSelectStory,
+      onOpenStory: onOpenStory,
+      isDark: isDark,
     );
   }
 }
