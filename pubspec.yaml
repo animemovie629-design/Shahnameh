@@ -1,7 +1,7 @@
 name: shahnameh_app
-description: اپلیکیشن جامع و آفلاین شاهنامه فردوسی با خط داستانی، معنی بیت‌به‌بیت گنجور، خوانش صوتی، واژه‌نامه جامع و سه حالت مطالعه
+description: اپلیکیشن جامع و آفلاین شاهنامه فردوسی با داشبورد چهاربخشی، سه دورهٔ اساطیری/پهلوانی/تاریخی، دانشنامهٔ ۴ دسته، شاهنامه برای کودکان، نقشهٔ جغرافیایی، معنی بیت‌به‌بیت گنجور، خوانش صوتی و واژه‌نامه جامع
 publish_to: 'none'
-version: 4.0.0+4
+version: 5.0.0+5
 
 environment:
   sdk: '>=3.0.0 <4.0.0'
@@ -36,4 +36,6 @@ flutter:
     - assets/shahnameh.json
     - assets/dictionary.json
     - assets/characters.json
+    - assets/kids_stories.json
+    - assets/map_places.json
     - assets/fonts/
