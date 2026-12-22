@@ -831,6 +831,7 @@ List<String> get categoryFilterValues =>
     [kAllCategoriesLabel, ...kCharacterCategories.values];
 
 List<Widget> categoryFilterChips({
+  required BuildContext context,
   required String selected,
   required void Function(String) onSelect,
 }) {
@@ -842,17 +843,46 @@ List<Widget> categoryFilterChips({
     return Icons.category;
   }
 
+  // چیپ انتخاب‌شده: پس‌زمینهٔ کم‌رنگِ هم‌خانوادهٔ رنگ اصلی + متنِ رنگ اصلی
+  // (خوانا در هر سه حالت روشن/سپیا/تاریک — مانند نسخهٔ وب)
+  final accent = Theme.of(context).colorScheme.primary;
+  final onSurface = Theme.of(context).colorScheme.onSurface;
   return categoryFilterValues
-      .map((r) => Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 4),
-            child: ChoiceChip(
-              avatar:
-                  r == kAllCategoriesLabel ? null : Icon(iconFor(r), size: 14),
-              label: Text(r, style: const TextStyle(fontSize: 12.5)),
-              selected: selected == r,
-              onSelected: (sel) => onSelect(sel ? r : kAllCategoriesLabel),
+      .map((r) {
+        final isSelected = selected == r;
+        return Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4),
+          child: ChoiceChip(
+            avatar: r == kAllCategoriesLabel
+                ? null
+                : Icon(
+                    iconFor(r),
+                    size: 14,
+                    color: isSelected ? accent : onSurface.withValues(alpha: 0.55),
+                  ),
+            label: Text(
+              r,
+              style: TextStyle(
+                fontSize: 12.5,
+                fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                color: isSelected
+                    ? accent
+                    : onSurface.withValues(alpha: 0.72),
+              ),
             ),
-          ))
+            selected: isSelected,
+            showCheckmark: false,
+            selectedColor: accent.withValues(alpha: 0.14),
+            backgroundColor: onSurface.withValues(alpha: 0.04),
+            side: BorderSide(
+              color: isSelected
+                  ? accent.withValues(alpha: 0.55)
+                  : onSurface.withValues(alpha: 0.16),
+            ),
+            onSelected: (sel) => onSelect(sel ? r : kAllCategoriesLabel),
+          ),
+        );
+      })
       .toList();
 }
 
