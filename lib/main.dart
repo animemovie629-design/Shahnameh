@@ -694,8 +694,9 @@ class ReadingStore {
     final raw = await _loadMap(_kHighlights);
     if (colorIndex == null || colorIndex < 0) {
       raw.remove(key);
-    } else {
-      raw[key] = colorIndex.clamp(0, kHighlightColors.length - 1);
+    } else if (colorIndex < kHighlightColors.length) {
+      // شمارهٔ رنگ خارج از بازه ثبت نمی‌شود؛ مقدار قبلی دست‌نخورده می‌ماند.
+      raw[key] = colorIndex;
     }
     await _saveMap(_kHighlights, raw);
   }
