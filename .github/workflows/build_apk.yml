@@ -1,4 +1,4 @@
-name: Build Shahnameh APK v4 (Meanings + Audio + Secure Signing)
+name: Build Shahnameh APK v4 + Web PWA (Meanings + Audio + Secure Signing)
 
 on:
   push:
@@ -7,6 +7,9 @@ on:
 
 permissions:
   contents: write
+  pages: write
+  id-token: write
+  administration: write
 
 jobs:
   build:
@@ -22,7 +25,7 @@ jobs:
           path: |
             assets/shahnameh.json
             assets/dictionary.json
-          key: shahnameh-data-v14-${{ hashFiles('fetch_shahnameh.py', 'build_dehkhoda_dict.py') }}
+          key: shahnameh-data-v15-${{ hashFiles('fetch_shahnameh.py', 'build_dehkhoda_dict.py') }}
 
       - name: Setup Python
         uses: actions/setup-python@v5
@@ -67,6 +70,29 @@ jobs:
           ch = json.load(open("assets/characters.json"))
           assert len(ch["characters"]) > 30, "characters dataset too small"
           print(f"Encyclopedia characters: {len(ch['characters'])}")
+          # ضد «کشِ مسموم»: دیتاست ناقص هرگز نباید بیلد را با موفقیت رد کند.
+          # اگر داستانی از گنجور جا مانده باشد، فایل حذف می‌شود تا در کش ذخیره نشود.
+          import urllib.request, os
+          req = urllib.request.Request(
+              "https://api.ganjoor.net/api/ganjoor/cat/33",
+              headers={"User-Agent": "ShahnamehAppBuilder/5.0"},
+          )
+          children = json.loads(urllib.request.urlopen(req, timeout=40).read().decode("utf-8"))["cat"]["children"]
+          expected = {k["id"] for k in children}
+          have = {s["catId"] for s in d}
+          missing = sorted(expected - have)
+          if missing:
+              os.remove("assets/shahnameh.json")
+              raise SystemExit(
+                  f"FATAL: dataset incomplete — missing story catIds {missing}. "
+                  "Partial Shahnameh data is never acceptable; file removed so nothing gets cached."
+              )
+          empty_v = sum(
+              1 for s in d for e in s["episodes"] for v in e["verses"]
+              if not (v.get("m1") or "").strip() and not (v.get("m2") or "").strip()
+          )
+          assert empty_v == 0, f"empty couplets found: {empty_v}"
+          print(f"Ganjoor cross-check OK: {len(d)}/{len(children)} stories present.")
           EOF
 
       - name: Setup Java
@@ -255,85 +281,54 @@ jobs:
             - فونت وزیرمتن + اعداد فارسی
             - کپی و اشتراک‌گذاری بیت
 
+            ## نسخهٔ وب (PWA) — برای آیفون و آیپد
+            - آدرس: https://animemovie629-design.github.io/Shahnameh/
+            - در آیفون/آیپد همین آدرس را در سافاری باز کنید و از منوی اشتراک گزینهٔ «Add to Home Screen» را بزنید؛ اپ مثل یک اپ واقعی تمام‌صفحه روی صفحهٔ خانه می‌نشیند و آفلاین هم کار می‌کند.
+
           files: build/app/outputs/flutter-apk/app-release.apk
           make_latest: true
 
-  build-ios:
-    name: Build unsigned iOS IPA
+      # ---------- نسخهٔ وب (PWA) — جایگزین خروجی iOS ----------
+      - name: Generate Web/PWA icons
+        run: python make_web_icons.py
+
+      - name: Build Web (PWA)
+        run: flutter build web --release --base-href /Shahnameh/
+
+      - name: Bundle CanvasKit locally (بدون CDN گوگل — مناسب ایران)
+        run: |
+          FLUTTER_ROOT_DIR="$(cd "$(dirname "$(command -v flutter)")/.." && pwd)"
+          CK_DIR="$(find "$FLUTTER_ROOT_DIR/bin/cache/artifacts/engine" -type f -name canvaskit.js 2>/dev/null | head -n 1 | xargs dirname 2>/dev/null || true)"
+          if [ -n "$CK_DIR" ] && [ -f "$CK_DIR/canvaskit.wasm" ]; then
+            mkdir -p build/web/canvaskit
+            cp -r "$CK_DIR"/. build/web/canvaskit/
+            echo "CanvasKit bundled from: $CK_DIR"
+          else
+            echo "::warning::Local CanvasKit not found — app will fall back to Google CDN"
+          fi
+
+      - name: Setup GitHub Pages
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: build/web
+
+  deploy-web:
+    name: انتشار نسخه وب (PWA) در GitHub Pages
+    if: github.ref == 'refs/heads/main'
     needs: build
-    runs-on: macos-latest
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Cache Shahnameh & Dictionary Assets (iOS)
-        id: cache-assets-ios
-        uses: actions/cache@v4
-        with:
-          path: |
-            assets/shahnameh.json
-            assets/dictionary.json
-          key: shahnameh-data-v14-${{ hashFiles('fetch_shahnameh.py', 'build_dehkhoda_dict.py') }}
-
-      - name: Setup Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
-
-      - name: Install icon generator dependency
-        run: pip install pillow -q
-
-      - name: Generate app icon
-        run: python make_icon.py
-
-      - name: Fetch Shahnameh Data & Dictionary (iOS)
-        if: steps.cache-assets-ios.outputs.cache-hit != 'true'
-        run: python fetch_shahnameh.py
-
-      - name: Download Vazirmatn fonts
-        run: |
-          mkdir -p assets/fonts
-          curl -fsSL --max-time 120 -o /tmp/vazirmatn.zip \
-            "https://github.com/rastikerdar/vazirmatn/releases/download/v33.003/vazirmatn-v33.003.zip"
-          unzip -o -q /tmp/vazirmatn.zip -d /tmp/vz
-          cp /tmp/vz/fonts/ttf/Vazirmatn-Regular.ttf assets/fonts/
-          cp /tmp/vz/fonts/ttf/Vazirmatn-Bold.ttf assets/fonts/
-
-      - name: Setup Flutter
-        uses: subosito/flutter-action@v2
-        with:
-          channel: stable
-          flutter-version: '3.50.3'
-
-      - name: Create iOS platform files
-        run: flutter create --platforms=ios --org ir.shahnameh --project-name shahnameh_app .
-
-      - name: Get dependencies
-        run: flutter pub get
-
-      - name: Build unsigned iOS app
-        run: flutter build ios --release --no-codesign
-
-      - name: Package unsigned IPA
-        run: |
-          mkdir -p build/ios/dist/Payload
-          cp -R build/ios/iphoneos/Runner.app build/ios/dist/Payload/
-          cd build/ios/dist
-          zip -qry shahnameh-ios-unsigned.ipa Payload
-          rm -rf Payload
-          ls -la
-
-      - name: Upload unsigned IPA artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: shahnameh-ios-unsigned-ipa
-          path: build/ios/dist/shahnameh-ios-unsigned.ipa
-          if-no-files-found: error
-
-      - name: Attach IPA to GitHub Release
-        if: github.ref == 'refs/heads/main'
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: v4.0.${{ github.run_number }}
-          files: build/ios/dist/shahnameh-ios-unsigned.ipa
-          make_latest: false
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
