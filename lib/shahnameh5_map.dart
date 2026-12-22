@@ -50,6 +50,27 @@ class ShahnamehMapPlace {
   }
 }
 
+/// نام کلاس دقیق مورد استفاده در lib/shahnameh5_home.dart
+class MapScreen extends StatelessWidget {
+  final void Function(String storyTitle)? onSelectStory;
+  final void Function(String storyTitle)? onOpenStory;
+  final bool? isDark;
+
+  const MapScreen({
+    super.key,
+    this.onSelectStory,
+    this.onOpenStory,
+    this.isDark,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return ShahnamehMapScreen(
+      onOpenStory: onSelectStory ?? onOpenStory,
+    );
+  }
+}
+
 class ShahnamehMapTab extends StatelessWidget {
   final void Function(String storyTitle)? onSelectStory;
   final void Function(String storyTitle)? onOpenStory;
