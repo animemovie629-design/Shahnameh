@@ -3,9 +3,6 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import 'main.dart';
-
-/// مدل استاندارد مکان در نقشه شاهنامه (سازگار با تست‌ها و ویجت‌های قبلی)
 class ShahnamehMapPlace {
   final String id;
   final String name;
@@ -53,7 +50,6 @@ class ShahnamehMapPlace {
   }
 }
 
-/// ویجت تب نقشه برای اتصال به shahnameh5_home.dart
 class ShahnamehMapTab extends StatelessWidget {
   final void Function(String storyTitle)? onSelectStory;
   final void Function(String storyTitle)? onOpenStory;
@@ -74,7 +70,6 @@ class ShahnamehMapTab extends StatelessWidget {
   }
 }
 
-/// ویجت صفحه اطلس چندلایه شاهنامه
 class ShahnamehMapScreen extends StatefulWidget {
   final void Function(String storyQuery)? onOpenStory;
   final void Function(String storyQuery)? onSelectStory;
@@ -97,6 +92,40 @@ class _ShahnamehMapScreenState extends State<ShahnamehMapScreen> {
   Map<String, dynamic>? _selectedPlace;
   Map<String, dynamic>? _selectedRoute;
   final TransformationController _transformController = TransformationController();
+
+  // تنظیم دقیق مختصات و جهت برچسب هر نقطه تا هیچ دو شهری روی هم نیفتند
+  static const Map<String, Offset> _calibratedCoords = {
+    'iranvij': Offset(0.65, 0.21),
+    'alborz': Offset(0.41, 0.36),
+    'damavand': Offset(0.47, 0.37),
+    'mazandaran_myth': Offset(0.84, 0.32),
+    'zabolestan': Offset(0.73, 0.61),
+    'kabolestan': Offset(0.83, 0.50),
+    'samangan': Offset(0.77, 0.41),
+    'jayhoon': Offset(0.69, 0.31),
+    'siyavashgerd': Offset(0.75, 0.20),
+    'hamoun': Offset(0.66, 0.64),
+    'balkh': Offset(0.78, 0.33),
+    'toos': Offset(0.60, 0.39),
+    'estakhr': Offset(0.46, 0.63),
+    'ray': Offset(0.43, 0.43),
+    'tisfoon': Offset(0.25, 0.48),
+    'jondishapur': Offset(0.34, 0.55),
+  };
+
+  // جهت قرارگیری متن برچسب نسبت به پین (برای جلوگیری کامل از هم‌پوشانی)
+  static const Map<String, Alignment> _labelAlignments = {
+    'alborz': Alignment.centerLeft,
+    'damavand': Alignment.centerRight,
+    'ray': Alignment.bottomCenter,
+    'hamoun': Alignment.centerLeft,
+    'zabolestan': Alignment.centerRight,
+    'jayhoon': Alignment.centerLeft,
+    'balkh': Alignment.centerRight,
+    'samangan': Alignment.bottomCenter,
+    'iranvij': Alignment.centerLeft,
+    'siyavashgerd': Alignment.centerRight,
+  };
 
   @override
   void initState() {
@@ -134,17 +163,17 @@ class _ShahnamehMapScreenState extends State<ShahnamehMapScreen> {
     switch (era) {
       case 'mythological':
       case 'اساطیری':
-        return const Color(0xFFFFD54F);
+        return const Color(0xFFFFD54F); // طلایی
       case 'heroic':
       case 'پهلوانی':
-        return const Color(0xFF00E5FF);
+        return const Color(0xFF26C6DA); // فیروزه‌ای
       case 'historical':
       case 'تاریخی':
-        return const Color(0xFFE040FB);
+        return const Color(0xFFBA68C8); // ارغوانی
       case 'borders':
         return const Color(0xFFFF8A65);
       default:
-        return const Color(0xFFFFB74D);
+        return const Color(0xFFFFD54F);
     }
   }
 
@@ -179,7 +208,7 @@ class _ShahnamehMapScreenState extends State<ShahnamehMapScreen> {
 
     showModalBottomSheet(
       context: context,
-      backgroundColor: const Color(0xFF1E1912),
+      backgroundColor: const Color(0xFF1C1812),
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
@@ -203,15 +232,15 @@ class _ShahnamehMapScreenState extends State<ShahnamehMapScreen> {
                         'تنظیمات لایه‌ها و مسیرهای اطلس شاهنامه',
                         style: TextStyle(color: Color(0xFFFFD54F), fontSize: 17, fontWeight: FontWeight.bold),
                       ),
-                      const SizedBox(height: 6),
+                      const SizedBox(height: 4),
                       const Text(
                         'بر پایه پژوهش‌های دکتر جلال خالقی مطلق، مهرداد بهار و اسلامی ندوشن',
                         style: TextStyle(color: Colors.white60, fontSize: 12),
                       ),
-                      const Divider(color: Colors.white24, height: 24),
+                      const Divider(color: Colors.white12, height: 24),
                       SwitchListTile(
                         contentPadding: EdgeInsets.zero,
-                        activeColor: const Color(0xFF00E5FF),
+                        activeColor: const Color(0xFF26C6DA),
                         title: const Text('نمایش مسیرهای حماسی (هفت‌خوان، کوچ سیاوش و...)', style: TextStyle(color: Colors.white, fontSize: 14)),
                         value: _showRoutes,
                         onChanged: (val) {
@@ -222,15 +251,15 @@ class _ShahnamehMapScreenState extends State<ShahnamehMapScreen> {
                       SwitchListTile(
                         contentPadding: EdgeInsets.zero,
                         activeColor: const Color(0xFFFFD54F),
-                        title: const Text('نمایش نام سرزمین‌ها و مرزهای باستانی (ایران، توران، هاماوران...)', style: TextStyle(color: Colors.white, fontSize: 14)),
+                        title: const Text('نمایش نام سرزمین‌ها (ایران‌زمین، توران، هاماوران...)', style: TextStyle(color: Colors.white, fontSize: 14)),
                         value: _showRegions,
                         onChanged: (val) {
                           setModalState(() => _showRegions = val);
                           setState(() => _showRegions = val);
                         },
                       ),
-                      const Divider(color: Colors.white24, height: 24),
-                      const Text('انتخاب دوره جغرافیایی:', style: TextStyle(color: Color(0xFFFFE082), fontWeight: FontWeight.bold)),
+                      const Divider(color: Colors.white12, height: 24),
+                      const Text('انتخاب لایه جغرافیایی:', style: TextStyle(color: Color(0xFFFFE082), fontWeight: FontWeight.bold)),
                       const SizedBox(height: 8),
                       Wrap(
                         spacing: 8,
@@ -240,8 +269,8 @@ class _ShahnamehMapScreenState extends State<ShahnamehMapScreen> {
                           final active = _selectedLayer == id;
                           return FilterChip(
                             selected: active,
-                            backgroundColor: const Color(0xFF2B2318),
-                            selectedColor: _eraColor(id).withValues(alpha: 0.25),
+                            backgroundColor: const Color(0xFF282219),
+                            selectedColor: _eraColor(id).withOpacity(0.25),
                             label: Text(layer['title'] ?? '', style: TextStyle(color: active ? _eraColor(id) : Colors.white)),
                             onSelected: (_) {
                               setState(() {
@@ -253,15 +282,15 @@ class _ShahnamehMapScreenState extends State<ShahnamehMapScreen> {
                           );
                         }).toList(),
                       ),
-                      const Divider(color: Colors.white24, height: 24),
-                      const Text('بررسی مسیرهای حماسی روی نقشه:', style: TextStyle(color: Color(0xFF00E5FF), fontWeight: FontWeight.bold)),
+                      const Divider(color: Colors.white12, height: 24),
+                      const Text('بررسی مسیرهای حماسی روی نقشه:', style: TextStyle(color: Color(0xFF26C6DA), fontWeight: FontWeight.bold)),
                       const SizedBox(height: 8),
                       ...routes.map((route) {
                         return Card(
-                          color: const Color(0xFF2A2319),
+                          color: const Color(0xFF262018),
                           margin: const EdgeInsets.only(bottom: 8),
                           child: ListTile(
-                            leading: const Icon(Icons.route, color: Color(0xFF00E5FF)),
+                            leading: const Icon(Icons.route, color: Color(0xFF26C6DA)),
                             title: Text(route['title'] ?? '', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14)),
                             subtitle: Text(route['summary'] ?? '', style: const TextStyle(color: Colors.white70, fontSize: 12)),
                             onTap: () {
@@ -290,7 +319,7 @@ class _ShahnamehMapScreenState extends State<ShahnamehMapScreen> {
   Widget build(BuildContext context) {
     if (_mapData == null) {
       return const Scaffold(
-        backgroundColor: Color(0xFF14110C),
+        backgroundColor: Color(0xFF15130E),
         body: Center(child: CircularProgressIndicator(color: Color(0xFFFFD54F))),
       );
     }
@@ -303,15 +332,16 @@ class _ShahnamehMapScreenState extends State<ShahnamehMapScreen> {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: const Color(0xFF14110C),
+        backgroundColor: const Color(0xFF15130E),
         appBar: AppBar(
-          backgroundColor: const Color(0xFF1E1912),
-          foregroundColor: const Color(0xFFFFE082),
-          title: const Text('اطلس چندلایه شاهنامه', style: TextStyle(fontSize: 16.5, fontWeight: FontWeight.bold)),
+          backgroundColor: const Color(0xFF1C1913),
+          foregroundColor: const Color(0xFFF3E5AB),
+          elevation: 0,
+          title: const Text('نقشه جغرافیایی شاهنامه', style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
           actions: [
             IconButton(
               tooltip: 'لایه‌ها و مسیرهای حماسی',
-              icon: const Icon(Icons.layers),
+              icon: const Icon(Icons.layers_outlined),
               onPressed: _showLayersAndRoutesModal,
             ),
             IconButton(
@@ -323,12 +353,13 @@ class _ShahnamehMapScreenState extends State<ShahnamehMapScreen> {
         ),
         body: Column(
           children: [
+            // نوار انتخاب لایه‌ها (طراحی جمع‌وجور و شیک)
             Container(
-              height: 50,
-              color: const Color(0xFF1A150F),
+              height: 46,
+              color: const Color(0xFF1A1711),
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                 itemCount: layers.length,
                 separatorBuilder: (_, __) => const SizedBox(width: 8),
                 itemBuilder: (context, index) {
@@ -337,21 +368,8 @@ class _ShahnamehMapScreenState extends State<ShahnamehMapScreen> {
                   final isSelected = _selectedLayer == id;
                   final dotColor = _eraColor(id);
 
-                  return ChoiceChip(
-                    selected: isSelected,
-                    backgroundColor: const Color(0xFF262017),
-                    selectedColor: dotColor.withValues(alpha: 0.22),
-                    side: BorderSide(color: isSelected ? dotColor : Colors.white24),
-                    avatar: CircleAvatar(backgroundColor: dotColor, radius: 5),
-                    label: Text(
-                      layer['title'] as String,
-                      style: TextStyle(
-                        color: isSelected ? dotColor : Colors.white70,
-                        fontSize: 11.5,
-                        fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                      ),
-                    ),
-                    onSelected: (_) {
+                  return GestureDetector(
+                    onTap: () {
                       setState(() {
                         _selectedLayer = id;
                         _selectedRoute = null;
@@ -361,151 +379,207 @@ class _ShahnamehMapScreenState extends State<ShahnamehMapScreen> {
                         }
                       });
                     },
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 180),
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: isSelected ? const Color(0xFF2E281D) : const Color(0xFF211D16),
+                        borderRadius: BorderRadius.circular(18),
+                        border: Border.all(
+                          color: isSelected ? dotColor : Colors.white12,
+                          width: isSelected ? 1.2 : 0.8,
+                        ),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Container(
+                            width: 7,
+                            height: 7,
+                            decoration: BoxDecoration(color: dotColor, shape: BoxShape.circle),
+                          ),
+                          const SizedBox(width: 6),
+                          Text(
+                            layer['title'] as String,
+                            style: TextStyle(
+                              color: isSelected ? const Color(0xFFF3E5AB) : Colors.white70,
+                              fontSize: 11.5,
+                              fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                   );
                 },
               ),
             ),
+
+            // بوم نقشه با جهت LTR داخلی تا مختصات CustomPainter و پین‌ها ۱۰۰٪ منطبق باشند
             Expanded(
               flex: 6,
               child: Stack(
                 children: [
-                  InteractiveViewer(
-                    transformationController: _transformController,
-                    minScale: 0.9,
-                    maxScale: 4.5,
-                    boundaryMargin: const EdgeInsets.all(60),
-                    child: LayoutBuilder(
-                      builder: (context, constraints) {
-                        final w = constraints.maxWidth;
-                        final h = constraints.maxHeight;
-                        return SizedBox(
-                          width: w,
-                          height: h,
-                          child: Stack(
-                            children: [
-                              CustomPaint(
-                                size: Size(w, h),
-                                painter: _MultiLayerIranPainter(
-                                  routes: routes,
-                                  regions: regions,
-                                  highlightBorders: _selectedLayer == 'borders' || _selectedLayer == 'all',
+                  Directionality(
+                    textDirection: TextDirection.ltr,
+                    child: InteractiveViewer(
+                      transformationController: _transformController,
+                      minScale: 0.95,
+                      maxScale: 4.5,
+                      boundaryMargin: const EdgeInsets.all(40),
+                      child: LayoutBuilder(
+                        builder: (context, constraints) {
+                          final w = constraints.maxWidth;
+                          final h = constraints.maxHeight;
+                          return SizedBox(
+                            width: w,
+                            height: h,
+                            child: Stack(
+                              clipBehavior: Clip.none,
+                              children: [
+                                // نقشه توپوگرافی و خطوط ساحلی واقعی ایران بزرگ
+                                CustomPaint(
+                                  size: Size(w, h),
+                                  painter: _RealisticGreaterIranPainter(
+                                    routes: routes,
+                                    regions: regions,
+                                    highlightBorders: _selectedLayer == 'borders',
+                                  ),
                                 ),
-                              ),
-                              ...places.map((place) {
-                                final px = (place['x'] as num).toDouble() * w;
-                                final py = (place['y'] as num).toDouble() * h;
-                                final isSelected = _selectedPlace?['id'] == place['id'];
-                                final pinColor = _eraColor((place['era'] ?? place['category'] ?? 'heroic') as String);
-                                final shortName = ((place['title'] ?? place['name'] ?? '') as String).split('(').first.trim();
 
-                                return Positioned(
-                                  left: px - 50,
-                                  top: py - 34,
-                                  width: 100,
-                                  child: GestureDetector(
-                                    onTap: () {
-                                      setState(() {
-                                        _selectedPlace = place;
-                                        _selectedRoute = null;
-                                      });
-                                    },
-                                    child: Column(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        AnimatedContainer(
-                                          duration: const Duration(milliseconds: 180),
-                                          padding: EdgeInsets.all(isSelected ? 6 : 4),
-                                          decoration: BoxDecoration(
-                                            color: isSelected ? pinColor : const Color(0xFF1E1912),
-                                            shape: BoxShape.circle,
-                                            border: Border.all(color: pinColor, width: 2),
-                                            boxShadow: [
-                                              BoxShadow(
-                                                color: pinColor.withValues(alpha: isSelected ? 0.75 : 0.35),
-                                                blurRadius: isSelected ? 12 : 5,
+                                // پین‌های ظریف و بدون هم‌پوشانی
+                                ...places.map((place) {
+                                  final id = (place['id'] ?? '').toString();
+                                  final calibrated = _calibratedCoords[id];
+                                  final normX = calibrated?.dx ?? (place['x'] as num).toDouble();
+                                  final normY = calibrated?.dy ?? (place['y'] as num).toDouble();
+                                  final px = normX * w;
+                                  final py = normY * h;
+
+                                  final isSelected = _selectedPlace?['id'] == id;
+                                  final pinColor = _eraColor((place['era'] ?? place['category'] ?? 'heroic') as String);
+                                  final shortName = ((place['title'] ?? place['name'] ?? '') as String).split('(').first.trim();
+                                  final align = _labelAlignments[id] ?? Alignment.bottomCenter;
+
+                                  return Positioned(
+                                    left: px - 60,
+                                    top: py - 24,
+                                    width: 120,
+                                    height: 48,
+                                    child: GestureDetector(
+                                      behavior: HitTestBehavior.opaque,
+                                      onTap: () {
+                                        setState(() {
+                                          _selectedPlace = place;
+                                          _selectedRoute = null;
+                                        });
+                                      },
+                                      child: Stack(
+                                        alignment: Alignment.center,
+                                        clipBehavior: Clip.none,
+                                        children: [
+                                          // هاله نورانی پین انتخاب‌شده
+                                          if (isSelected)
+                                            Container(
+                                              width: 28,
+                                              height: 28,
+                                              decoration: BoxDecoration(
+                                                shape: BoxShape.circle,
+                                                color: pinColor.withOpacity(0.25),
                                               ),
+                                            ),
+                                          // آیکون قطره پین ظریف و تمیز
+                                          Icon(
+                                            Icons.location_on,
+                                            size: isSelected ? 22 : 17,
+                                            color: pinColor,
+                                            shadows: [
+                                              Shadow(
+                                                color: Colors.black.withOpacity(0.9),
+                                                blurRadius: 4,
+                                              ),
+                                              if (isSelected)
+                                                Shadow(
+                                                  color: pinColor.withOpacity(0.8),
+                                                  blurRadius: 10,
+                                                ),
                                             ],
                                           ),
-                                          child: Icon(
-                                            Icons.location_on,
-                                            size: isSelected ? 17 : 13,
-                                            color: isSelected ? Colors.black : pinColor,
-                                          ),
-                                        ),
-                                        const SizedBox(height: 2),
-                                        Container(
-                                          padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
-                                          decoration: BoxDecoration(
-                                            color: Colors.black.withValues(alpha: 0.78),
-                                            borderRadius: BorderRadius.circular(6),
-                                            border: Border.all(
-                                              color: isSelected ? pinColor : Colors.white12,
-                                              width: 0.8,
+                                          // برچسب نام مکان با موقعیت‌یابی هوشمند تا روی هم نیفتند
+                                          Positioned(
+                                            top: align == Alignment.bottomCenter ? 28 : 13,
+                                            left: align == Alignment.centerRight ? 68 : (align == Alignment.centerLeft ? null : 0),
+                                            right: align == Alignment.centerLeft ? 68 : (align == Alignment.centerRight ? null : 0),
+                                            child: Directionality(
+                                              textDirection: TextDirection.rtl,
+                                              child: Center(
+                                                child: Text(
+                                                  shortName,
+                                                  maxLines: 1,
+                                                  overflow: TextOverflow.visible,
+                                                  style: TextStyle(
+                                                    color: isSelected ? pinColor : const Color(0xFFF5EFE0),
+                                                    fontSize: isSelected ? 10.5 : 9.2,
+                                                    fontWeight: isSelected ? FontWeight.bold : FontWeight.w600,
+                                                    shadows: const [
+                                                      Shadow(color: Colors.black, blurRadius: 4, offset: Offset(0, 1)),
+                                                      Shadow(color: Colors.black, blurRadius: 8),
+                                                    ],
+                                                  ),
+                                                ),
+                                              ),
                                             ),
                                           ),
-                                          child: Text(
-                                            shortName,
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
-                                            textAlign: TextAlign.center,
-                                            style: TextStyle(
-                                              color: isSelected ? pinColor : Colors.white,
-                                              fontSize: isSelected ? 10.5 : 9.2,
-                                              fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                                            ),
-                                          ),
-                                        ),
-                                      ],
+                                        ],
+                                      ),
                                     ),
-                                  ),
-                                );
-                              }),
-                            ],
-                          ),
-                        );
-                      },
+                                  );
+                                }),
+                              ],
+                            ),
+                          );
+                        },
+                      ),
                     ),
                   ),
+
+                  // دکمه شناور مسیرهای حماسی در گوشه پایین نقشه
                   Positioned(
-                    bottom: 10,
+                    bottom: 8,
                     left: 10,
-                    right: 10,
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                          decoration: BoxDecoration(
-                            color: Colors.black.withValues(alpha: 0.7),
-                            borderRadius: BorderRadius.circular(10),
-                            border: Border.all(color: Colors.white12),
-                          ),
-                          child: const Text(
-                            'زوم با دو انگشت • انتخاب لایه‌ها از بالا',
-                            style: TextStyle(color: Colors.white70, fontSize: 10),
-                          ),
+                    child: GestureDetector(
+                      onTap: _showLayersAndRoutesModal,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF1C1913).withOpacity(0.9),
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(color: const Color(0xFF26C6DA).withOpacity(0.5)),
                         ),
-                        ActionChip(
-                          backgroundColor: const Color(0xFF1E1912),
-                          side: const BorderSide(color: Color(0xFF00E5FF)),
-                          avatar: const Icon(Icons.route, size: 15, color: Color(0xFF00E5FF)),
-                          label: const Text('مسیرهای هفت‌خوان و کوچ', style: TextStyle(color: Color(0xFF00E5FF), fontSize: 11)),
-                          onPressed: _showLayersAndRoutesModal,
+                        child: const Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(Icons.route, size: 13, color: Color(0xFF26C6DA)),
+                            SizedBox(width: 5),
+                            Text('مسیرهای حماسی', style: TextStyle(color: Color(0xFF26C6DA), fontSize: 10.5, fontWeight: FontWeight.w600)),
+                          ],
                         ),
-                      ],
+                      ),
                     ),
                   ),
                 ],
               ),
             ),
+
+            // کارت اطلاعات پایین (مشابه کارت شیک پیش‌نمایش)
             Expanded(
               flex: 5,
               child: Container(
                 width: double.infinity,
                 decoration: const BoxDecoration(
-                  color: Color(0xFF1E1912),
-                  borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-                  border: Border(top: BorderSide(color: Color(0xFF4E3D28), width: 1.2)),
+                  color: Color(0xFF1E1A13),
+                  borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+                  border: Border(top: BorderSide(color: Color(0xFF4B3D2A), width: 1.0)),
                 ),
                 child: _selectedRoute != null
                     ? _buildRoutePanel(_selectedRoute!)
@@ -529,12 +603,12 @@ class _ShahnamehMapScreenState extends State<ShahnamehMapScreen> {
     final characters = ((place['characters'] as List?) ?? []).cast<String>();
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(18, 12, 18, 20),
+      padding: const EdgeInsets.fromLTRB(18, 10, 18, 18),
       children: [
         Center(
           child: Container(
-            width: 38,
-            height: 4,
+            width: 36,
+            height: 3.5,
             margin: const EdgeInsets.only(bottom: 10),
             decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(2)),
           ),
@@ -542,104 +616,97 @@ class _ShahnamehMapScreenState extends State<ShahnamehMapScreen> {
         Row(
           children: [
             Container(
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(color: color.withValues(alpha: 0.18), borderRadius: BorderRadius.circular(12)),
-              child: Icon(Icons.account_balance, color: color, size: 20),
+              padding: const EdgeInsets.all(7),
+              decoration: BoxDecoration(color: color.withOpacity(0.16), shape: BoxShape.circle),
+              child: Icon(Icons.location_on, color: color, size: 20),
             ),
             const SizedBox(width: 10),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(place['name'] ?? place['title'] ?? '', style: const TextStyle(color: Colors.white, fontSize: 16.5, fontWeight: FontWeight.bold)),
+                  Text(
+                    place['name'] ?? place['title'] ?? '',
+                    style: const TextStyle(color: Color(0xFFF7EED3), fontSize: 16.5, fontWeight: FontWeight.bold),
+                  ),
                   if ((place['subtitle'] ?? '').toString().isNotEmpty)
-                    Text(place['subtitle'], style: TextStyle(color: color, fontSize: 12)),
+                    Text(place['subtitle'], style: TextStyle(color: color.withOpacity(0.9), fontSize: 11.5)),
                 ],
               ),
             ),
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
               decoration: BoxDecoration(
-                color: color.withValues(alpha: 0.15),
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: color.withValues(alpha: 0.5)),
+                color: color.withOpacity(0.14),
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: color.withOpacity(0.45)),
               ),
-              child: Text(place['eraLabel'] ?? place['category'] ?? '', style: TextStyle(color: color, fontSize: 11, fontWeight: FontWeight.bold)),
+              child: Text(place['eraLabel'] ?? place['category'] ?? '', style: TextStyle(color: color, fontSize: 10.5, fontWeight: FontWeight.bold)),
             ),
           ],
         ),
         if ((place['modernLocation'] ?? '').toString().isNotEmpty) ...[
           const SizedBox(height: 8),
-          Row(
-            children: [
-              const Icon(Icons.public, size: 15, color: Colors.white54),
-              const SizedBox(width: 6),
-              Expanded(
-                child: Text(
-                  'تطبیق امروزی: ${place['modernLocation']}',
-                  style: const TextStyle(color: Colors.white70, fontSize: 12),
-                ),
-              ),
-            ],
+          Text(
+            'تطبیق جغرافیایی: ${place['modernLocation']}',
+            style: const TextStyle(color: Colors.white60, fontSize: 11.5),
           ),
         ],
-        const SizedBox(height: 10),
+        const SizedBox(height: 8),
         Text(
           place['description'] ?? place['summary'] ?? '',
-          style: const TextStyle(color: Colors.white, fontSize: 13.5, height: 1.6),
+          style: const TextStyle(color: Color(0xFFE8E0CE), fontSize: 13, height: 1.6),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 10),
         Container(
-          padding: const EdgeInsets.all(12),
+          padding: const EdgeInsets.all(11),
           decoration: BoxDecoration(
-            color: const Color(0xFF292116),
+            color: const Color(0xFF272118),
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: const Color(0xFF5D482E)),
+            border: Border.all(color: const Color(0xFF4B3D2A)),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const Row(
                 children: [
-                  Icon(Icons.history_edu, color: Color(0xFFFFD54F), size: 17),
+                  Icon(Icons.history_edu, color: Color(0xFFFFD54F), size: 16),
                   SizedBox(width: 6),
                   Text(
                     'دیدگاه شاهنامه‌پژوهان',
-                    style: TextStyle(color: Color(0xFFFFD54F), fontWeight: FontWeight.bold, fontSize: 13),
+                    style: TextStyle(color: Color(0xFFFFD54F), fontWeight: FontWeight.bold, fontSize: 12.5),
                   ),
                 ],
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: 5),
               Text(
                 place['scholarNote'] ?? place['scholarAnalysis'] ?? '',
-                style: const TextStyle(color: Colors.white70, fontSize: 12.5, height: 1.6),
+                style: const TextStyle(color: Colors.white70, fontSize: 12, height: 1.55),
               ),
             ],
           ),
         ),
         if (stories.isNotEmpty) ...[
-          const SizedBox(height: 12),
-          const Text('داستان‌های مرتبط (ضربه بزنید):', style: TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.bold)),
-          const SizedBox(height: 6),
+          const SizedBox(height: 10),
           Wrap(
             spacing: 6,
             runSpacing: 6,
             children: stories.map((st) {
               return ActionChip(
-                backgroundColor: const Color(0xFF2B241A),
-                side: BorderSide(color: color.withValues(alpha: 0.45)),
+                backgroundColor: const Color(0xFF2A241A),
+                side: BorderSide(color: color.withOpacity(0.45)),
                 avatar: Icon(Icons.menu_book, size: 14, color: color),
-                label: Text(st, style: const TextStyle(color: Colors.white, fontSize: 11.5)),
+                label: Text(st, style: const TextStyle(color: Color(0xFFF7EED3), fontSize: 11.5)),
                 onPressed: () => _triggerStory(st),
               );
             }).toList(),
           ),
         ],
         if (characters.isNotEmpty) ...[
-          const SizedBox(height: 10),
+          const SizedBox(height: 8),
           Text(
             'شخصیت‌های کلیدی: ${characters.join(' • ')}',
-            style: const TextStyle(color: Color(0xFFFFE082), fontSize: 12),
+            style: const TextStyle(color: Color(0xFFFFE082), fontSize: 11.5),
           ),
         ],
       ],
@@ -653,37 +720,37 @@ class _ShahnamehMapScreenState extends State<ShahnamehMapScreen> {
       children: [
         Row(
           children: [
-            const Icon(Icons.route, color: Color(0xFF00E5FF), size: 22),
-            const SizedBox(width: 10),
+            const Icon(Icons.route, color: Color(0xFF26C6DA), size: 20),
+            const SizedBox(width: 8),
             Expanded(
-              child: Text(route['title'] ?? '', style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
+              child: Text(route['title'] ?? '', style: const TextStyle(color: Color(0xFFF7EED3), fontSize: 15.5, fontWeight: FontWeight.bold)),
             ),
             IconButton(
-              icon: const Icon(Icons.close, color: Colors.white54),
+              icon: const Icon(Icons.close, color: Colors.white54, size: 20),
               onPressed: () => setState(() => _selectedRoute = null),
             ),
           ],
         ),
-        Text(route['summary'] ?? '', style: const TextStyle(color: Colors.white, fontSize: 13, height: 1.6)),
-        const SizedBox(height: 10),
+        Text(route['summary'] ?? '', style: const TextStyle(color: Color(0xFFE8E0CE), fontSize: 12.5, height: 1.55)),
+        const SizedBox(height: 8),
         Container(
           padding: const EdgeInsets.all(10),
-          decoration: BoxDecoration(color: const Color(0xFF292116), borderRadius: BorderRadius.circular(10)),
-          child: Text('بررسی پژوهشی: ${route['scholarNote'] ?? ''}', style: const TextStyle(color: Colors.white70, fontSize: 12, height: 1.5)),
+          decoration: BoxDecoration(color: const Color(0xFF272118), borderRadius: BorderRadius.circular(10)),
+          child: Text('بررسی پژوهشی: ${route['scholarNote'] ?? ''}', style: const TextStyle(color: Colors.white70, fontSize: 11.5, height: 1.5)),
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 8),
         ...waypoints.asMap().entries.map((entry) {
           return Padding(
-            padding: const EdgeInsets.symmetric(vertical: 3),
+            padding: const EdgeInsets.symmetric(vertical: 2.5),
             child: Row(
               children: [
                 CircleAvatar(
-                  radius: 10,
-                  backgroundColor: const Color(0xFF00E5FF),
-                  child: Text('${entry.key + 1}', style: const TextStyle(color: Colors.black, fontSize: 10, fontWeight: FontWeight.bold)),
+                  radius: 9,
+                  backgroundColor: const Color(0xFF26C6DA),
+                  child: Text('${entry.key + 1}', style: const TextStyle(color: Colors.black, fontSize: 9.5, fontWeight: FontWeight.bold)),
                 ),
                 const SizedBox(width: 8),
-                Expanded(child: Text(entry.value['label'] ?? '', style: const TextStyle(color: Colors.white, fontSize: 12.5))),
+                Expanded(child: Text(entry.value['label'] ?? '', style: const TextStyle(color: Colors.white, fontSize: 12))),
               ],
             ),
           );
@@ -693,12 +760,13 @@ class _ShahnamehMapScreenState extends State<ShahnamehMapScreen> {
   }
 }
 
-class _MultiLayerIranPainter extends CustomPainter {
+/// نقاش حرفه‌ای نقشه جغرافیایی واقعی ایران بزرگ با خطوط ساحلی طبیعی، رشته کوه‌ها، رودها و مرزهای باستانی
+class _RealisticGreaterIranPainter extends CustomPainter {
   final List<Map<String, dynamic>> routes;
   final List<Map<String, dynamic>> regions;
   final bool highlightBorders;
 
-  _MultiLayerIranPainter({
+  _RealisticGreaterIranPainter({
     required this.routes,
     required this.regions,
     required this.highlightBorders,
@@ -709,104 +777,165 @@ class _MultiLayerIranPainter extends CustomPainter {
     final w = size.width;
     final h = size.height;
 
+    // 1. پس‌زمینه بافت تیره توپوگرافیک (مشابه تصویر پیش‌نمایش)
     final bgPaint = Paint()
-      ..shader = const LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-        colors: [Color(0xFF1A1610), Color(0xFF120F0A), Color(0xFF1D1811)],
+      ..shader = const RadialGradient(
+        center: Alignment(0.0, -0.1),
+        radius: 1.1,
+        colors: [Color(0xFF252118), Color(0xFF191610), Color(0xFF12100C)],
       ).createShader(Rect.fromLTWH(0, 0, w, h));
     canvas.drawRect(Rect.fromLTWH(0, 0, w, h), bgPaint);
 
+    // 2. خطوط ظریف مختصات جغرافیایی
     final gridPaint = Paint()
-      ..color = const Color(0xFFFFD54F).withValues(alpha: 0.06)
-      ..strokeWidth = 0.8;
-    for (int i = 1; i < 8; i++) {
-      canvas.drawLine(Offset(w * i / 8, 0), Offset(w * i / 8, h), gridPaint);
-      canvas.drawLine(Offset(0, h * i / 8), Offset(w, h * i / 8), gridPaint);
+      ..color = const Color(0xFFD4AF37).withOpacity(0.05)
+      ..strokeWidth = 0.7;
+    for (int i = 1; i < 10; i++) {
+      canvas.drawLine(Offset(w * i / 10, 0), Offset(w * i / 10, h), gridPaint);
+      canvas.drawLine(Offset(0, h * i / 10), Offset(w, h * i / 10), gridPaint);
     }
 
-    final landPath = Path()
-      ..moveTo(w * 0.06, h * 0.16)
-      ..lineTo(w * 0.95, h * 0.10)
-      ..lineTo(w * 0.96, h * 0.77)
-      ..lineTo(w * 0.65, h * 0.78)
-      ..lineTo(w * 0.45, h * 0.74)
-      ..lineTo(w * 0.25, h * 0.56)
-      ..lineTo(w * 0.10, h * 0.45)
-      ..close();
-    canvas.drawPath(landPath, Paint()..color = const Color(0xFF241E15));
-    canvas.drawPath(
-      landPath,
-      Paint()
-        ..color = highlightBorders ? const Color(0xFFFF8A65).withValues(alpha: 0.55) : const Color(0xFF4E3D28).withValues(alpha: 0.6)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = highlightBorders ? 1.6 : 1.1,
-    );
-
-    final seaFill = Paint()..color = const Color(0xFF0E2A38);
-    final seaStroke = Paint()
-      ..color = const Color(0xFF29B6F6).withValues(alpha: 0.45)
+    // 3. رشته‌کوه‌های البرز و زاگرس (سایه‌روشن برجسته توپوگرافی)
+    final mountainPaint = Paint()
+      ..color = const Color(0xFF332C20).withOpacity(0.75)
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.3;
+      ..strokeWidth = 14
+      ..strokeCap = StrokeCap.round
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8);
 
+    // رشته‌کوه البرز
+    final alborzRange = Path()
+      ..moveTo(w * 0.31, h * 0.33)
+      ..quadraticBezierTo(w * 0.42, h * 0.36, w * 0.56, h * 0.36);
+    canvas.drawPath(alborzRange, mountainPaint);
+
+    // رشته‌کوه زاگرس
+    final zagrosRange = Path()
+      ..moveTo(w * 0.25, h * 0.32)
+      ..quadraticBezierTo(w * 0.34, h * 0.52, w * 0.52, h * 0.68);
+    canvas.drawPath(zagrosRange, mountainPaint);
+
+    // رشته‌کوه هندوکش
+    final hindukushRange = Path()
+      ..moveTo(w * 0.76, h * 0.44)
+      ..quadraticBezierTo(w * 0.84, h * 0.38, w * 0.92, h * 0.33);
+    canvas.drawPath(hindukushRange, mountainPaint);
+
+    // 4. پهنه‌های آبی با خطوط ساحلی طبیعی و واقعی
+    final waterFill = Paint()..color = const Color(0xFF142126);
+    final coastStroke = Paint()
+      ..color = const Color(0xFF6B5D45).withOpacity(0.75)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.2;
+
+    // الف) دریای خزر (با انحنای واقعی خلیج گرگان، میانکاله و تالش)
     final caspian = Path()
-      ..moveTo(w * 0.36, h * 0.14)
-      ..quadraticBezierTo(w * 0.44, h * 0.14, w * 0.45, h * 0.24)
-      ..quadraticBezierTo(w * 0.46, h * 0.34, w * 0.41, h * 0.35)
-      ..quadraticBezierTo(w * 0.35, h * 0.34, w * 0.36, h * 0.22)
+      ..moveTo(w * 0.34, h * 0.08)
+      ..quadraticBezierTo(w * 0.39, h * 0.07, w * 0.41, h * 0.14)
+      ..quadraticBezierTo(w * 0.40, h * 0.19, w * 0.44, h * 0.22)
+      ..quadraticBezierTo(w * 0.46, h * 0.29, w * 0.45, h * 0.35)
+      ..quadraticBezierTo(w * 0.40, h * 0.37, w * 0.35, h * 0.34)
+      ..quadraticBezierTo(w * 0.34, h * 0.27, w * 0.32, h * 0.20)
+      ..quadraticBezierTo(w * 0.32, h * 0.13, w * 0.34, h * 0.08)
       ..close();
-    canvas.drawPath(caspian, seaFill);
-    canvas.drawPath(caspian, seaStroke);
+    canvas.drawPath(caspian, waterFill);
+    canvas.drawPath(caspian, coastStroke);
 
-    final aral = Rect.fromCenter(center: Offset(w * 0.63, h * 0.18), width: w * 0.08, height: h * 0.06);
-    canvas.drawOval(aral, seaFill);
-    canvas.drawOval(aral, seaStroke);
-
-    final persianGulf = Path()
-      ..moveTo(w * 0.27, h * 0.57)
-      ..quadraticBezierTo(w * 0.39, h * 0.68, w * 0.52, h * 0.74)
-      ..quadraticBezierTo(w * 0.62, h * 0.76, w * 0.88, h * 0.78)
-      ..lineTo(w * 0.88, h * 0.96)
-      ..lineTo(w * 0.18, h * 0.96)
-      ..lineTo(w * 0.22, h * 0.62)
+    // ب) دریاچه خوارزم (آرال)
+    final aral = Path()
+      ..moveTo(w * 0.59, h * 0.11)
+      ..quadraticBezierTo(w * 0.64, h * 0.10, w * 0.65, h * 0.15)
+      ..quadraticBezierTo(w * 0.63, h * 0.19, w * 0.58, h * 0.18)
       ..close();
-    canvas.drawPath(persianGulf, seaFill);
-    canvas.drawPath(persianGulf, seaStroke);
+    canvas.drawPath(aral, waterFill);
+    canvas.drawPath(aral, coastStroke);
 
-    final jayhoon = Path()
-      ..moveTo(w * 0.65, h * 0.20)
-      ..quadraticBezierTo(w * 0.71, h * 0.31, w * 0.77, h * 0.36)
-      ..quadraticBezierTo(w * 0.84, h * 0.39, w * 0.90, h * 0.41);
-    canvas.drawPath(
-      jayhoon,
-      Paint()
-        ..color = const Color(0xFF4FC3F7).withValues(alpha: 0.85)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 2.6,
+    // ج) خلیج فارس، تنگه هرمز و دریای عمان (سواحل واقعی جنوب ایران و شبه جزیره عربستان)
+    final persianGulfAndOman = Path()
+      ..moveTo(w * 0.27, h * 0.58)
+      ..quadraticBezierTo(w * 0.36, h * 0.65, w * 0.46, h * 0.70)
+      ..quadraticBezierTo(w * 0.51, h * 0.72, w * 0.55, h * 0.69) // تنگه هرمز
+      ..quadraticBezierTo(w * 0.63, h * 0.72, w * 0.76, h * 0.73) // سواحل مکران
+      ..lineTo(w * 0.96, h * 0.75)
+      ..lineTo(w * 0.96, h * 0.98)
+      ..lineTo(w * 0.56, h * 0.98)
+      ..quadraticBezierTo(w * 0.54, h * 0.80, w * 0.52, h * 0.74) // دماغه مسندم عمان
+      ..quadraticBezierTo(w * 0.40, h * 0.76, w * 0.28, h * 0.65)
+      ..close();
+    canvas.drawPath(persianGulfAndOman, waterFill);
+    canvas.drawPath(persianGulfAndOman, coastStroke);
+
+    // د) دریاچه کیانسه (هامون)
+    canvas.drawOval(
+      Rect.fromCenter(center: Offset(w * 0.67, h * 0.63), width: w * 0.032, height: h * 0.045),
+      Paint()..color = const Color(0xFF1A353E),
     );
 
+    // 5. رودهای مهم شاهنامه (جیحون، دجله و فرات، هیرمند)
+    final riverPaint = Paint()
+      ..color = const Color(0xFF4FC3F7).withOpacity(0.55)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.6
+      ..strokeCap = StrokeCap.round;
+
+    // رود جیحون (مرز ایران و توران)
+    final jayhoon = Path()
+      ..moveTo(w * 0.64, h * 0.17)
+      ..quadraticBezierTo(w * 0.70, h * 0.29, w * 0.78, h * 0.35)
+      ..quadraticBezierTo(w * 0.85, h * 0.38, w * 0.92, h * 0.39);
+    canvas.drawPath(jayhoon, riverPaint..strokeWidth = 2.1);
+
+    // رودهای دجله و فرات (کنار تیسفون)
+    final tigris = Path()
+      ..moveTo(w * 0.18, h * 0.35)
+      ..quadraticBezierTo(w * 0.24, h * 0.47, w * 0.28, h * 0.59);
+    canvas.drawPath(tigris, riverPaint..strokeWidth = 1.3);
+
+    // 6. مرزهای سرزمین‌های باستانی
+    final borderPaint = Paint()
+      ..color = highlightBorders
+          ? const Color(0xFFFFB74D).withOpacity(0.45)
+          : const Color(0xFF8D7B5C).withOpacity(0.22)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = highlightBorders ? 1.3 : 0.9;
+
+    final iranBorder = Path()
+      ..moveTo(w * 0.26, h * 0.30)
+      ..lineTo(w * 0.35, h * 0.35)
+      ..lineTo(w * 0.46, h * 0.36)
+      ..lineTo(w * 0.64, h * 0.36)
+      ..lineTo(w * 0.72, h * 0.48)
+      ..lineTo(w * 0.71, h * 0.71)
+      ..lineTo(w * 0.54, h * 0.69)
+      ..lineTo(w * 0.28, h * 0.58)
+      ..close();
+    canvas.drawPath(iranBorder, borderPaint);
+
+    // 7. برچسب‌های جغرافیایی با تایپوگرافی تمیز و کم‌نور در پس‌زمینه
     for (final reg in regions) {
       final rx = (reg['x'] as num).toDouble() * w;
       final ry = (reg['y'] as num).toDouble() * h;
-      _drawLabel(
+      final name = (reg['name'] as String).split('(').first.trim();
+      _drawMapLabel(
         canvas,
-        (reg['name'] as String).split('(').first.trim(),
+        name,
         Offset(rx, ry),
-        12.5,
-        highlightBorders ? const Color(0xFFFFCC80).withValues(alpha: 0.75) : const Color(0xFFFFE082).withValues(alpha: 0.45),
+        name == 'ایران‌زمین' || name == 'توران' ? 13.0 : 10.5,
+        const Color(0xFFE6D5A7).withOpacity(0.42),
       );
     }
 
-    _drawLabel(canvas, 'دریای خزر', Offset(w * 0.40, h * 0.24), 9.5, const Color(0xFF81D4FA).withValues(alpha: 0.65));
-    _drawLabel(canvas, 'خلیج فارس', Offset(w * 0.42, h * 0.79), 10.5, const Color(0xFF81D4FA).withValues(alpha: 0.65));
-    _drawLabel(canvas, 'دریای عمان', Offset(w * 0.71, h * 0.84), 10.5, const Color(0xFF81D4FA).withValues(alpha: 0.65));
-    _drawLabel(canvas, 'رود جیحون', Offset(w * 0.73, h * 0.30), 9.5, const Color(0xFF4FC3F7).withValues(alpha: 0.85));
+    _drawMapLabel(canvas, 'دریای خزر', Offset(w * 0.39, h * 0.23), 9.0, const Color(0xFF81D4FA).withOpacity(0.45));
+    _drawMapLabel(canvas, 'خلیج فارس', Offset(w * 0.40, h * 0.71), 9.5, const Color(0xFF81D4FA).withOpacity(0.50), angle: 0.38);
+    _drawMapLabel(canvas, 'دریای عمان', Offset(w * 0.72, h * 0.83), 9.5, const Color(0xFF81D4FA).withOpacity(0.50));
+    _drawMapLabel(canvas, 'رود جیحون', Offset(w * 0.73, h * 0.28), 8.5, const Color(0xFF4FC3F7).withOpacity(0.65), angle: 0.45);
 
+    // 8. رسم مسیرهای حماسی (هفت‌خوان، کوچ سیاوش و...)
     for (final route in routes) {
       final waypoints = ((route['waypoints'] as List?) ?? []).cast<Map<String, dynamic>>();
       if (waypoints.length < 2) continue;
 
-      final hex = (route['color'] as String? ?? '#00E5FF').replaceFirst('#', '');
+      final hex = (route['color'] as String? ?? '#26C6DA').replaceFirst('#', '');
       final routeColor = Color(int.parse('FF$hex', radix: 16));
 
       final path = Path();
@@ -820,16 +949,16 @@ class _MultiLayerIranPainter extends CustomPainter {
         } else {
           path.lineTo(pt.dx, pt.dy);
         }
-        canvas.drawCircle(pt, 3.2, Paint()..color = routeColor);
+        canvas.drawCircle(pt, 2.6, Paint()..color = routeColor);
       }
 
       _drawDashedPath(
         canvas,
         path,
         Paint()
-          ..color = routeColor.withValues(alpha: 0.88)
+          ..color = routeColor.withOpacity(0.8)
           ..style = PaintingStyle.stroke
-          ..strokeWidth = 2.1,
+          ..strokeWidth = 1.7,
       );
     }
   }
@@ -837,8 +966,8 @@ class _MultiLayerIranPainter extends CustomPainter {
   void _drawDashedPath(Canvas canvas, Path path, Paint paint) {
     for (final metric in path.computeMetrics()) {
       double distance = 0.0;
-      const dashLength = 7.0;
-      const gapLength = 5.0;
+      const dashLength = 6.0;
+      const gapLength = 4.5;
       while (distance < metric.length) {
         final next = math.min(distance + dashLength, metric.length);
         canvas.drawPath(metric.extractPath(distance, next), paint);
@@ -847,75 +976,24 @@ class _MultiLayerIranPainter extends CustomPainter {
     }
   }
 
-  void _drawLabel(Canvas canvas, String text, Offset center, double fontSize, Color color) {
+  void _drawMapLabel(Canvas canvas, String text, Offset center, double fontSize, Color color, {double angle = 0.0}) {
     final tp = TextPainter(
       text: TextSpan(
         text: text,
-        style: TextStyle(color: color, fontSize: fontSize, fontWeight: FontWeight.bold),
+        style: TextStyle(color: color, fontSize: fontSize, fontWeight: FontWeight.w600),
       ),
       textDirection: TextDirection.rtl,
     )..layout();
-    tp.paint(canvas, Offset(center.dx - tp.width / 2, center.dy - tp.height / 2));
-  }
 
-  @override
-  bool shouldRepaint(covariant _MultiLayerIranPainter oldDelegate) => true;
-}
-
-// ===========================================================================
-// آداپتور اتصال اطلس چندلایه به داشبورد نسخهٔ ۵ — هم‌امضا با نسخهٔ قبلی
-// «داستان‌های مرتبط» روی نقشه، عنوانِ متنی دارد؛ اینجا به بخشِ متناظرِ
-// shahnameh.json پیوند می‌خورد تا خواننده با یک ضربه وارد داستان شود.
-// ===========================================================================
-class MapScreen extends StatefulWidget {
-  final List<StorySection> stories;
-  final void Function(StorySection story) onOpenStory;
-
-  const MapScreen({
-    super.key,
-    required this.stories,
-    required this.onOpenStory,
-  });
-
-  @override
-  State<MapScreen> createState() => _MapScreenAdapterState();
-}
-
-class _MapScreenAdapterState extends State<MapScreen> {
-  StorySection? _matchStory(String query) {
-    final q = normalizePersianSearch(query);
-    StorySection? best;
-    int bestScore = 0;
-    for (final s in widget.stories) {
-      final t = normalizePersianSearch(s.title);
-      int score = 0;
-      if (t == q) {
-        score = 100;
-      } else if (q.contains(t) || t.contains(q)) {
-        score = 80;
-      } else {
-        final qt = q.split(' ').where((w) => w.length > 2).toSet();
-        final tt = t.split(' ').where((w) => w.length > 2).toSet();
-        if (qt.isNotEmpty && tt.isNotEmpty) {
-          final inter = qt.intersection(tt).length;
-          if (inter > 0) score = 40 + inter * 5;
-        }
-      }
-      if (score > bestScore) {
-        bestScore = score;
-        best = s;
-      }
+    canvas.save();
+    canvas.translate(center.dx, center.dy);
+    if (angle != 0.0) {
+      canvas.rotate(angle);
     }
-    return bestScore >= 40 ? best : null;
+    tp.paint(canvas, Offset(-tp.width / 2, -tp.height / 2));
+    canvas.restore();
   }
 
   @override
-  Widget build(BuildContext context) {
-    return ShahnamehMapScreen(
-      onOpenStory: (query) {
-        final story = _matchStory(query);
-        if (story != null) widget.onOpenStory(story);
-      },
-    );
-  }
+  bool shouldRepaint(covariant _RealisticGreaterIranPainter oldDelegate) => true;
 }
