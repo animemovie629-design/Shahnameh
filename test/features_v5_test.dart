@@ -310,14 +310,20 @@ void main() {
       addTearDown(tester.view.reset);
 
       await tester.pumpWidget(const MaterialApp(home: KidsScreen()));
-      await tester.pump();
-      // بارگذاری دارایی ممکن است از کش‌های اجرای قبلی (زون واقعی) عبور کند؛
-      // با runAsync به حلقهٔ واقعی فرصت کامل شدن می‌دهیم.
-      await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 100)));
-      await tester.pump();
+      // بارگذاری دارایی در محیط تست به زمان واقعی نیاز دارد؛ با بودجهٔ کافی
+      // تا ظاهر شدن فهرست قصه‌ها منتظر می‌مانیم (polling تا ~۶ ثانیه).
+      var kidsLoaded = false;
+      for (int i = 0; i < 40 && !kidsLoaded; i++) {
+        await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 150)));
+        await tester.pump(const Duration(milliseconds: 50));
+        kidsLoaded =
+            find.text('قصه‌های شب برای پدر و مادرها').evaluate().isNotEmpty;
+      }
       await tester.pump(const Duration(seconds: 1));
 
+      expect(kidsLoaded, isTrue,
+          reason: 'فهرست قصه‌ها پس از ۶ ثانیه بارگذاری نشد');
       expect(find.text('شاهنامه برای کودکان'), findsOneWidget);
       expect(find.text('قصه‌های شب برای پدر و مادرها'), findsOneWidget);
       expect(find.byIcon(Icons.favorite), findsWidgets);
@@ -358,12 +364,19 @@ void main() {
 
       await tester.pumpWidget(const ShahnamehApp());
       await tester.pump();
-      await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 100)));
-      await tester.pump();
-      await tester.pump(const Duration(seconds: 1));
+      // دادهٔ واقعی شاهنامه چند مگابایت است؛ خواندن و پردازش آن در محیط تست
+      // به زمان واقعی نیاز دارد — تا ظاهر شدن داشبورد منتظر می‌مانیم (~۱۲ ثانیه).
+      var shellLoaded = false;
+      for (int i = 0; i < 80 && !shellLoaded; i++) {
+        await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 150)));
+        await tester.pump(const Duration(milliseconds: 50));
+        shellLoaded = find.text('خانه').evaluate().isNotEmpty;
+      }
       await tester.pump(const Duration(seconds: 1));
 
+      expect(shellLoaded, isTrue,
+          reason: 'داشبورد پس از ۱۲ ثانیه بارگذاری نشد');
       expect(find.text('خانه'), findsOneWidget);
       expect(find.text('دانشنامه'), findsOneWidget);
       expect(find.text('کودکان'), findsOneWidget);
