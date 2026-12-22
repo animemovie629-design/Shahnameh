@@ -53,6 +53,7 @@ jobs:
         run: |
           test -f assets/shahnameh.json || (echo "shahnameh.json missing!" && exit 1)
           test -f assets/dictionary.json || (echo "dictionary.json missing!" && exit 1)
+          test -f assets/characters.json || (echo "characters.json missing!" && exit 1)
           python3 - << 'EOF'
           import json
           d = json.load(open("assets/shahnameh.json"))
@@ -63,6 +64,9 @@ jobs:
           dict_ = json.load(open("assets/dictionary.json"))
           print(f"Dictionary entries: {len(dict_)}")
           assert len(dict_) > 5000, "dictionary too small — Moein download failed?"
+          ch = json.load(open("assets/characters.json"))
+          assert len(ch["characters"]) > 30, "characters dataset too small"
+          print(f"Encyclopedia characters: {len(ch['characters'])}")
           EOF
 
       - name: Setup Java
@@ -242,25 +246,34 @@ jobs:
           body: |
             ## شاهنامه فردوسی — نسخه ۴.۰
             - معنی بیت‌به‌بیت از گنجور زیر هر بیت
+            - تجربه مطالعه حرفه‌ای: نشان‌گذاری بیت، یادداشت شخصی، برجسته‌کردن ابیات، تاریخچه مطالعه و بازگشت دقیق به آخرین بیت
+            - دانشنامه شخصیت‌ها و داستان‌ها: شجره‌نامه، مکان‌ها، خط زمانی و ابیات مرتبط هر شخصیت
+            - صفحه مطالعه بی‌شلوغی: حالت تمام‌صفحه، تنظیم فاصله دو مصراع، کنترل سرعت خوانش صوتی و تنظیمات پیشرفته قلم
             - خلاصه واقعی هر بخش (ویراستاران گنجور)
-            - خوانش صوتی بخش‌ها از گنجور
             - جستجو در متن ابیات و معنی‌ها
             - سه حالت مطالعه: روشن، سپیا، شب
-            - ادامه مطالعه + نوار پیشرفت
             - فونت وزیرمتن + اعداد فارسی
             - کپی و اشتراک‌گذاری بیت
-            - لینک گنجور برای هر داستان
-            - صفحه «درباره و منابع»
 
           files: build/app/outputs/flutter-apk/app-release.apk
           make_latest: true
 
   build-ios:
-    name: Validate iOS release build (unsigned)
+    name: Build unsigned iOS IPA
+    needs: build
     runs-on: macos-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Cache Shahnameh & Dictionary Assets (iOS)
+        id: cache-assets-ios
+        uses: actions/cache@v4
+        with:
+          path: |
+            assets/shahnameh.json
+            assets/dictionary.json
+          key: shahnameh-data-v14-${{ hashFiles('fetch_shahnameh.py', 'build_dehkhoda_dict.py') }}
 
       - name: Setup Python
         uses: actions/setup-python@v5
@@ -273,7 +286,8 @@ jobs:
       - name: Generate app icon
         run: python make_icon.py
 
-      - name: Fetch app data
+      - name: Fetch Shahnameh Data & Dictionary (iOS)
+        if: steps.cache-assets-ios.outputs.cache-hit != 'true'
         run: python fetch_shahnameh.py
 
       - name: Download Vazirmatn fonts
@@ -300,9 +314,26 @@ jobs:
       - name: Build unsigned iOS app
         run: flutter build ios --release --no-codesign
 
-      - name: Upload unsigned iOS app for validation
+      - name: Package unsigned IPA
+        run: |
+          mkdir -p build/ios/dist/Payload
+          cp -R build/ios/iphoneos/Runner.app build/ios/dist/Payload/
+          cd build/ios/dist
+          zip -qry shahnameh-ios-unsigned.ipa Payload
+          rm -rf Payload
+          ls -la
+
+      - name: Upload unsigned IPA artifact
         uses: actions/upload-artifact@v4
         with:
-          name: shahnameh-ios-unsigned-app
-          path: build/ios/iphoneos/Runner.app
+          name: shahnameh-ios-unsigned-ipa
+          path: build/ios/dist/shahnameh-ios-unsigned.ipa
           if-no-files-found: error
+
+      - name: Attach IPA to GitHub Release
+        if: github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v4.0.${{ github.run_number }}
+          files: build/ios/dist/shahnameh-ios-unsigned.ipa
+          make_latest: false
