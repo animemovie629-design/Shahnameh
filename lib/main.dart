@@ -1,14 +1,17 @@
 // ============================================================================
-// شاهنامه فردوسی — نسخه ۴.۰
+// شاهنامه فردوسی — نسخه ۴
 // اپلیکیشن آفلاین شاهنامه با خط داستانی، معنی بیت‌به‌بیت گنجور، خوانش صوتی،
-// واژه‌نامه جامع، سه حالت مطالعه، ادامه مطالعه و پیشرفت خواندن.
-// منبع داده: گنجور (ganjoor.net) — فرهنگ معین آزاد — فونت وزیرمتن (OFL)
+// واژه‌نامه جامع، سه حالت مطالعه، تجربهٔ مطالعهٔ حرفه‌ای (نشان‌گذاری بیت،
+// یادداشت شخصی، برجسته‌سازی، تاریخچه و بازگشت دقیق به آخرین بیت)،
+// دانشنامهٔ شخصیت‌ها و مطالعهٔ تمام‌صفحه با تنظیمات پیشرفتهٔ قلم.
+// منبع داده: گنجور (ganjoor.net) — لغت‌نامه دهخدا — فونت وزیرمتن (OFL)
 // ============================================================================
 import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart' show Clipboard, ClipboardData, rootBundle;
+import 'package:flutter/services.dart'
+    show Clipboard, ClipboardData, rootBundle, SystemChrome, SystemUiMode;
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:http/http.dart' as http;
 import 'package:just_audio/just_audio.dart';
@@ -56,6 +59,12 @@ class Verse {
   }
 
   String get fullText => '$firstHemistich $secondHemistich'.trim();
+
+  String? _normalizedCache;
+
+  /// متن نرمال‌شدهٔ بیت برای جست‌وجوی دانشنامه (با کش).
+  String get normalizedText =>
+      _normalizedCache ??= normalizePersianSearch(fullText);
 }
 
 class AudioTrack {
@@ -97,6 +106,19 @@ class StoryEpisode {
       verses: verseList.map((v) => Verse.fromJson(v)).toList(),
     );
   }
+
+  String? _searchCache;
+
+  /// متن یکپارچهٔ همهٔ ابیات بخش برای جست‌وجوی دانشنامه (با کش).
+  String get searchText {
+    if (_searchCache != null) return _searchCache!;
+    final buf = StringBuffer();
+    for (final v in verses) {
+      buf.write(' ');
+      buf.write(v.normalizedText);
+    }
+    return _searchCache = buf.toString();
+  }
 }
 
 class StorySection {
@@ -129,6 +151,278 @@ class StorySection {
       ganjoorUrl: json['ganjoorUrl'] ?? kGanjoorSite,
       episodes: epList.map((e) => StoryEpisode.fromJson(e)).toList(),
     );
+  }
+}
+
+// ---------------------------------------------------------------------------
+// دانشنامه — مدل دادهٔ assets/characters.json
+// ---------------------------------------------------------------------------
+class CharRel {
+  final String id;
+  final String rel;
+
+  const CharRel({required this.id, required this.rel});
+
+  factory CharRel.fromJson(Map<String, dynamic> j) => CharRel(
+        id: j['id']?.toString() ?? '',
+        rel: j['rel']?.toString() ?? '',
+      );
+}
+
+class CharacterInfo {
+  final String id;
+  final String name;
+  final String aka; // لقب‌ها
+  final String role; // شاه / پهلوان / بانو / دشمن / اسطوره
+  final String era; // اساطیری / کیانی / تاریخی
+  final String desc;
+  final String? father;
+  final String? mother;
+  final List<String> spouses;
+  final List<String> children;
+  final List<CharRel> rel;
+  final List<String> aliases;
+  final List<String> places;
+  final List<int> storyCats;
+
+  const CharacterInfo({
+    required this.id,
+    required this.name,
+    this.aka = '',
+    required this.role,
+    required this.era,
+    required this.desc,
+    this.father,
+    this.mother,
+    this.spouses = const [],
+    this.children = const [],
+    this.rel = const [],
+    this.aliases = const [],
+    this.places = const [],
+    this.storyCats = const [],
+  });
+
+  factory CharacterInfo.fromJson(Map<String, dynamic> j) {
+    List<String> strList(String key) =>
+        ((j[key] as List?) ?? const []).map((e) => e.toString()).toList();
+    return CharacterInfo(
+      id: j['id']?.toString() ?? '',
+      name: j['name']?.toString() ?? '',
+      aka: j['aka']?.toString() ?? '',
+      role: j['role']?.toString() ?? 'اسطوره',
+      era: j['era']?.toString() ?? 'شاهنامه',
+      desc: j['desc']?.toString() ?? '',
+      father: j['father']?.toString(),
+      mother: j['mother']?.toString(),
+      spouses: strList('spouses'),
+      children: strList('children'),
+      rel: ((j['rel'] as List?) ?? const [])
+          .whereType<Map>()
+          .map((e) => CharRel.fromJson(Map<String, dynamic>.from(e)))
+          .toList(),
+      aliases: strList('aliases'),
+      places: strList('places'),
+      storyCats: ((j['storyCats'] as List?) ?? const [])
+          .map((e) => int.tryParse('$e') ?? -1)
+          .where((e) => e > 0)
+          .toList(),
+    );
+  }
+
+  bool matchesQuery(String q) {
+    if (q.isEmpty) return true;
+    return normalizePersianSearch('$name $aka').contains(q);
+  }
+}
+
+class PlaceInfo {
+  final String id;
+  final String name;
+  final String desc;
+  final List<String> charIds;
+
+  const PlaceInfo({
+    required this.id,
+    required this.name,
+    required this.desc,
+    this.charIds = const [],
+  });
+
+  factory PlaceInfo.fromJson(Map<String, dynamic> j) {
+    List<String> strList(String key) =>
+        ((j[key] as List?) ?? const []).map((e) => e.toString()).toList();
+    return PlaceInfo(
+      id: j['id']?.toString() ?? '',
+      name: j['name']?.toString() ?? '',
+      desc: j['desc']?.toString() ?? '',
+      charIds: strList('charIds'),
+    );
+  }
+}
+
+class FamilyInfo {
+  final String id;
+  final String name;
+  final String desc;
+  final List<String> members;
+
+  const FamilyInfo({
+    required this.id,
+    required this.name,
+    required this.desc,
+    this.members = const [],
+  });
+
+  factory FamilyInfo.fromJson(Map<String, dynamic> j) {
+    final members =
+        ((j['members'] as List?) ?? const []).map((e) => e.toString()).toList();
+    return FamilyInfo(
+      id: j['id']?.toString() ?? '',
+      name: j['name']?.toString() ?? '',
+      desc: j['desc']?.toString() ?? '',
+      members: members,
+    );
+  }
+}
+
+class TimelineEntry {
+  final String title;
+  final String desc;
+  final List<int> catIds;
+  final List<String> kings;
+
+  const TimelineEntry({
+    required this.title,
+    required this.desc,
+    this.catIds = const [],
+    this.kings = const [],
+  });
+
+  factory TimelineEntry.fromJson(Map<String, dynamic> j) {
+    final catIds = ((j['catIds'] as List?) ?? const [])
+        .map((e) => int.tryParse('$e') ?? -1)
+        .where((e) => e > 0)
+        .toList();
+    final kings =
+        ((j['kings'] as List?) ?? const []).map((e) => e.toString()).toList();
+    return TimelineEntry(
+      title: j['title']?.toString() ?? '',
+      desc: j['desc']?.toString() ?? '',
+      catIds: catIds,
+      kings: kings,
+    );
+  }
+}
+
+class EncyclopediaData {
+  final List<CharacterInfo> characters;
+  final List<FamilyInfo> families;
+  final List<PlaceInfo> places;
+  final List<TimelineEntry> timeline;
+
+  const EncyclopediaData({
+    required this.characters,
+    required this.families,
+    required this.places,
+    required this.timeline,
+  });
+
+  CharacterInfo? byId(String id) {
+    for (final c in characters) {
+      if (c.id == id) return c;
+    }
+    return null;
+  }
+
+  factory EncyclopediaData.fromJsonMap(Map<String, dynamic> raw) {
+    List<Map<String, dynamic>> listOfMaps(String key) => ((raw[key] as List?) ??
+            const [])
+        .whereType<Map>()
+        .map((e) => Map<String, dynamic>.from(e))
+        .toList();
+    return EncyclopediaData(
+      characters: listOfMaps('characters')
+          .map((e) => CharacterInfo.fromJson(e))
+          .toList(),
+      families:
+          listOfMaps('families').map((e) => FamilyInfo.fromJson(e)).toList(),
+      places: listOfMaps('places').map((e) => PlaceInfo.fromJson(e)).toList(),
+      timeline:
+          listOfMaps('timeline').map((e) => TimelineEntry.fromJson(e)).toList(),
+    );
+  }
+
+  static Future<EncyclopediaData> load() async {
+    final str = await rootBundle.loadString('assets/characters.json');
+    final raw = json.decode(str) as Map<String, dynamic>;
+    return EncyclopediaData.fromJsonMap(raw);
+  }
+}
+
+/// نتیجهٔ جست‌وجوی ابیات مرتبط با یک شخصیت.
+class VerseMatch {
+  final StorySection story;
+  final StoryEpisode episode;
+  final Verse verse;
+  final int number; // شمارهٔ نمایشی بیت در بخش
+
+  const VerseMatch({
+    required this.story,
+    required this.episode,
+    required this.verse,
+    required this.number,
+  });
+}
+
+/// جست‌وجوی ابیاتِ هم‌نام با شخصیت — بر پایهٔ نام‌ها و لقب‌های ثبت‌شده.
+class CharacterVerseSearch {
+  static final Map<String, List<VerseMatch>> _cache = {};
+
+  static Future<List<VerseMatch>> search({
+    required CharacterInfo character,
+    required List<StorySection> stories,
+    int limit = 12,
+  }) async {
+    final cached = _cache[character.id];
+    if (cached != null) return cached;
+    final aliases = character.aliases
+        .map(normalizePersianSearch)
+        .where((a) => a.isNotEmpty)
+        .toSet()
+        .toList();
+    if (aliases.isEmpty) return const <VerseMatch>[];
+    final out = <VerseMatch>[];
+    for (final s in stories) {
+      for (final ep in s.episodes) {
+        for (int i = 0; i < ep.verses.length; i++) {
+          final v = ep.verses[i];
+          final hay = ' ${v.normalizedText} ';
+          bool hit = false;
+          for (final a in aliases) {
+            if (a.contains(' ')) {
+              if (hay.contains(a)) {
+                hit = true;
+                break;
+              }
+            } else if (hay.contains(' $a ')) {
+              hit = true;
+              break;
+            }
+          }
+          if (hit) {
+            out.add(VerseMatch(story: s, episode: ep, verse: v, number: i + 1));
+            if (out.length >= limit) {
+              _cache[character.id] = out;
+              return out;
+            }
+          }
+        }
+      }
+      // فرصت تنفس به UI برای جلوگیری از لگ اولین جست‌وجو
+      await Future<void>.delayed(Duration.zero);
+    }
+    _cache[character.id] = out;
+    return out;
   }
 }
 
@@ -195,6 +489,295 @@ String modeToString(ReadingMode m) {
 }
 
 // ---------------------------------------------------------------------------
+// تنظیمات مطالعه — همه‌چیز پایدار (shared_preferences)
+// ---------------------------------------------------------------------------
+class ReaderSettings {
+  final ReadingMode mode;
+  final double fontSize; // اندازه قلم ابیات
+  final int fontWeightIndex; // 0 = معمولی، 1 = نیم‌ضخیم، 2 = ضخیم
+  final double lineHeight; // ارتفاع خط
+  final double mesraSpacing; // فاصلهٔ دو مصراع
+  final bool showMeaning; // نمایش معنی بیت‌ها
+  final bool showHints; // نمایش راهنمای واژگان
+  final bool immersive; // حالت تمام‌صفحهٔ بی‌شلوغی
+
+  const ReaderSettings({
+    this.mode = ReadingMode.light,
+    this.fontSize = 18.0,
+    this.fontWeightIndex = 1,
+    this.lineHeight = 1.7,
+    this.mesraSpacing = 8.0,
+    this.showMeaning = true,
+    this.showHints = true,
+    this.immersive = false,
+  });
+
+  ReaderSettings copyWith({
+    ReadingMode? mode,
+    double? fontSize,
+    int? fontWeightIndex,
+    double? lineHeight,
+    double? mesraSpacing,
+    bool? showMeaning,
+    bool? showHints,
+    bool? immersive,
+  }) {
+    return ReaderSettings(
+      mode: mode ?? this.mode,
+      fontSize: fontSize ?? this.fontSize,
+      fontWeightIndex: fontWeightIndex ?? this.fontWeightIndex,
+      lineHeight: lineHeight ?? this.lineHeight,
+      mesraSpacing: mesraSpacing ?? this.mesraSpacing,
+      showMeaning: showMeaning ?? this.showMeaning,
+      showHints: showHints ?? this.showHints,
+      immersive: immersive ?? this.immersive,
+    );
+  }
+
+  static Future<ReaderSettings> load() async {
+    final prefs = await SharedPreferences.getInstance();
+    return ReaderSettings(
+      mode: modeFromString(prefs.getString('readingMode')),
+      fontSize: (prefs.getDouble('fontSize') ?? 18.0).clamp(14.0, 28.0),
+      fontWeightIndex: (prefs.getInt('fontWeightIndex') ?? 1).clamp(0, 2),
+      lineHeight: (prefs.getDouble('lineHeight') ?? 1.7).clamp(1.4, 2.4),
+      mesraSpacing: (prefs.getDouble('mesraSpacing') ?? 8.0).clamp(2.0, 28.0),
+      showMeaning: prefs.getBool('showMeaning') ?? true,
+      showHints: prefs.getBool('showHints') ?? true,
+      immersive: prefs.getBool('immersive') ?? false,
+    );
+  }
+
+  Future<void> save() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('readingMode', modeToString(mode));
+    await prefs.setDouble('fontSize', fontSize);
+    await prefs.setInt('fontWeightIndex', fontWeightIndex);
+    await prefs.setDouble('lineHeight', lineHeight);
+    await prefs.setDouble('mesraSpacing', mesraSpacing);
+    await prefs.setBool('showMeaning', showMeaning);
+    await prefs.setBool('showHints', showHints);
+    await prefs.setBool('immersive', immersive);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// حافظهٔ مطالعه: نشان‌گذاری بیت، یادداشت، برجسته‌سازی، تاریخچه و موقعیت دقیق
+// ---------------------------------------------------------------------------
+const List<Color> kHighlightColors = [
+  Color(0xFFF2B705), // زرد کهربایی
+  Color(0xFF4C9A2A), // سبز
+  Color(0xFF3B82C4), // آبی
+  Color(0xFFC46A9B), // سرخابی
+];
+
+class ReadingStore {
+  static const String _kBookmarks = 'verseBookmarks';
+  static const String _kHighlights = 'highlights';
+  static const String _kNotes = 'notes';
+  static const String _kHistory = 'readingHistory';
+  static const String _kPositions = 'versePositions';
+
+  static Future<List<Map<String, dynamic>>> _loadList(String key) async {
+    final prefs = await SharedPreferences.getInstance();
+    final raw = prefs.getString(key);
+    if (raw == null || raw.isEmpty) return <Map<String, dynamic>>[];
+    try {
+      final decoded = json.decode(raw);
+      if (decoded is List) {
+        return decoded
+            .whereType<Map>()
+            .map((e) => Map<String, dynamic>.from(e))
+            .toList();
+      }
+    } catch (_) {
+      // داده خراب؟ از نو شروع می‌کنیم.
+    }
+    return <Map<String, dynamic>>[];
+  }
+
+  static Future<void> _saveList(
+      String key, List<Map<String, dynamic>> list) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(key, json.encode(list));
+  }
+
+  static Future<Map<String, dynamic>> _loadMap(String key) async {
+    final prefs = await SharedPreferences.getInstance();
+    final raw = prefs.getString(key);
+    if (raw == null || raw.isEmpty) return <String, dynamic>{};
+    try {
+      final decoded = json.decode(raw);
+      if (decoded is Map) return Map<String, dynamic>.from(decoded);
+    } catch (_) {
+      // داده خراب؟ از نو شروع می‌کنیم.
+    }
+    return <String, dynamic>{};
+  }
+
+  static Future<void> _saveMap(String key, Map<String, dynamic> map) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(key, json.encode(map));
+  }
+
+  static String refKey(int catId, int epId, int ci) => '$catId-$epId-$ci';
+
+  static Map<String, dynamic> entry({
+    required int catId,
+    required int epId,
+    required int ci,
+    required int n,
+    required String t,
+    required String s,
+    required String e,
+  }) {
+    return {
+      'k': refKey(catId, epId, ci),
+      'catId': catId,
+      'epId': epId,
+      'ci': ci,
+      'n': n,
+      't': t,
+      's': s,
+      'e': e,
+      'ts': DateTime.now().millisecondsSinceEpoch,
+    };
+  }
+
+  // ---- نشان‌گذاری بیت ----
+  static Future<List<Map<String, dynamic>>> verseBookmarks() =>
+      _loadList(_kBookmarks);
+
+  /// برگرداندن «added» یا «removed».
+  static Future<String> toggleVerseBookmark({
+    required int catId,
+    required int epId,
+    required int ci,
+    required int n,
+    required String t,
+    required String s,
+    required String e,
+  }) async {
+    final list = await verseBookmarks();
+    final key = refKey(catId, epId, ci);
+    final existed = list.any((x) => x['k'] == key);
+    list.removeWhere((x) => x['k'] == key);
+    if (!existed) {
+      list.insert(
+        0,
+        entry(catId: catId, epId: epId, ci: ci, n: n, t: t, s: s, e: e),
+      );
+      if (list.length > 500) list.removeRange(500, list.length);
+    }
+    await _saveList(_kBookmarks, list);
+    return existed ? 'removed' : 'added';
+  }
+
+  static Future<void> removeVerseBookmark(String key) async {
+    final list = await verseBookmarks();
+    list.removeWhere((x) => x['k'] == key);
+    await _saveList(_kBookmarks, list);
+  }
+
+  // ---- برجسته‌سازی ----
+  static Future<Map<String, int>> highlights() async {
+    final raw = await _loadMap(_kHighlights);
+    final out = <String, int>{};
+    raw.forEach((k, v) {
+      final i = v is int ? v : int.tryParse('$v');
+      if (i != null && i >= 0 && i < kHighlightColors.length) out[k] = i;
+    });
+    return out;
+  }
+
+  static Future<void> setHighlight(String key, int? colorIndex) async {
+    final raw = await _loadMap(_kHighlights);
+    if (colorIndex == null || colorIndex < 0) {
+      raw.remove(key);
+    } else {
+      raw[key] = colorIndex.clamp(0, kHighlightColors.length - 1);
+    }
+    await _saveMap(_kHighlights, raw);
+  }
+
+  // ---- یادداشت شخصی ----
+  static Future<Map<String, String>> notes() async {
+    final raw = await _loadMap(_kNotes);
+    return raw.map((k, v) => MapEntry(k, v.toString()));
+  }
+
+  static Future<void> setNote(String key, String? text) async {
+    final raw = await _loadMap(_kNotes);
+    final clean = text?.trim() ?? '';
+    if (clean.isEmpty) {
+      raw.remove(key);
+    } else {
+      raw[key] = clean;
+    }
+    await _saveMap(_kNotes, raw);
+  }
+
+  // ---- تاریخچهٔ مطالعه ----
+  static Future<List<Map<String, dynamic>>> history() => _loadList(_kHistory);
+
+  static Future<void> addHistory({
+    required int catId,
+    required int epId,
+    required int ci,
+    required int n,
+    required String t,
+    required String s,
+    required String e,
+  }) async {
+    final list = await history();
+    // برای هر بخش فقط یک ردیف: جدیدترین موقعیت همان بخش جایگزین می‌شود.
+    list.removeWhere((x) => x['catId'] == catId && x['epId'] == epId);
+    list.insert(
+      0,
+      entry(catId: catId, epId: epId, ci: ci, n: n, t: t, s: s, e: e),
+    );
+    if (list.length > 60) list.removeRange(60, list.length);
+    await _saveList(_kHistory, list);
+  }
+
+  static Future<void> removeHistory(String key) async {
+    final list = await history();
+    list.removeWhere((x) => x['k'] == key);
+    await _saveList(_kHistory, list);
+  }
+
+  // ---- موقعیت دقیق (بازگشت به آخرین بیت) ----
+  static Future<Map<String, dynamic>> positions() => _loadMap(_kPositions);
+
+  static Future<void> savePosition({
+    required int catId,
+    required int epId,
+    required int ci,
+    required int n,
+    required String s,
+    required String e,
+  }) async {
+    final raw = await positions();
+    raw['$catId'] = {
+      'epId': epId,
+      'ci': ci,
+      'n': n,
+      's': s,
+      'e': e,
+      'ts': DateTime.now().millisecondsSinceEpoch,
+    };
+    await _saveMap(_kPositions, raw);
+  }
+
+  static Future<Map<String, dynamic>?> positionFor(int catId) async {
+    final raw = await positions();
+    final v = raw['$catId'];
+    if (v is Map) return Map<String, dynamic>.from(v);
+    return null;
+  }
+}
+
+// ---------------------------------------------------------------------------
 // اپلیکیشن
 // ---------------------------------------------------------------------------
 class ShahnamehApp extends StatefulWidget {
@@ -205,8 +788,7 @@ class ShahnamehApp extends StatefulWidget {
 }
 
 class _ShahnamehAppState extends State<ShahnamehApp> {
-  ReadingMode _mode = ReadingMode.light;
-  double _fontSize = 18.0;
+  ReaderSettings _settings = const ReaderSettings();
   bool _settingsLoaded = false;
 
   @override
@@ -216,25 +798,17 @@ class _ShahnamehAppState extends State<ShahnamehApp> {
   }
 
   Future<void> _loadSettings() async {
-    final prefs = await SharedPreferences.getInstance();
+    final s = await ReaderSettings.load();
     if (!mounted) return;
     setState(() {
-      _mode = modeFromString(prefs.getString('readingMode'));
-      _fontSize = prefs.getDouble('fontSize') ?? 18.0;
+      _settings = s;
       _settingsLoaded = true;
     });
   }
 
-  Future<void> _changeMode(ReadingMode mode) async {
-    setState(() => _mode = mode);
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString('readingMode', modeToString(mode));
-  }
-
-  Future<void> _changeFontSize(double value) async {
-    setState(() => _fontSize = value);
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setDouble('fontSize', value);
+  Future<void> _updateSettings(ReaderSettings s) async {
+    setState(() => _settings = s);
+    await s.save();
   }
 
   ThemeData _buildTheme(ReadingMode mode) {
@@ -319,16 +893,16 @@ class _ShahnamehAppState extends State<ShahnamehApp> {
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
-      theme: _buildTheme(
-          _mode == ReadingMode.sepia ? ReadingMode.sepia : ReadingMode.light),
+      theme: _buildTheme(_settings.mode == ReadingMode.sepia
+          ? ReadingMode.sepia
+          : ReadingMode.light),
       darkTheme: _buildTheme(ReadingMode.dark),
-      themeMode: _mode == ReadingMode.dark ? ThemeMode.dark : ThemeMode.light,
+      themeMode:
+          _settings.mode == ReadingMode.dark ? ThemeMode.dark : ThemeMode.light,
       home: _settingsLoaded
           ? StoryLineScreen(
-              mode: _mode,
-              fontSize: _fontSize,
-              onModeChanged: _changeMode,
-              onFontSizeChanged: _changeFontSize,
+              settings: _settings,
+              onSettingsChanged: _updateSettings,
             )
           : const Scaffold(body: Center(child: CircularProgressIndicator())),
     );
@@ -339,17 +913,13 @@ class _ShahnamehAppState extends State<ShahnamehApp> {
 // صفحه اصلی: خط داستانی
 // ---------------------------------------------------------------------------
 class StoryLineScreen extends StatefulWidget {
-  final ReadingMode mode;
-  final double fontSize;
-  final Function(ReadingMode) onModeChanged;
-  final Function(double) onFontSizeChanged;
+  final ReaderSettings settings;
+  final ValueChanged<ReaderSettings> onSettingsChanged;
 
   const StoryLineScreen({
     super.key,
-    required this.mode,
-    required this.fontSize,
-    required this.onModeChanged,
-    required this.onFontSizeChanged,
+    required this.settings,
+    required this.onSettingsChanged,
   });
 
   @override
@@ -363,6 +933,7 @@ class _StoryLineScreenState extends State<StoryLineScreen> {
   Map<String, String> onlineScholarNotes = {};
   Set<String> bookmarkedTitles = {};
   Set<String> visitedIds = {};
+  Map<int, Map<String, dynamic>> positions = {};
   bool isLoading = true;
   bool loadFailed = false;
   bool showOnlyBookmarks = false;
@@ -401,6 +972,15 @@ class _StoryLineScreenState extends State<StoryLineScreen> {
       lastReadCatId = prefs.getInt('lastReadCatId');
       lastReadPoemId = prefs.getInt('lastReadPoemId');
 
+      final posRaw = await ReadingStore.positions();
+      final posMap = <int, Map<String, dynamic>>{};
+      posRaw.forEach((k, v) {
+        final cid = int.tryParse(k);
+        if (cid != null && v is Map) {
+          posMap[cid] = Map<String, dynamic>.from(v);
+        }
+      });
+
       final String shahnamehStr =
           await rootBundle.loadString('assets/shahnameh.json');
       final List<dynamic> shahnamehJson = json.decode(shahnamehStr);
@@ -417,6 +997,7 @@ class _StoryLineScreenState extends State<StoryLineScreen> {
         allStories = loadedStories;
         filteredStories = loadedStories;
         dictionary = loadedDict;
+        positions = posMap;
         isLoading = false;
       });
       _fetchOnlineUpdates();
@@ -477,6 +1058,20 @@ class _StoryLineScreenState extends State<StoryLineScreen> {
     final total = allStories.fold<int>(0, (sum, s) => sum + s.episodes.length);
     if (total == 0) return 0;
     return (visitedIds.length / total).clamp(0.0, 1.0);
+  }
+
+  int? _verseIndexFromPos(StorySection story, Map<String, dynamic>? pos) {
+    if (pos == null) return null;
+    final epId = pos['epId'];
+    final ci = pos['ci'];
+    if (epId == null || ci == null) return null;
+    final epIdx =
+        story.episodes.indexWhere((e) => '${e.id}' == '${epId}');
+    if (epIdx < 0) return null;
+    final vi = story.episodes[epIdx]
+        .verses
+        .indexWhere((v) => '${v.coupletIndex}' == '$ci');
+    return vi >= 0 ? vi : null;
   }
 
   Future<void> _saveLastRead(StorySection story, StoryEpisode episode) async {
@@ -547,94 +1142,70 @@ class _StoryLineScreenState extends State<StoryLineScreen> {
     });
   }
 
-  void _openSettingsSheet() {
-    showModalBottomSheet(
-      context: context,
-      shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
-      builder: (context) {
-        return StatefulBuilder(
-          builder: (context, setModalState) {
-            return Padding(
-              padding: const EdgeInsets.all(24.0),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text('تنظیمات نمایش و مطالعه',
-                      style: TextStyle(
-                          fontSize: 18, fontWeight: FontWeight.bold)),
-                  const Divider(height: 24),
-                  const Text('حالت مطالعه:',
-                      style: TextStyle(fontWeight: FontWeight.bold)),
-                  const SizedBox(height: 8),
-                  SegmentedButton<ReadingMode>(
-                    segments: const [
-                      ButtonSegment(
-                          value: ReadingMode.light,
-                          label: Text('روشن'),
-                          icon: Icon(Icons.light_mode)),
-                      ButtonSegment(
-                          value: ReadingMode.sepia,
-                          label: Text('سپیا'),
-                          icon: Icon(Icons.wallpaper)),
-                      ButtonSegment(
-                          value: ReadingMode.dark,
-                          label: Text('شب'),
-                          icon: Icon(Icons.dark_mode)),
-                    ],
-                    selected: {widget.mode},
-                    onSelectionChanged: (selection) {
-                      widget.onModeChanged(selection.first);
-                      setModalState(() {});
-                    },
-                  ),
-                  const SizedBox(height: 20),
-                  Row(
-                    children: [
-                      const Icon(Icons.format_size),
-                      const SizedBox(width: 12),
-                      const Text('اندازه قلم ابیات:'),
-                      Expanded(
-                        child: Slider(
-                          min: 14.0,
-                          max: 28.0,
-                          divisions: 7,
-                          label: toFa(widget.fontSize.round()),
-                          value: widget.fontSize,
-                          onChanged: (val) {
-                            widget.onFontSizeChanged(val);
-                            setModalState(() {});
-                          },
-                        ),
-                      ),
-                      Text(toFa(widget.fontSize.round())),
-                    ],
-                  ),
-                ],
-              ),
-            );
-          },
-        );
-      },
-    );
-  }
-
-  void _openEpisode(StorySection story, int episodeIndex) {
+  // ---- گشایش صفحه‌ها ----
+  void _openEpisode(StorySection story, int episodeIndex,
+      {int? initialVerseIndex}) {
     Navigator.push(
       context,
       MaterialPageRoute(
         builder: (context) => EpisodeDetailScreen(
           story: story,
           initialIndex: episodeIndex,
+          initialVerseIndex: initialVerseIndex,
           dictionary: dictionary,
-          fontSize: widget.fontSize,
-          onFontSizeChanged: widget.onFontSizeChanged,
+          settings: widget.settings,
+          onSettingsChanged: widget.onSettingsChanged,
           onEpisodeOpened: (story, episode) => _saveLastRead(story, episode),
           onEpisodeVisited: _markVisited,
         ),
       ),
     );
+  }
+
+  void _openStory(StorySection story) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => StoryEpisodesScreen(
+          story: story,
+          onlineNote: onlineScholarNotes[story.title],
+          onOpenEpisode: (idx) => _openEpisode(story, idx),
+        ),
+      ),
+    );
+  }
+
+  /// گشایش دقیق یک بیت (از کتابخانهٔ من یا دانشنامه).
+  void _openRef(int catId, int epId, int ci) {
+    StorySection? story;
+    for (final s in allStories) {
+      if (s.catId == catId) {
+        story = s;
+        break;
+      }
+    }
+    if (story == null) return;
+    int epIdx = story.episodes.indexWhere((e) => e.id == epId);
+    if (epIdx < 0) epIdx = 0;
+    int? vi;
+    final i = story.episodes[epIdx]
+        .verses
+        .indexWhere((v) => v.coupletIndex == ci);
+    if (i >= 0) vi = i;
+    _openEpisode(story, epIdx, initialVerseIndex: vi);
+  }
+
+  void _openContinue() {
+    final story = _continueStory;
+    final startIdx = _continueEpisodeIndex;
+    if (story == null || startIdx == null) return;
+    int epIdx = startIdx;
+    final pos = positions[story.catId];
+    if (pos != null) {
+      final i = story.episodes.indexWhere((e) => '${e.id}' == '${pos['epId']}');
+      if (i >= 0) epIdx = i;
+    }
+    _openEpisode(story, epIdx, initialVerseIndex: _verseIndexFromPos(story, pos));
   }
 
   @override
@@ -651,6 +1222,34 @@ class _StoryLineScreenState extends State<StoryLineScreen> {
         title: const Text('شاهنامه فردوسی',
             style: TextStyle(fontWeight: FontWeight.bold)),
         actions: [
+          IconButton(
+            tooltip: 'کتابخانه من (نشان‌ها، یادداشت‌ها، تاریخچه)',
+            icon: const Icon(Icons.collections_bookmark),
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => MyLibraryScreen(
+                  stories: allStories,
+                  onOpenRef: _openRef,
+                ),
+              ),
+            ),
+          ),
+          IconButton(
+            tooltip: 'دانشنامه شخصیت‌ها و داستان‌ها',
+            icon: const Icon(Icons.groups),
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => EncyclopediaScreen(
+                  stories: allStories,
+                  onOpenStory: _openStory,
+                  onOpenVerse: (story, epIdx, verseIdx) =>
+                      _openEpisode(story, epIdx, initialVerseIndex: verseIdx),
+                ),
+              ),
+            ),
+          ),
           IconButton(
             tooltip: 'درباره و منابع',
             icon: const Icon(Icons.info_outline),
@@ -669,7 +1268,8 @@ class _StoryLineScreenState extends State<StoryLineScreen> {
           IconButton(
             tooltip: 'تنظیمات',
             icon: const Icon(Icons.settings),
-            onPressed: _openSettingsSheet,
+            onPressed: () => showReaderSettingsSheet(
+                context, widget.settings, widget.onSettingsChanged),
           ),
         ],
       ),
@@ -681,7 +1281,8 @@ class _StoryLineScreenState extends State<StoryLineScreen> {
                   children: [
                     // --- کارت ادامه مطالعه ---
                     if (continueStory != null && continueIdx != null)
-                      _buildContinueCard(continueStory, continueIdx),
+                      _buildContinueCard(
+                          continueStory, continueIdx, positions[continueStory.catId]),
 
                     // --- بنر نسخه جدید ---
                     if (updateVersionName != null) _buildUpdateBanner(),
@@ -812,21 +1413,7 @@ class _StoryLineScreenState extends State<StoryLineScreen> {
                                       onPressed: () =>
                                           _toggleBookmark(story.title),
                                     ),
-                                    onTap: () {
-                                      Navigator.push(
-                                        context,
-                                        MaterialPageRoute(
-                                          builder: (context) =>
-                                              StoryEpisodesScreen(
-                                            story: story,
-                                            onlineNote:
-                                                onlineScholarNotes[story.title],
-                                            onOpenEpisode: (idx) =>
-                                                _openEpisode(story, idx),
-                                          ),
-                                        ),
-                                      );
-                                    },
+                                    onTap: () => _openStory(story),
                                   ),
                                 );
                               },
@@ -864,10 +1451,14 @@ class _StoryLineScreenState extends State<StoryLineScreen> {
     );
   }
 
-  Widget _buildContinueCard(StorySection story, int episodeIndex) {
+  Widget _buildContinueCard(StorySection story, int episodeIndex,
+      Map<String, dynamic>? pos) {
     final theme = Theme.of(context);
     final accent = theme.colorScheme.primary;
     final ep = story.episodes[episodeIndex];
+    final int? verseNo = pos != null
+        ? (pos['n'] is int ? pos['n'] as int : int.tryParse('${pos['n']}'))
+        : null;
     return Padding(
       padding: const EdgeInsets.fromLTRB(14, 12, 14, 0),
       child: Card(
@@ -877,7 +1468,7 @@ class _StoryLineScreenState extends State<StoryLineScreen> {
         color: accent,
         child: InkWell(
           borderRadius: BorderRadius.circular(14),
-          onTap: () => _openEpisode(story, episodeIndex),
+          onTap: _openContinue,
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             child: Row(
@@ -895,7 +1486,9 @@ class _StoryLineScreenState extends State<StoryLineScreen> {
                                   .withValues(alpha: 0.85),
                               fontSize: 12)),
                       Text(
-                        '${story.title} — ${ep.title}',
+                        verseNo != null
+                            ? '${story.title} — ${ep.title} (از بیت ${toFa(verseNo)})'
+                            : '${story.title} — ${ep.title}',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
@@ -949,6 +1542,458 @@ class _StoryLineScreenState extends State<StoryLineScreen> {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
+// برگه تنظیمات مطالعه — مشترک میان صفحه اصلی و صفحه مطالعه
+// ---------------------------------------------------------------------------
+Future<void> showReaderSettingsSheet(
+  BuildContext context,
+  ReaderSettings settings,
+  ValueChanged<ReaderSettings> onChanged,
+) {
+  return showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+    builder: (context) {
+      return StatefulBuilder(
+        builder: (context, setModalState) {
+          void apply(ReaderSettings s) {
+            onChanged(s);
+            setModalState(() {});
+          }
+
+          return Padding(
+            padding: const EdgeInsets.fromLTRB(24, 20, 24, 24),
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text('تنظیمات مطالعه',
+                      style:
+                          TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                  const Divider(height: 24),
+                  const Text('حالت مطالعه:',
+                      style: TextStyle(fontWeight: FontWeight.bold)),
+                  const SizedBox(height: 8),
+                  SegmentedButton<ReadingMode>(
+                    segments: const [
+                      ButtonSegment(
+                          value: ReadingMode.light,
+                          label: Text('روشن'),
+                          icon: Icon(Icons.light_mode)),
+                      ButtonSegment(
+                          value: ReadingMode.sepia,
+                          label: Text('سپیا'),
+                          icon: Icon(Icons.wallpaper)),
+                      ButtonSegment(
+                          value: ReadingMode.dark,
+                          label: Text('شب'),
+                          icon: Icon(Icons.dark_mode)),
+                    ],
+                    selected: {settings.mode},
+                    onSelectionChanged: (selection) =>
+                        apply(settings.copyWith(mode: selection.first)),
+                  ),
+                  const SizedBox(height: 18),
+                  _sheetSliderRow(
+                    icon: Icons.format_size,
+                    label: 'اندازه قلم ابیات',
+                    value: settings.fontSize,
+                    min: 14,
+                    max: 28,
+                    divisions: 14,
+                    display: toFa(settings.fontSize.round()),
+                    onChanged: (v) => apply(settings.copyWith(fontSize: v)),
+                  ),
+                  _sheetSliderRow(
+                    icon: Icons.format_line_spacing,
+                    label: 'ارتفاع خط',
+                    value: settings.lineHeight,
+                    min: 1.4,
+                    max: 2.2,
+                    divisions: 8,
+                    display: toFa(settings.lineHeight.toStringAsFixed(1)),
+                    onChanged: (v) => apply(settings.copyWith(lineHeight: v)),
+                  ),
+                  _sheetSliderRow(
+                    icon: Icons.vertical_align_center,
+                    label: 'فاصله دو مصراع',
+                    value: settings.mesraSpacing,
+                    min: 2,
+                    max: 24,
+                    divisions: 11,
+                    display: toFa(settings.mesraSpacing.round()),
+                    onChanged: (v) =>
+                        apply(settings.copyWith(mesraSpacing: v)),
+                  ),
+                  const SizedBox(height: 10),
+                  const Text('ضخامت قلم:',
+                      style: TextStyle(fontWeight: FontWeight.bold)),
+                  const SizedBox(height: 8),
+                  SegmentedButton<int>(
+                    segments: const [
+                      ButtonSegment(
+                          value: 0,
+                          label: Text('معمولی',
+                              style: TextStyle(fontWeight: FontWeight.w400))),
+                      ButtonSegment(
+                          value: 1,
+                          label: Text('نیم‌ضخیم',
+                              style: TextStyle(fontWeight: FontWeight.w600))),
+                      ButtonSegment(
+                          value: 2,
+                          label: Text('ضخیم',
+                              style: TextStyle(fontWeight: FontWeight.w700))),
+                    ],
+                    selected: {settings.fontWeightIndex},
+                    onSelectionChanged: (selection) => apply(
+                        settings.copyWith(fontWeightIndex: selection.first)),
+                  ),
+                  const Divider(height: 24),
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: const Text('نمایش معنی بیت‌ها'),
+                    subtitle: const Text(
+                        'مثل راهنمای واژگان می‌توانید معنی خود بیت را هم مخفی کنید'),
+                    value: settings.showMeaning,
+                    onChanged: (v) => apply(settings.copyWith(showMeaning: v)),
+                  ),
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: const Text('نمایش راهنمای واژگان'),
+                    subtitle: const Text(
+                        'زیرخط واژه‌های فرهنگ‌پذیر و فهرست معانی زیر هر بیت'),
+                    value: settings.showHints,
+                    onChanged: (v) => apply(settings.copyWith(showHints: v)),
+                  ),
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: const Text('حالت تمام‌صفحهٔ مطالعه'),
+                    subtitle: const Text(
+                        'مخفی‌شدن نوارها برای مطالعهٔ بی‌شلوغی؛ با ضربه، نوارها ظاهر می‌شوند'),
+                    value: settings.immersive,
+                    onChanged: (v) => apply(settings.copyWith(immersive: v)),
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      );
+    },
+  );
+}
+
+Widget _sheetSliderRow({
+  required IconData icon,
+  required String label,
+  required double value,
+  required double min,
+  required double max,
+  required int divisions,
+  required String display,
+  required ValueChanged<double> onChanged,
+}) {
+  return Row(
+    children: [
+      Icon(icon, size: 20),
+      const SizedBox(width: 10),
+      SizedBox(
+          width: 112,
+          child: Text(label, style: const TextStyle(fontSize: 13))),
+      Expanded(
+        child: Slider(
+          min: min,
+          max: max,
+          divisions: divisions,
+          label: display,
+          value: value.clamp(min, max),
+          onChanged: onChanged,
+        ),
+      ),
+      SizedBox(
+          width: 40,
+          child: Text(display,
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 12))),
+    ],
+  );
+}
+
+// ---------------------------------------------------------------------------
+// کتابخانه من: نشان‌گذاری‌ها، یادداشت‌ها، برجسته‌سازی‌ها و تاریخچهٔ مطالعه
+// ---------------------------------------------------------------------------
+class MyLibraryScreen extends StatefulWidget {
+  final List<StorySection> stories;
+  final void Function(int catId, int epId, int ci) onOpenRef;
+
+  const MyLibraryScreen({
+    super.key,
+    required this.stories,
+    required this.onOpenRef,
+  });
+
+  @override
+  State<MyLibraryScreen> createState() => _MyLibraryScreenState();
+}
+
+class _MyLibraryScreenState extends State<MyLibraryScreen>
+    with SingleTickerProviderStateMixin {
+  late final TabController _tabs = TabController(length: 4, vsync: this);
+  List<Map<String, dynamic>> _bookmarks = [];
+  Map<String, String> _notes = {};
+  Map<String, int> _highlights = {};
+  List<Map<String, dynamic>> _history = [];
+  bool _loading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _reload();
+  }
+
+  @override
+  void dispose() {
+    _tabs.dispose();
+    super.dispose();
+  }
+
+  Future<void> _reload() async {
+    final bm = await ReadingStore.verseBookmarks();
+    final nt = await ReadingStore.notes();
+    final hl = await ReadingStore.highlights();
+    final hs = await ReadingStore.history();
+    if (!mounted) return;
+    setState(() {
+      _bookmarks = bm;
+      _notes = nt;
+      _highlights = hl;
+      _history = hs;
+      _loading = false;
+    });
+  }
+
+  List<String>? _resolveKey(String key) {
+    final parts = key.split('-');
+    if (parts.length != 3) return null;
+    final catId = int.tryParse(parts[0]);
+    final epId = int.tryParse(parts[1]);
+    final ci = int.tryParse(parts[2]);
+    if (catId == null || epId == null || ci == null) return null;
+    for (final s in widget.stories) {
+      if (s.catId != catId) continue;
+      for (final e in s.episodes) {
+        if (e.id != epId) continue;
+        for (final v in e.verses) {
+          if (v.coupletIndex == ci) {
+            return <String>[s.title, e.title, v.fullText];
+          }
+        }
+        // بیت یافت نشد ولی بخش هست — با متن ثبت‌شده ادامه می‌دهیم
+        return <String>[s.title, e.title, ''];
+      }
+    }
+    return null;
+  }
+
+  String _fmtTs(Object? ts) {
+    final ms = ts is int ? ts : int.tryParse('${ts ?? ''}');
+    if (ms == null) return '';
+    final d = DateTime.fromMillisecondsSinceEpoch(ms);
+    final hh = d.hour.toString().padLeft(2, '0');
+    final mm = d.minute.toString().padLeft(2, '0');
+    return toFa('${d.year}/${d.month}/${d.day} — $hh:$mm');
+  }
+
+  Widget _emptyState(IconData icon, String text) {
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 48, color: Colors.grey),
+          const SizedBox(height: 12),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 32),
+            child: Text(text,
+                textAlign: TextAlign.center,
+                style: const TextStyle(color: Colors.grey, height: 1.7)),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _entryTile({
+    required String key,
+    required IconData icon,
+    required Color iconColor,
+    String? noteText,
+    int? colorIdx,
+  }) {
+    final resolved = _resolveKey(key);
+    final parts = key.split('-');
+    final catId = int.tryParse(parts[0]);
+    final epId = int.tryParse(parts[1]);
+    final ci = int.tryParse(parts[2]);
+    final theme = Theme.of(context);
+    final versePreview = (noteText != null && noteText.isNotEmpty)
+        ? noteText
+        : (resolved != null && resolved[2].isNotEmpty ? resolved[2] : '');
+    final where = resolved != null
+        ? '${resolved[0]} — ${resolved[1]}'
+        : 'بخش یافت نشد';
+    return Card(
+      elevation: 1.5,
+      margin: const EdgeInsets.only(bottom: 10),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: BorderSide(
+          color: colorIdx != null
+              ? kHighlightColors[colorIdx].withValues(alpha: 0.6)
+              : theme.colorScheme.primary.withValues(alpha: 0.15),
+        ),
+      ),
+      child: ListTile(
+        contentPadding:
+            const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+        leading: Icon(icon, color: iconColor),
+        title: Text(where,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
+        subtitle: Padding(
+          padding: const EdgeInsets.only(top: 3),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (versePreview.isNotEmpty)
+                Text(versePreview,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 12.5, height: 1.6)),
+              const SizedBox(height: 3),
+              Text(_fmtTs(_tsOfKey(key)),
+                  style: const TextStyle(fontSize: 11, color: Colors.grey)),
+            ],
+          ),
+        ),
+        trailing: IconButton(
+          tooltip: 'حذف',
+          icon: const Icon(Icons.delete_outline, size: 20),
+          onPressed: () async {
+            if (colorIdx != null) {
+              await ReadingStore.setHighlight(key, null);
+            } else if (icon == Icons.sticky_note_2) {
+              await ReadingStore.setNote(key, null);
+            } else if (icon == Icons.history) {
+              await ReadingStore.removeHistory(key);
+            } else {
+              await ReadingStore.removeVerseBookmark(key);
+            }
+            await _reload();
+          },
+        ),
+        onTap: () {
+          if (catId != null && epId != null && ci != null) {
+            widget.onOpenRef(catId, epId, ci);
+          }
+        },
+      ),
+    );
+  }
+
+  Object? _tsOfKey(String key) {
+    for (final list in [_bookmarks, _history]) {
+      for (final e in list) {
+        if (e['k'] == key) return e['ts'];
+      }
+    }
+    return null;
+  }
+
+  Widget _buildList(List<Widget> tiles, {required Widget empty, int count = 0}) {
+    if (_loading) {
+      return const Center(child: CircularProgressIndicator());
+    }
+    if (count == 0) return empty;
+    return ListView(padding: const EdgeInsets.all(14), children: tiles);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final accent = Theme.of(context).colorScheme.primary;
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('کتابخانه من',
+            style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+        bottom: TabBar(
+          controller: _tabs,
+          isScrollable: true,
+          tabs: const [
+            Tab(text: 'نشان‌ها'),
+            Tab(text: 'یادداشت‌ها'),
+            Tab(text: 'برجسته‌ها'),
+            Tab(text: 'تاریخچه'),
+          ],
+        ),
+      ),
+      body: TabBarView(
+        controller: _tabs,
+        children: [
+          _buildList(
+            _bookmarks
+                .map((e) => _entryTile(
+                    key: '${e['k']}',
+                    icon: Icons.bookmark,
+                    iconColor: Colors.amber[700]))
+                .toList(),
+            count: _bookmarks.length,
+            empty: _emptyState(Icons.bookmark_border,
+                'هنوز بیتی نشان‌گذاری نکرده‌اید.\nدر صفحه مطالعه، انگشت خود را روی هر بیت نگه دارید و «نشان‌گذاری» را بزنید.'),
+          ),
+          _buildList(
+            _notes.entries
+                .map((e) => _entryTile(
+                    key: e.key,
+                    icon: Icons.sticky_note_2,
+                    iconColor: accent,
+                    noteText: e.value))
+                .toList(),
+            count: _notes.length,
+            empty: _emptyState(Icons.note_alt_outlined,
+                'یادداشتی ثبت نشده است.\nبا نگه‌داشتن انگشت روی هر بیت می‌توانید یادداشت شخصی بنویسید.'),
+          ),
+          _buildList(
+            _highlights.entries
+                .map((e) => _entryTile(
+                    key: e.key,
+                    icon: Icons.format_color_fill,
+                    iconColor: kHighlightColors[e.value],
+                    colorIdx: e.value))
+                .toList(),
+            count: _highlights.length,
+            empty: _emptyState(Icons.format_color_fill,
+                'بیت برجسته‌شده‌ای ندارید.\nبا نگه‌داشتن انگشت روی بیت، رنگ برجسته‌سازی را انتخاب کنید.'),
+          ),
+          _buildList(
+            _history
+                .map((e) => _entryTile(
+                    key: '${e['k']}',
+                    icon: Icons.history,
+                    iconColor: accent))
+                .toList(),
+            count: _history.length,
+            empty: _emptyState(Icons.history,
+                'تاریخچه‌ای وجود ندارد.\nبا خواندن بخش‌ها، همین‌جا می‌توانید دقیقاً به آخرین بیتِ هر داستان برگردید.'),
+          ),
+        ],
       ),
     );
   }
@@ -1116,14 +2161,15 @@ class StoryEpisodesScreen extends StatelessWidget {
 }
 
 // ---------------------------------------------------------------------------
-// صفحه مطالعه ابیات + معنی بیت‌به‌بیت + خوانش صوتی
+// صفحه مطالعه ابیات + معنی بیت‌به‌بیت + خوانش صوتی + تجربهٔ حرفه‌ای
 // ---------------------------------------------------------------------------
 class EpisodeDetailScreen extends StatefulWidget {
   final StorySection story;
   final int initialIndex;
+  final int? initialVerseIndex; // شمارهٔ اندیس بیت برای «ادامه از آخرین بیت»
   final Map<String, String> dictionary;
-  final double fontSize;
-  final Function(double) onFontSizeChanged;
+  final ReaderSettings settings;
+  final ValueChanged<ReaderSettings> onSettingsChanged;
   final void Function(StorySection story, StoryEpisode episode) onEpisodeOpened;
   final void Function(int poemId) onEpisodeVisited;
 
@@ -1131,9 +2177,10 @@ class EpisodeDetailScreen extends StatefulWidget {
     super.key,
     required this.story,
     required this.initialIndex,
+    this.initialVerseIndex,
     required this.dictionary,
-    required this.fontSize,
-    required this.onFontSizeChanged,
+    required this.settings,
+    required this.onSettingsChanged,
     required this.onEpisodeOpened,
     required this.onEpisodeVisited,
   });
@@ -1144,27 +2191,212 @@ class EpisodeDetailScreen extends StatefulWidget {
 
 class _EpisodeDetailScreenState extends State<EpisodeDetailScreen> {
   late int currentIndex;
-  late double currentFontSize;
-  bool showAutoWordHints = true;
-
   final ScrollController _scrollController = ScrollController();
   final Map<String, String?> _lookupCache = {};
   final Map<String, List<String>> _hintsCache = {};
+  final Map<int, GlobalKey> _verseKeys = {};
+  Timer? _posTimer;
+  bool _restoring = false;
+  bool _chromeVisible = true;
+  Timer? _chromeTimer;
+
+  Map<int, int> _highlightIdx = {}; // coupletIndex → شمارهٔ رنگ
+  Set<int> _bookmarkedCi = {}; // بیت‌های نشان‌گذاری‌شدهٔ این بخش
+  Map<int, String> _notes = {}; // یادداشت‌های این بخش
+
+  StoryEpisode get _episode => widget.story.episodes[currentIndex];
 
   @override
   void initState() {
     super.initState();
     currentIndex = widget.initialIndex;
-    currentFontSize = widget.fontSize;
-    final episode = widget.story.episodes[currentIndex];
-    widget.onEpisodeOpened(widget.story, episode);
-    widget.onEpisodeVisited(episode.id);
+    unawaited(_loadEpisodeState());
+    widget.onEpisodeOpened(widget.story, _episode);
+    widget.onEpisodeVisited(_episode.id);
+    _scrollController.addListener(_onScroll);
+    _applySystemUi();
+    if (widget.settings.immersive) {
+      _scheduleChromeHide();
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _restorePosition();
+      unawaited(ReadingStore.addHistory(
+        catId: widget.story.catId,
+        epId: _episode.id,
+        ci: _episode.verses.isNotEmpty
+            ? _episode.verses.first.coupletIndex
+            : 0,
+        n: 1,
+        t: _episode.verses.isNotEmpty ? _episode.verses.first.fullText : '',
+        s: widget.story.title,
+        e: _episode.title,
+      ));
+    });
+  }
+
+  @override
+  void didUpdateWidget(EpisodeDetailScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.settings.immersive != widget.settings.immersive) {
+      _applySystemUi();
+      if (widget.settings.immersive) {
+        setState(() => _chromeVisible = true);
+        _scheduleChromeHide();
+      } else {
+        _chromeTimer?.cancel();
+      }
+    }
   }
 
   @override
   void dispose() {
+    _posTimer?.cancel();
+    _chromeTimer?.cancel();
+    _scrollController.removeListener(_onScroll);
     _scrollController.dispose();
+    SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
     super.dispose();
+  }
+
+  void _applySystemUi() {
+    if (widget.settings.immersive) {
+      SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
+    } else {
+      SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+    }
+  }
+
+  Future<void> _loadEpisodeState() async {
+    final episode = _episode;
+    final catId = widget.story.catId;
+    final ciList = episode.verses.map((v) => v.coupletIndex).toList();
+    final hlAll = await ReadingStore.highlights();
+    final bmAll = await ReadingStore.verseBookmarks();
+    final ntAll = await ReadingStore.notes();
+    if (!mounted) return;
+    setState(() {
+      _highlightIdx = {};
+      for (final ci in ciList) {
+        final idx = hlAll[ReadingStore.refKey(catId, episode.id, ci)];
+        if (idx != null) _highlightIdx[ci] = idx;
+      }
+      _bookmarkedCi = bmAll
+          .where((x) => x['catId'] == catId && x['epId'] == episode.id)
+          .map((x) =>
+              x['ci'] is int ? x['ci'] as int : int.tryParse('${x['ci']}') ?? -1)
+          .where((ci) => ci >= 0)
+          .toSet();
+      _notes = {};
+      for (final ci in ciList) {
+        final n = ntAll[ReadingStore.refKey(catId, episode.id, ci)];
+        if (n != null) _notes[ci] = n;
+      }
+    });
+  }
+
+  // ---- پیگیری دقیق موقعیت خواندن ----
+  void _onScroll() {
+    if (_restoring) return;
+    _posTimer?.cancel();
+    _posTimer = Timer(const Duration(milliseconds: 600), _saveCurrentVerse);
+  }
+
+  void _saveCurrentVerse() {
+    if (!mounted || _restoring) return;
+    final episode = _episode;
+    int? bestIndex;
+    double bestDy = double.infinity;
+    final double vh = MediaQuery.sizeOf(context).height;
+    _verseKeys.forEach((idx, key) {
+      final ctx = key.currentContext;
+      if (ctx == null) return;
+      final ro = ctx.findRenderObject();
+      if (ro is! RenderBox || !ro.attached) return;
+      final dy = ro.localToGlobal(Offset.zero).dy;
+      if (dy > -60 && dy < vh * 0.8 && dy < bestDy) {
+        bestDy = dy;
+        bestIndex = idx;
+      }
+    });
+    if (bestIndex == null) return;
+    final vi = bestIndex!;
+    if (vi < 0 || vi >= episode.verses.length) return;
+    final verse = episode.verses[vi];
+    unawaited(ReadingStore.savePosition(
+      catId: widget.story.catId,
+      epId: episode.id,
+      ci: verse.coupletIndex,
+      n: vi + 1,
+      s: widget.story.title,
+      e: episode.title,
+    ));
+    unawaited(ReadingStore.addHistory(
+      catId: widget.story.catId,
+      epId: episode.id,
+      ci: verse.coupletIndex,
+      n: vi + 1,
+      t: verse.fullText,
+      s: widget.story.title,
+      e: episode.title,
+    ));
+  }
+
+  Future<void> _restorePosition() async {
+    final vi = widget.initialVerseIndex;
+    if (vi == null || vi < 0 || vi >= _episode.verses.length) return;
+    if (!_scrollController.hasClients) return;
+    _restoring = true;
+    try {
+      for (int attempt = 0; attempt < 60; attempt++) {
+        final ctx = mounted ? _verseKeys[vi]?.currentContext : null;
+        if (ctx != null) {
+          await Scrollable.ensureVisible(
+            ctx,
+            duration: const Duration(milliseconds: 300),
+            curve: Curves.easeOutCubic,
+          );
+          break;
+        }
+        final pos = _scrollController.position;
+        final target = pos.pixels + pos.viewportDimension * 1.4;
+        if (target >= pos.maxScrollExtent) {
+          _scrollController.jumpTo(pos.maxScrollExtent);
+          await Future<void>.delayed(const Duration(milliseconds: 40));
+          if (!mounted) return;
+          final lastCtx = _verseKeys[vi]?.currentContext;
+          if (lastCtx != null) {
+            await Scrollable.ensureVisible(
+              lastCtx,
+              duration: const Duration(milliseconds: 300),
+              curve: Curves.easeOutCubic,
+            );
+          }
+          break;
+        }
+        _scrollController.jumpTo(target);
+        await Future<void>.delayed(const Duration(milliseconds: 40));
+        if (!mounted) return;
+      }
+    } finally {
+      if (mounted) {
+        setState(() {});
+      }
+      _restoring = false;
+      _saveCurrentVerse();
+    }
+  }
+
+  // ---- حالت تمام‌صفحه / نوار شناور ----
+  void _toggleChrome() {
+    setState(() => _chromeVisible = !_chromeVisible);
+    if (_chromeVisible) _scheduleChromeHide();
+  }
+
+  void _scheduleChromeHide() {
+    _chromeTimer?.cancel();
+    _chromeTimer = Timer(const Duration(seconds: 4), () {
+      if (mounted && _chromeVisible) setState(() => _chromeVisible = false);
+    });
   }
 
   String? _lookupWord(String rawWord) {
@@ -1276,25 +2508,36 @@ class _EpisodeDetailScreenState extends State<EpisodeDetailScreen> {
     );
   }
 
-  void _nextFontSize() {
-    final next = currentFontSize >= 28 ? 16.0 : currentFontSize + 2.0;
-    setState(() => currentFontSize = next);
-    widget.onFontSizeChanged(next);
-  }
-
   void _goToEpisode(int newIndex) {
     if (newIndex < 0 || newIndex >= widget.story.episodes.length) return;
-    setState(() => currentIndex = newIndex);
-    final episode = widget.story.episodes[currentIndex];
+    setState(() {
+      currentIndex = newIndex;
+      _verseKeys.clear();
+    });
+    final episode = _episode;
     widget.onEpisodeOpened(widget.story, episode);
     widget.onEpisodeVisited(episode.id);
+    unawaited(ReadingStore.addHistory(
+      catId: widget.story.catId,
+      epId: episode.id,
+      ci: episode.verses.isNotEmpty ? episode.verses.first.coupletIndex : 0,
+      n: 1,
+      t: episode.verses.isNotEmpty ? episode.verses.first.fullText : '',
+      s: widget.story.title,
+      e: episode.title,
+    ));
     if (_scrollController.hasClients) {
       _scrollController.jumpTo(0);
+    }
+    unawaited(_loadEpisodeState());
+    if (widget.settings.immersive) {
+      setState(() => _chromeVisible = true);
+      _scheduleChromeHide();
     }
   }
 
   void _copyVerse(Verse verse, int number) {
-    final episode = widget.story.episodes[currentIndex];
+    final episode = _episode;
     final text =
         '${verse.firstHemistich}\n${verse.secondHemistich}\n'
         '— شاهنامه فردوسی، ${widget.story.title}، ${episode.title} (بیت ${toFa(number)})';
@@ -1306,7 +2549,7 @@ class _EpisodeDetailScreenState extends State<EpisodeDetailScreen> {
   }
 
   void _shareVerse(Verse verse, int number) {
-    final episode = widget.story.episodes[currentIndex];
+    final episode = _episode;
     final buf = StringBuffer()
       ..writeln(verse.firstHemistich)
       ..writeln(verse.secondHemistich);
@@ -1331,134 +2574,465 @@ class _EpisodeDetailScreenState extends State<EpisodeDetailScreen> {
         .catchError((Object _) {}));
   }
 
+  // ---- برگه نشان‌گذاری / برجسته‌سازی / یادداشت ----
+  void _openVerseActions(Verse verse, int verseIndex) {
+    final ci = verse.coupletIndex;
+    final catId = widget.story.catId;
+    final epId = _episode.id;
+    final accent = Theme.of(context).colorScheme.primary;
+    final noteCtrl = TextEditingController(text: _notes[ci] ?? '');
+
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+      builder: (sheetCtx) {
+        return StatefulBuilder(
+          builder: (sheetCtx, setSheetState) {
+            Future<void> toggleBm() async {
+              final res = await ReadingStore.toggleVerseBookmark(
+                catId: catId,
+                epId: epId,
+                ci: ci,
+                n: verseIndex + 1,
+                t: verse.fullText,
+                s: widget.story.title,
+                e: _episode.title,
+              );
+              if (mounted) {
+                setState(() {
+                  if (res == 'added') {
+                    _bookmarkedCi.add(ci);
+                  } else {
+                    _bookmarkedCi.remove(ci);
+                  }
+                });
+              }
+              if (sheetCtx.mounted) setSheetState(() {});
+            }
+
+            Future<void> setHl(int? idx) async {
+              await ReadingStore.setHighlight(
+                  ReadingStore.refKey(catId, epId, ci), idx);
+              if (mounted) {
+                setState(() {
+                  if (idx == null) {
+                    _highlightIdx.remove(ci);
+                  } else {
+                    _highlightIdx[ci] = idx;
+                  }
+                });
+              }
+              if (sheetCtx.mounted) setSheetState(() {});
+            }
+
+            Future<void> saveNote() async {
+              final text = noteCtrl.text;
+              await ReadingStore.setNote(
+                  ReadingStore.refKey(catId, epId, ci), text);
+              if (mounted) {
+                setState(() {
+                  if (text.trim().isEmpty) {
+                    _notes.remove(ci);
+                  } else {
+                    _notes[ci] = text.trim();
+                  }
+                });
+              }
+              if (sheetCtx.mounted) {
+                Navigator.pop(sheetCtx);
+              }
+            }
+
+            return Padding(
+              padding: EdgeInsets.fromLTRB(
+                  20, 18, 20, 20 + MediaQuery.of(sheetCtx).viewInsets.bottom),
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Icon(Icons.bookmarks, color: accent, size: 20),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                              'بیت ${toFa(verseIndex + 1)} — ${_episode.title}',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                  fontSize: 15, fontWeight: FontWeight.bold)),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      '${verse.firstHemistich}  /  ${verse.secondHemistich}',
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                          fontSize: 12.5,
+                          height: 1.6,
+                          color: Colors.grey.shade600),
+                    ),
+                    const Divider(height: 20),
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      dense: true,
+                      leading: Icon(
+                        _bookmarkedCi.contains(ci)
+                            ? Icons.bookmark
+                            : Icons.bookmark_border,
+                        color: Colors.amber[700],
+                      ),
+                      title: Text(_bookmarkedCi.contains(ci)
+                          ? 'برداشتن نشان‌گذاری این بیت'
+                          : 'نشان‌گذاری این بیت'),
+                      onTap: toggleBm,
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 4),
+                      child: Row(
+                        children: [
+                          Icon(Icons.format_color_fill,
+                              size: 20,
+                              color: _highlightIdx[ci] != null
+                                  ? kHighlightColors[_highlightIdx[ci]!]
+                                  : Colors.grey),
+                          const SizedBox(width: 12),
+                          const Text('برجسته‌سازی:',
+                              style: TextStyle(fontSize: 13)),
+                          const SizedBox(width: 10),
+                          ...List.generate(kHighlightColors.length, (i) {
+                            final selected = _highlightIdx[ci] == i;
+                            return GestureDetector(
+                              onTap: () => setHl(i),
+                              child: Container(
+                                width: 30,
+                                height: 30,
+                                margin:
+                                    const EdgeInsets.symmetric(horizontal: 3),
+                                decoration: BoxDecoration(
+                                  color: kHighlightColors[i],
+                                  shape: BoxShape.circle,
+                                  border: Border.all(
+                                    color: selected
+                                        ? accent
+                                        : Colors.transparent,
+                                    width: 2.5,
+                                  ),
+                                ),
+                              ),
+                            );
+                          }),
+                          if (_highlightIdx[ci] != null)
+                            TextButton(
+                              onPressed: () => setHl(null),
+                              child: const Text('برداشتن'),
+                            ),
+                        ],
+                      ),
+                    ),
+                    TextField(
+                      controller: noteCtrl,
+                      maxLines: 3,
+                      decoration: const InputDecoration(
+                        hintText: 'یادداشت شخصی برای این بیت...',
+                        border: OutlineInputBorder(),
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        TextButton.icon(
+                          onPressed: () async {
+                            noteCtrl.clear();
+                            await saveNote();
+                          },
+                          icon: const Icon(Icons.delete_outline, size: 18),
+                          label: const Text('حذف یادداشت'),
+                        ),
+                        FilledButton.icon(
+                          onPressed: saveNote,
+                          icon: const Icon(Icons.save, size: 18),
+                          label: const Text('ذخیره یادداشت'),
+                        ),
+                      ],
+                    ),
+                    const Divider(height: 12),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: OutlinedButton.icon(
+                            onPressed: () {
+                              _copyVerse(verse, verseIndex + 1);
+                            },
+                            icon: const Icon(Icons.copy, size: 18),
+                            label: const Text('کپی'),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: OutlinedButton.icon(
+                            onPressed: () {
+                              _shareVerse(verse, verseIndex + 1);
+                            },
+                            icon: const Icon(Icons.share, size: 18),
+                            label: const Text('اشتراک'),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+                  ],
+                ),
+              ),
+            );
+          },
+        );
+      },
+    ).whenComplete(noteCtrl.dispose);
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final accent = theme.colorScheme.primary;
-    final episode = widget.story.episodes[currentIndex];
+    final episode = _episode;
     final episodeKey = '${widget.story.catId}-${episode.id}';
 
     final bool hasAudio = episode.audio.isNotEmpty;
     final int headerCount = 2 + (hasAudio ? 1 : 0);
     final int itemCount = headerCount + episode.verses.length + 1;
+    final bool immersive = widget.settings.immersive;
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(episode.title,
-            style: const TextStyle(
-                fontSize: 15, fontWeight: FontWeight.bold)),
-        actions: [
-          IconButton(
-            tooltip: 'نمایش/مخفی راهنمای واژگان',
-            icon:
-                Icon(showAutoWordHints ? Icons.subtitles : Icons.subtitles_off),
-            onPressed: () =>
-                setState(() => showAutoWordHints = !showAutoWordHints),
-          ),
-          IconButton(
-            tooltip: 'تغییر اندازه قلم',
-            icon: const Icon(Icons.format_size),
-            onPressed: _nextFontSize,
-          ),
-        ],
-      ),
-      body: ListView.builder(
-        controller: _scrollController,
-        padding: const EdgeInsets.all(16),
-        itemCount: itemCount,
-        itemBuilder: (context, index) {
-          // --- سربرگ‌ها ---
-          if (index == 0) {
-            return Container(
-              padding: const EdgeInsets.all(14),
-              margin: const EdgeInsets.only(bottom: 14),
-              decoration: BoxDecoration(
-                color: accent.withValues(alpha: 0.08),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: accent.withValues(alpha: 0.4)),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                      'شرح بخش (${toFa(currentIndex + 1)} از ${toFa(widget.story.episodes.length)}):',
-                      style: TextStyle(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 13,
-                          color: accent)),
-                  const SizedBox(height: 6),
-                  Text(episode.intro,
-                      style: const TextStyle(
-                          fontSize: 13.5, height: 1.65)),
-                ],
-              ),
-            );
-          }
-          if (index == 1 && hasAudio) {
-            return _AudioBar(
-                key: ValueKey(episode.id), tracks: episode.audio);
-          }
-          if (index == (hasAudio ? 2 : 1)) {
-            return const Padding(
-              padding: EdgeInsets.only(bottom: 10),
-              child: Text(
-                'روی هر واژه ضربه بزنید تا معنی آن نمایش داده شود',
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 12, color: Colors.grey),
-              ),
-            );
-          }
+    Widget list = ListView.builder(
+      controller: _scrollController,
+      padding: EdgeInsets.fromLTRB(16, immersive ? 8 : 16, 16, 16),
+      cacheExtent: 800,
+      itemCount: itemCount,
+      itemBuilder: (context, index) {
+        // --- سربرگ‌ها ---
+        if (index == 0) {
+          return Container(
+            padding: const EdgeInsets.all(14),
+            margin: const EdgeInsets.only(bottom: 14),
+            decoration: BoxDecoration(
+              color: accent.withValues(alpha: 0.08),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: accent.withValues(alpha: 0.4)),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                    'شرح بخش (${toFa(currentIndex + 1)} از ${toFa(widget.story.episodes.length)}):',
+                    style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 13,
+                        color: accent)),
+                const SizedBox(height: 6),
+                Text(episode.intro,
+                    style: const TextStyle(
+                        fontSize: 13.5, height: 1.65)),
+              ],
+            ),
+          );
+        }
+        if (index == 1 && hasAudio) {
+          return _AudioBar(
+              key: ValueKey(episode.id), tracks: episode.audio);
+        }
+        if (index == (hasAudio ? 2 : 1)) {
+          return const Padding(
+            padding: EdgeInsets.only(bottom: 10),
+            child: Text(
+              'روی هر واژه ضربه بزنید تا معنی آن نمایش داده شود؛ با نگه‌داشتن انگشت روی بیت، نشان‌گذاری و یادداشت در دسترس است',
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 12, color: Colors.grey),
+            ),
+          );
+        }
 
-          // --- ابیات ---
-          final verseIndex = index - headerCount;
-          if (verseIndex < episode.verses.length) {
-            final verse = episode.verses[verseIndex];
-            final hints = showAutoWordHints
-                ? _hintsFor(episodeKey, verse)
-                : <String>[];
-            return VerseCard(
+        // --- ابیات ---
+        final verseIndex = index - headerCount;
+        if (verseIndex < episode.verses.length) {
+          final verse = episode.verses[verseIndex];
+          final ci = verse.coupletIndex;
+          final hints = widget.settings.showHints
+              ? _hintsFor(episodeKey, verse)
+              : const <String>[];
+          final hlIdx = _highlightIdx[ci];
+          return KeyedSubtree(
+            key: _verseKeys.putIfAbsent(verseIndex, () => GlobalKey()),
+            child: VerseCard(
               verse: verse,
               number: verseIndex + 1,
               hints: hints,
-              fontSize: currentFontSize,
+              fontSize: widget.settings.fontSize,
               lookupWord: _lookupWord,
               onWordTap: _showWordDefinition,
               onCopy: () => _copyVerse(verse, verseIndex + 1),
               onShare: () => _shareVerse(verse, verseIndex + 1),
-            );
-          }
+              mesraSpacing: widget.settings.mesraSpacing,
+              lineHeight: widget.settings.lineHeight,
+              fontWeightIndex: widget.settings.fontWeightIndex,
+              showMeaning: widget.settings.showMeaning,
+              highlightColor:
+                  hlIdx == null ? null : kHighlightColors[hlIdx],
+              isBookmarked: _bookmarkedCi.contains(ci),
+              noteText: _notes[ci],
+              onLongPress: () => _openVerseActions(verse, verseIndex),
+              onNoteTap: () => _openVerseActions(verse, verseIndex),
+            ),
+          );
+        }
 
-          // --- دکمه‌های بخش قبلی و بعدی ---
-          return Padding(
-            padding: const EdgeInsets.only(top: 8, bottom: 24),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                ElevatedButton.icon(
-                  onPressed: currentIndex > 0
-                      ? () => _goToEpisode(currentIndex - 1)
-                      : null,
-                  icon: const Icon(Icons.arrow_back),
-                  label: const Text('بخش قبلی'),
+        // --- دکمه‌های بخش قبلی و بعدی ---
+        return Padding(
+          padding: const EdgeInsets.only(top: 8, bottom: 24),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              ElevatedButton.icon(
+                onPressed: currentIndex > 0
+                    ? () => _goToEpisode(currentIndex - 1)
+                    : null,
+                icon: const Icon(Icons.arrow_back),
+                label: const Text('بخش قبلی'),
+              ),
+              ElevatedButton.icon(
+                onPressed: currentIndex < widget.story.episodes.length - 1
+                    ? () => _goToEpisode(currentIndex + 1)
+                    : null,
+                icon: const Icon(Icons.arrow_forward),
+                label: const Text('بخش بعدی'),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+
+    final Widget body;
+    if (immersive) {
+      body = GestureDetector(
+        onTap: _toggleChrome,
+        child: Stack(
+          children: [
+            list,
+            _buildOverlayChrome(episode),
+          ],
+        ),
+      );
+    } else {
+      body = list;
+    }
+
+    return Scaffold(
+      appBar: immersive
+          ? null
+          : AppBar(
+              title: Text(episode.title,
+                  style: const TextStyle(
+                      fontSize: 15, fontWeight: FontWeight.bold)),
+              actions: [
+                IconButton(
+                  tooltip: 'حالت تمام‌صفحه',
+                  icon: const Icon(Icons.fullscreen),
+                  onPressed: () => widget.onSettingsChanged(
+                      widget.settings.copyWith(immersive: true)),
                 ),
-                ElevatedButton.icon(
-                  onPressed: currentIndex < widget.story.episodes.length - 1
-                      ? () => _goToEpisode(currentIndex + 1)
-                      : null,
-                  icon: const Icon(Icons.arrow_forward),
-                  label: const Text('بخش بعدی'),
+                IconButton(
+                  tooltip: 'تنظیمات مطالعه',
+                  icon: const Icon(Icons.tune),
+                  onPressed: () => showReaderSettingsSheet(
+                      context, widget.settings, widget.onSettingsChanged),
                 ),
               ],
             ),
-          );
-        },
+      body: body,
+    );
+  }
+
+  Widget _buildOverlayChrome(StoryEpisode episode) {
+    final theme = Theme.of(context);
+    final accent = theme.colorScheme.primary;
+    final onAccent = theme.colorScheme.onPrimary;
+    return Positioned(
+      top: 0,
+      left: 0,
+      right: 0,
+      child: AnimatedOpacity(
+        opacity: _chromeVisible ? 1 : 0,
+        duration: const Duration(milliseconds: 200),
+        child: IgnorePointer(
+          ignoring: !_chromeVisible,
+          child: Container(
+            color: accent.withValues(alpha: 0.94),
+            child: SafeArea(
+              bottom: false,
+              child: Row(
+                children: [
+                  IconButton(
+                    tooltip: 'بازگشت',
+                    icon: const Icon(Icons.arrow_back),
+                    color: onAccent,
+                    onPressed: () => Navigator.maybePop(context),
+                  ),
+                  Expanded(
+                    child: Text(
+                      '${widget.story.title} — ${episode.title}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                          color: onAccent,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 13),
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: widget.settings.showMeaning
+                        ? 'مخفی‌کردن معنی بیت‌ها'
+                        : 'نمایش معنی بیت‌ها',
+                    icon: Icon(widget.settings.showMeaning
+                        ? Icons.visibility
+                        : Icons.visibility_off),
+                    color: onAccent,
+                    onPressed: () => widget.onSettingsChanged(
+                        widget.settings.copyWith(
+                            showMeaning: !widget.settings.showMeaning)),
+                  ),
+                  IconButton(
+                    tooltip: 'خروج از حالت تمام‌صفحه',
+                    icon: const Icon(Icons.fullscreen_exit),
+                    color: onAccent,
+                    onPressed: () => widget.onSettingsChanged(
+                        widget.settings.copyWith(immersive: false)),
+                  ),
+                  IconButton(
+                    tooltip: 'تنظیمات مطالعه',
+                    icon: const Icon(Icons.tune),
+                    color: onAccent,
+                    onPressed: () => showReaderSettingsSheet(
+                        context, widget.settings, widget.onSettingsChanged),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }
 }
 
 // ---------------------------------------------------------------------------
-// کارت بیت: شماره بیت + مصرع‌های لمس‌پذیر + معنی بیت + راهنمای واژگان + کپی/اشتراک
+// کارت بیت: شماره بیت + مصرع‌های لمس‌پذیر + معنی بیت + راهنمای واژگان +
+// نشان‌گذاری + برجسته‌سازی + یادداشت + کپی/اشتراک
 // ---------------------------------------------------------------------------
 class VerseCard extends StatelessWidget {
   final Verse verse;
@@ -1469,6 +3043,15 @@ class VerseCard extends StatelessWidget {
   final void Function(String) onWordTap;
   final VoidCallback onCopy;
   final VoidCallback onShare;
+  final double mesraSpacing;
+  final double lineHeight;
+  final int fontWeightIndex;
+  final bool showMeaning;
+  final Color? highlightColor;
+  final bool isBookmarked;
+  final String? noteText;
+  final VoidCallback? onLongPress;
+  final VoidCallback? onNoteTap;
 
   const VerseCard({
     super.key,
@@ -1480,11 +3063,25 @@ class VerseCard extends StatelessWidget {
     required this.onWordTap,
     required this.onCopy,
     required this.onShare,
+    this.mesraSpacing = 8.0,
+    this.lineHeight = 1.7,
+    this.fontWeightIndex = 1,
+    this.showMeaning = true,
+    this.highlightColor,
+    this.isBookmarked = false,
+    this.noteText,
+    this.onLongPress,
+    this.onNoteTap,
   });
 
   Widget _hemistich(String text, BuildContext context) {
     final accent = Theme.of(context).colorScheme.primary;
     final words = text.split(' ');
+    final fw = const [
+      FontWeight.w400,
+      FontWeight.w600,
+      FontWeight.w700,
+    ][fontWeightIndex.clamp(0, 2)];
     return Wrap(
       alignment: WrapAlignment.center,
       spacing: 6,
@@ -1509,8 +3106,8 @@ class VerseCard extends StatelessWidget {
               word,
               style: TextStyle(
                 fontSize: fontSize,
-                fontWeight: FontWeight.bold,
-                height: 1.6,
+                fontWeight: fw,
+                height: lineHeight,
               ),
             ),
           ),
@@ -1524,100 +3121,167 @@ class VerseCard extends StatelessWidget {
     final theme = Theme.of(context);
     final accent = theme.colorScheme.primary;
     final hasMeaning = verse.summary.isNotEmpty;
+    final Color cardColor =
+        highlightColor != null ? highlightColor!.withValues(alpha: 0.08) : theme.cardColor;
+    final Color borderColor = highlightColor != null
+        ? highlightColor!.withValues(alpha: 0.6)
+        : accent.withValues(alpha: 0.15);
 
-    return Card(
-      margin: const EdgeInsets.only(bottom: 14),
-      elevation: 1.5,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
-        side: BorderSide(color: accent.withValues(alpha: 0.15)),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                      horizontal: 8, vertical: 2),
-                  decoration: BoxDecoration(
-                    color: accent.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(10),
+    return GestureDetector(
+      onLongPress: onLongPress,
+      child: Card(
+        margin: const EdgeInsets.only(bottom: 14),
+        elevation: 1.5,
+        color: cardColor,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(14),
+          side: BorderSide(color: borderColor),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 8, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: accent.withValues(alpha: 0.1),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Text('بیت ${toFa(number)}',
+                            style: TextStyle(
+                                fontSize: 11,
+                                color: accent,
+                                fontWeight: FontWeight.bold)),
+                      ),
+                      if (isBookmarked) ...[
+                        const SizedBox(width: 6),
+                        Icon(Icons.bookmark,
+                            size: 16, color: Colors.amber[700]),
+                      ],
+                      if (highlightColor != null) ...[
+                        const SizedBox(width: 6),
+                        Container(
+                          width: 10,
+                          height: 10,
+                          decoration: BoxDecoration(
+                            color: highlightColor,
+                            shape: BoxShape.circle,
+                          ),
+                        ),
+                      ],
+                    ],
                   ),
-                  child: Text('بیت ${toFa(number)}',
-                      style: TextStyle(
-                          fontSize: 11,
-                          color: accent,
-                          fontWeight: FontWeight.bold)),
-                ),
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    IconButton(
-                      tooltip: 'کپی بیت',
-                      visualDensity: VisualDensity.compact,
-                      icon: const Icon(Icons.copy, size: 18),
-                      onPressed: onCopy,
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      IconButton(
+                        tooltip: 'کپی بیت',
+                        visualDensity: VisualDensity.compact,
+                        icon: const Icon(Icons.copy, size: 18),
+                        onPressed: onCopy,
+                      ),
+                      IconButton(
+                        tooltip: 'اشتراک‌گذاری بیت',
+                        visualDensity: VisualDensity.compact,
+                        icon: const Icon(Icons.share, size: 18),
+                        onPressed: onShare,
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+              _hemistich(verse.firstHemistich, context),
+              SizedBox(height: mesraSpacing.clamp(2.0, 28.0)),
+              if (verse.secondHemistich.isNotEmpty)
+                _hemistich(verse.secondHemistich, context),
+              if (noteText != null && noteText!.isNotEmpty) ...[
+                const SizedBox(height: 8),
+                InkWell(
+                  onTap: onNoteTap,
+                  borderRadius: BorderRadius.circular(10),
+                  child: Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: Colors.amber.withValues(alpha: 0.10),
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(
+                          color: Colors.amber.withValues(alpha: 0.4)),
                     ),
-                    IconButton(
-                      tooltip: 'اشتراک‌گذاری بیت',
-                      visualDensity: VisualDensity.compact,
-                      icon: const Icon(Icons.share, size: 18),
-                      onPressed: onShare,
+                    child: Row(
+                      children: [
+                        Icon(Icons.sticky_note_2,
+                            size: 16, color: Colors.amber[800]),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            'یادداشت: ${noteText!}',
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                                fontSize: 12.5,
+                                height: 1.6,
+                                color: theme.brightness == Brightness.dark
+                                    ? Colors.amber[200]
+                                    : Colors.brown[900]),
+                          ),
+                        ),
+                      ],
                     ),
-                  ],
+                  ),
                 ),
               ],
-            ),
-            _hemistich(verse.firstHemistich, context),
-            const SizedBox(height: 8),
-            if (verse.secondHemistich.isNotEmpty)
-              _hemistich(verse.secondHemistich, context),
-            if (hasMeaning) ...[
-              const SizedBox(height: 10),
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                  color: accent.withValues(alpha: 0.06),
-                  borderRadius: BorderRadius.circular(10),
-                  border:
-                      Border.all(color: accent.withValues(alpha: 0.25)),
+              if (showMeaning && hasMeaning) ...[
+                const SizedBox(height: 10),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: accent.withValues(alpha: 0.06),
+                    borderRadius: BorderRadius.circular(10),
+                    border:
+                        Border.all(color: accent.withValues(alpha: 0.25)),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('معنی بیت (گنجور)',
+                          style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.bold,
+                              color: accent)),
+                      const SizedBox(height: 4),
+                      Text(verse.summary,
+                          style: const TextStyle(
+                              fontSize: 13.5, height: 1.7)),
+                    ],
+                  ),
                 ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('معنی بیت (گنجور)',
-                        style: TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.bold,
-                            color: accent)),
-                    const SizedBox(height: 4),
-                    Text(verse.summary,
-                        style: const TextStyle(
-                            fontSize: 13.5, height: 1.7)),
-                  ],
+              ],
+              if (hints.isNotEmpty) ...[
+                const SizedBox(height: 8),
+                Text(
+                  hints.join('  •  '),
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 12,
+                    height: 1.6,
+                    color: theme.brightness == Brightness.dark
+                        ? Colors.amber[200]
+                        : Colors.brown[800],
+                  ),
                 ),
-              ),
+              ],
             ],
-            if (hints.isNotEmpty) ...[
-              const SizedBox(height: 8),
-              Text(
-                hints.join('  •  '),
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 12,
-                  height: 1.6,
-                  color: theme.brightness == Brightness.dark
-                      ? Colors.amber[200]
-                      : Colors.brown[800],
-                ),
-              ),
-            ],
-          ],
+          ),
         ),
       ),
     );
@@ -1625,7 +3289,7 @@ class VerseCard extends StatelessWidget {
 }
 
 // ---------------------------------------------------------------------------
-// پخش‌کننده خوانش صوتی گنجور
+// پخش‌کننده خوانش صوتی گنجور — با کنترل سرعت، جابه‌جایی و پیش/بعد
 // ---------------------------------------------------------------------------
 class _AudioBar extends StatefulWidget {
   final List<AudioTrack> tracks;
@@ -1648,12 +3312,22 @@ class _AudioBarState extends State<_AudioBar>
   bool _playing = false;
   bool _loading = false;
   String _loadedUrl = '';
+  int _speedIdx = 1;
+
+  static const List<double> _speeds = [0.75, 1.0, 1.25, 1.5, 2.0];
+  static const List<String> _speedLabels = ['۰٫۷۵', '۱', '۱٫۲۵', '۱٫۵', '۲'];
 
   @override
   void dispose() {
     _stateSub?.cancel();
     _player?.dispose();
     super.dispose();
+  }
+
+  String _fmtDuration(Duration? d) {
+    if (d == null || d.inSeconds <= 0) return '۰:۰۰';
+    final ss = d.inSeconds.remainder(60).toString().padLeft(2, '0');
+    return toFa('${d.inMinutes}:$ss');
   }
 
   Future<void> _toggle() async {
@@ -1680,6 +3354,7 @@ class _AudioBarState extends State<_AudioBar>
       });
       if (_loadedUrl != track.url) {
         await _player!.setUrl(track.url);
+        await _player!.setSpeed(_speeds[_speedIdx]);
         _loadedUrl = track.url;
       }
       if (!mounted) return;
@@ -1695,12 +3370,38 @@ class _AudioBarState extends State<_AudioBar>
     }
   }
 
+  Future<void> _setSpeed(int idx) async {
+    if (idx < 0 || idx >= _speeds.length) return;
+    setState(() => _speedIdx = idx);
+    await _player?.setSpeed(_speeds[idx]);
+  }
+
+  Future<void> _seek(double seconds) async {
+    await _player?.seek(Duration(seconds: seconds.round()));
+  }
+
+  void _selectTrack(int? v) {
+    if (v == null || v == _selected) return;
+    setState(() {
+      _selected = v;
+      _playing = false;
+    });
+    _player?.pause();
+    _loadedUrl = '';
+  }
+
+  void _prevNext(int delta) {
+    final v = (_selected + delta).clamp(0, widget.tracks.length - 1);
+    _selectTrack(v);
+  }
+
   @override
   Widget build(BuildContext context) {
     super.build(context);
     final theme = Theme.of(context);
     final accent = theme.colorScheme.primary;
     final track = widget.tracks[_selected];
+    final player = _player;
 
     return Card(
       margin: const EdgeInsets.only(bottom: 14),
@@ -1711,67 +3412,930 @@ class _AudioBarState extends State<_AudioBar>
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-        child: Row(
+        child: Column(
           children: [
-            IconButton(
-              tooltip: _playing ? 'توقف خوانش' : 'پخش خوانش',
-              iconSize: 34,
-              color: accent,
-              icon: _loading
-                  ? const SizedBox(
-                      width: 22,
-                      height: 22,
-                      child:
-                          CircularProgressIndicator(strokeWidth: 2.4))
-                  : Icon(_playing
-                      ? Icons.pause_circle_filled
-                      : Icons.play_circle_fill),
-              onPressed: _toggle,
+            Row(
+              children: [
+                IconButton(
+                  tooltip: _playing ? 'توقف خوانش' : 'پخش خوانش',
+                  iconSize: 34,
+                  color: accent,
+                  icon: _loading
+                      ? const SizedBox(
+                          width: 22,
+                          height: 22,
+                          child:
+                              CircularProgressIndicator(strokeWidth: 2.4))
+                      : Icon(_playing
+                          ? Icons.pause_circle_filled
+                          : Icons.play_circle_fill),
+                  onPressed: _toggle,
+                ),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('خوانش صوتی (گنجور)',
+                          style: TextStyle(
+                              fontSize: 11,
+                              color: accent,
+                              fontWeight: FontWeight.bold)),
+                      DropdownButton<int>(
+                        value: _selected,
+                        isExpanded: true,
+                        isDense: true,
+                        underline: const SizedBox.shrink(),
+                        items: List.generate(widget.tracks.length, (i) {
+                          final t = widget.tracks[i];
+                          return DropdownMenuItem<int>(
+                            value: i,
+                            child: Text(
+                              t.title,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(fontSize: 13),
+                            ),
+                          );
+                        }),
+                        onChanged: _selectTrack,
+                      ),
+                    ],
+                  ),
+                ),
+                IconButton(
+                  tooltip: 'خوانش قبلی',
+                  visualDensity: VisualDensity.compact,
+                  icon: const Icon(Icons.skip_previous, size: 22),
+                  color: accent,
+                  onPressed:
+                      _selected > 0 ? () => _prevNext(-1) : null,
+                ),
+                IconButton(
+                  tooltip: 'خوانش بعدی',
+                  visualDensity: VisualDensity.compact,
+                  icon: const Icon(Icons.skip_next, size: 22),
+                  color: accent,
+                  onPressed: _selected < widget.tracks.length - 1
+                      ? () => _prevNext(1)
+                      : null,
+                ),
+                Tooltip(
+                  message: 'سرعت پخش',
+                  child: TextButton(
+                    onPressed: () =>
+                        _setSpeed((_speedIdx + 1) % _speeds.length),
+                    child: Text(
+                      '${_speedLabels[_speedIdx]}×',
+                      style: TextStyle(
+                          color: accent,
+                          fontSize: 13,
+                          fontWeight: FontWeight.bold),
+                    ),
+                  ),
+                ),
+              ],
             ),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('خوانش صوتی (گنجور)',
+            if (player != null)
+              StreamBuilder<Duration>(
+                stream: player.positionStream,
+                builder: (context, snap) {
+                  final pos = snap.data ?? Duration.zero;
+                  final dur = player.duration ?? Duration.zero;
+                  final maxS = dur.inSeconds > 0
+                      ? dur.inSeconds.toDouble()
+                      : 1.0;
+                  final val = pos.inSeconds
+                      .toDouble()
+                      .clamp(0.0, maxS);
+                  return Row(
+                    children: [
+                      Text(_fmtDuration(pos),
+                          style: const TextStyle(
+                              fontSize: 11, color: Colors.grey)),
+                      Expanded(
+                        child: Slider(
+                          value: val,
+                          max: maxS,
+                          onChanged:
+                              dur.inSeconds > 0 ? (v) => _seek(v) : null,
+                        ),
+                      ),
+                      Text(_fmtDuration(dur),
+                          style: const TextStyle(
+                              fontSize: 11, color: Colors.grey)),
+                    ],
+                  );
+                },
+              )
+            else
+              SizedBox(
+                height: 18,
+                child: Row(
+                  children: [
+                    Icon(Icons.music_note,
+                        size: 15,
+                        color:
+                            track.url.isEmpty ? Colors.grey : accent),
+                    const SizedBox(width: 6),
+                    Text(
+                      'برای جابه‌جایی و سرعت پخش، نخست خوانش را پخش کنید',
                       style: TextStyle(
                           fontSize: 11,
-                          color: accent,
-                          fontWeight: FontWeight.bold)),
-                  DropdownButton<int>(
-                    value: _selected,
-                    isExpanded: true,
-                    isDense: true,
-                    underline: const SizedBox.shrink(),
-                    items: List.generate(widget.tracks.length, (i) {
-                      final t = widget.tracks[i];
-                      return DropdownMenuItem<int>(
-                        value: i,
-                        child: Text(
-                          t.title,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontSize: 13),
-                        ),
-                      );
-                    }),
-                    onChanged: (v) {
-                      if (v == null) return;
-                      setState(() {
-                        _selected = v;
-                        _playing = false;
-                      });
-                      _player?.pause();
-                      _loadedUrl = '';
-                    },
-                  ),
-                ],
+                          color: track.url.isEmpty
+                              ? Colors.grey
+                              : Colors.grey.shade600),
+                    ),
+                  ],
+                ),
               ),
-            ),
-            Icon(Icons.music_note,
-                size: 18,
-                color: track.url.isEmpty ? Colors.grey : accent),
           ],
         ),
+      ),
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
+// دانشنامه شخصیت‌ها و داستان‌ها
+// ---------------------------------------------------------------------------
+class EncyclopediaScreen extends StatefulWidget {
+  final List<StorySection> stories;
+  final void Function(StorySection story) onOpenStory;
+  final void Function(StorySection story, int episodeIndex, int verseIndex)
+      onOpenVerse;
+
+  const EncyclopediaScreen({
+    super.key,
+    required this.stories,
+    required this.onOpenStory,
+    required this.onOpenVerse,
+  });
+
+  @override
+  State<EncyclopediaScreen> createState() => _EncyclopediaScreenState();
+}
+
+class _EncyclopediaScreenState extends State<EncyclopediaScreen>
+    with SingleTickerProviderStateMixin {
+  late final TabController _tabs = TabController(length: 4, vsync: this);
+  EncyclopediaData? _data;
+  String _query = '';
+  String _roleFilter = 'همه';
+  Timer? _debounce;
+
+  static const List<String> _roles = [
+    'همه', 'شاه', 'پهلوان', 'بانو', 'دشمن', 'اسطوره'
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    EncyclopediaData.load().then((d) {
+      if (mounted) setState(() => _data = d);
+    }).catchError((Object _) {
+      // داده نبود؟ تب‌ها خالی با پیام راهنما نشان داده می‌شوند.
+    });
+  }
+
+  @override
+  void dispose() {
+    _tabs.dispose();
+    _debounce?.cancel();
+    super.dispose();
+  }
+
+  void _onSearch(String v) {
+    _debounce?.cancel();
+    _debounce = Timer(const Duration(milliseconds: 300), () {
+      if (mounted) setState(() => _query = v);
+    });
+  }
+
+  List<CharacterInfo> get _filtered {
+    final d = _data;
+    if (d == null) return const <CharacterInfo>[];
+    final q = normalizePersianSearch(_query);
+    return d.characters.where((c) {
+      if (_roleFilter != 'همه' && c.role != _roleFilter) return false;
+      return c.matchesQuery(q);
+    }).toList();
+  }
+
+  void _openCharacter(CharacterInfo c) {
+    final d = _data;
+    if (d == null) return;
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => CharacterDetailScreen(
+          character: c,
+          data: d,
+          stories: widget.stories,
+          onOpenStory: widget.onOpenStory,
+          onOpenVerse: widget.onOpenVerse,
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('دانشنامه شاهنامه',
+            style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+        bottom: TabBar(
+          controller: _tabs,
+          isScrollable: true,
+          tabs: const [
+            Tab(text: 'شخصیت‌ها'),
+            Tab(text: 'شجره‌نامه'),
+            Tab(text: 'مکان‌ها'),
+            Tab(text: 'خط زمانی'),
+          ],
+        ),
+      ),
+      body: _data == null
+          ? const Center(child: CircularProgressIndicator())
+          : TabBarView(
+              controller: _tabs,
+              children: [
+                _buildCharacters(),
+                _buildFamilies(),
+                _buildPlaces(),
+                _buildTimeline(),
+              ],
+            ),
+    );
+  }
+
+  Widget _buildCharacters() {
+    final accent = Theme.of(context).colorScheme.primary;
+    final list = _filtered;
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+          child: TextField(
+            decoration: const InputDecoration(
+              hintText: 'جستجوی شخصیت...',
+              prefixIcon: Icon(Icons.search),
+              border: OutlineInputBorder(),
+            ),
+            onChanged: _onSearch,
+          ),
+        ),
+        SizedBox(
+          height: 46,
+          child: ListView(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+            children: _roles
+                .map((r) => Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 4),
+                      child: ChoiceChip(
+                        label: Text(r, style: const TextStyle(fontSize: 12.5)),
+                        selected: _roleFilter == r,
+                        onSelected: (sel) {
+                          if (mounted) {
+                            setState(() => _roleFilter = sel ? r : 'همه');
+                          }
+                        },
+                      ),
+                    ))
+                .toList(),
+          ),
+        ),
+        Expanded(
+          child: list.isEmpty
+              ? const Center(
+                  child: Text('شخصیتی یافت نشد',
+                      style: TextStyle(color: Colors.grey)))
+              : ListView.builder(
+                  padding: const EdgeInsets.all(14),
+                  itemCount: list.length,
+                  itemBuilder: (context, index) {
+                    final c = list[index];
+                    return Card(
+                      elevation: 1.5,
+                      margin: const EdgeInsets.only(bottom: 10),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        side: BorderSide(
+                            color: accent.withValues(alpha: 0.18)),
+                      ),
+                      child: ListTile(
+                        contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 14, vertical: 6),
+                        leading: CircleAvatar(
+                          backgroundColor: accent.withValues(alpha: 0.14),
+                          child: Text(
+                            c.name.substring(0, 1),
+                            style: TextStyle(
+                                color: accent,
+                                fontWeight: FontWeight.bold),
+                          ),
+                        ),
+                        title: Text(c.name,
+                            style: const TextStyle(
+                                fontWeight: FontWeight.bold, fontSize: 15)),
+                        subtitle: Text(
+                            '${c.role} • ${c.era}'
+                            '${c.aka.isNotEmpty ? ' • ${c.aka}' : ''}',
+                            style: const TextStyle(
+                                fontSize: 11.5, color: Colors.grey)),
+                        trailing: const Icon(Icons.arrow_forward_ios,
+                            size: 14, color: Colors.grey),
+                        onTap: () => _openCharacter(c),
+                      ),
+                    );
+                  },
+                ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildFamilies() {
+    final d = _data;
+    if (d == null) return const SizedBox.shrink();
+    if (d.families.isEmpty) {
+      return const Center(
+          child: Text('شجره‌نامه‌ای ثبت نشده است',
+              style: TextStyle(color: Colors.grey)));
+    }
+    return ListView(
+      padding: const EdgeInsets.all(14),
+      children: d.families
+          .map((f) => Card(
+                elevation: 1.5,
+                margin: const EdgeInsets.only(bottom: 12),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12)),
+                child: Padding(
+                  padding: const EdgeInsets.all(14),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(f.name,
+                          style: const TextStyle(
+                              fontWeight: FontWeight.bold, fontSize: 15)),
+                      const SizedBox(height: 6),
+                      Text(f.desc,
+                          style: const TextStyle(
+                              fontSize: 12.5, height: 1.7,
+                              color: Colors.grey)),
+                      const Divider(height: 20),
+                      _familyTree(f, d),
+                    ],
+                  ),
+                ),
+              ))
+          .toList(),
+    );
+  }
+
+  Widget _familyTree(FamilyInfo fam, EncyclopediaData d) {
+    final members = fam.members
+        .map((id) => d.byId(id))
+        .whereType<CharacterInfo>()
+        .toList();
+    final childMap = <String, List<CharacterInfo>>{};
+    final roots = <CharacterInfo>[];
+    for (final c in members) {
+      final hasFatherInFamily =
+          c.father != null && members.any((m) => m.id == c.father);
+      if (hasFatherInFamily) {
+        childMap.putIfAbsent(c.father!, () => []).add(c);
+      } else {
+        roots.add(c);
+      }
+    }
+
+    Widget node(CharacterInfo c, int depth) {
+      final kids = childMap[c.id] ?? const <CharacterInfo>[];
+      final spouses = c.spouses
+          .map((id) => d.byId(id)?.name)
+          .whereType<String>()
+          .toList();
+      return Padding(
+        padding: EdgeInsetsDirectional.only(start: depth * 18.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            InkWell(
+              borderRadius: BorderRadius.circular(8),
+              onTap: () => _openCharacter(c),
+              child: Padding(
+                padding:
+                    const EdgeInsets.symmetric(vertical: 4, horizontal: 4),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      depth == 0 ? Icons.account_circle : Icons.person,
+                      size: depth == 0 ? 20 : 16,
+                      color: Theme.of(context).colorScheme.primary,
+                    ),
+                    const SizedBox(width: 6),
+                    Flexible(
+                      child: Text(
+                        spouses.isEmpty
+                            ? c.name
+                            : '${c.name} (همسر: ${spouses.join('، ')})',
+                        style: TextStyle(
+                          fontSize: depth == 0 ? 14 : 13,
+                          fontWeight: depth == 0
+                              ? FontWeight.bold
+                              : FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            ...kids.map((k) => node(k, depth + 1)),
+          ],
+        ),
+      );
+    }
+
+    if (roots.isEmpty) {
+      return const Text('—',
+          style: TextStyle(color: Colors.grey));
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: roots.map((r) => node(r, 0)).toList(),
+    );
+  }
+
+  Widget _buildPlaces() {
+    final d = _data;
+    if (d == null) return const SizedBox.shrink();
+    if (d.places.isEmpty) {
+      return const Center(
+          child: Text('مکانی ثبت نشده است',
+              style: TextStyle(color: Colors.grey)));
+    }
+    final accent = Theme.of(context).colorScheme.primary;
+    return ListView(
+      padding: const EdgeInsets.all(14),
+      children: d.places
+          .map((p) => Card(
+                elevation: 1.5,
+                margin: const EdgeInsets.only(bottom: 12),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12)),
+                child: Padding(
+                  padding: const EdgeInsets.all(14),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Icon(Icons.place, size: 18, color: accent),
+                          const SizedBox(width: 8),
+                          Text(p.name,
+                              style: const TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 15)),
+                        ],
+                      ),
+                      const SizedBox(height: 6),
+                      Text(p.desc,
+                          style: const TextStyle(
+                              fontSize: 12.5, height: 1.7)),
+                      if (p.charIds.isNotEmpty) ...[
+                        const SizedBox(height: 10),
+                        Wrap(
+                          spacing: 6,
+                          runSpacing: 6,
+                          children: p.charIds.map((id) {
+                            final c = d.byId(id);
+                            if (c == null) return const SizedBox.shrink();
+                            return ActionChip(
+                              label: Text(c.name,
+                                  style: const TextStyle(fontSize: 12)),
+                              onPressed: () => _openCharacter(c),
+                            );
+                          }).toList(),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ))
+          .toList(),
+    );
+  }
+
+  Widget _buildTimeline() {
+    final d = _data;
+    if (d == null) return const SizedBox.shrink();
+    if (d.timeline.isEmpty) {
+      return const Center(
+          child: Text('خط زمانی ثبت نشده است',
+              style: TextStyle(color: Colors.grey)));
+    }
+    final accent = Theme.of(context).colorScheme.primary;
+    return ListView.builder(
+      padding: const EdgeInsets.all(14),
+      itemCount: d.timeline.length,
+      itemBuilder: (context, index) {
+        final t = d.timeline[index];
+        return IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Column(
+                children: [
+                  Container(
+                    width: 30,
+                    height: 30,
+                    decoration:
+                        BoxDecoration(color: accent, shape: BoxShape.circle),
+                    alignment: Alignment.center,
+                    child: Text(toFa(index + 1),
+                        style: TextStyle(
+                            color: Theme.of(context).colorScheme.onPrimary,
+                            fontSize: 13,
+                            fontWeight: FontWeight.bold)),
+                  ),
+                  if (index < d.timeline.length - 1)
+                    Expanded(
+                      child: Container(width: 2, color: accent),
+                    ),
+                ],
+              ),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsetsDirectional.only(
+                      start: 10, bottom: 12),
+                  child: Card(
+                    elevation: 1.5,
+                    margin: EdgeInsets.zero,
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12)),
+                    child: Padding(
+                      padding: const EdgeInsets.all(12),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(t.title,
+                              style: const TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 14)),
+                          const SizedBox(height: 5),
+                          Text(t.desc,
+                              style: const TextStyle(
+                                  fontSize: 12.5, height: 1.7)),
+                          if (t.kings.isNotEmpty) ...[
+                            const SizedBox(height: 8),
+                            Wrap(
+                              spacing: 6,
+                              runSpacing: 6,
+                              children: t.kings.map((id) {
+                                final c = d.byId(id);
+                                if (c == null) {
+                                  return const SizedBox.shrink();
+                                }
+                                return ActionChip(
+                                  label: Text(c.name,
+                                      style: const TextStyle(
+                                          fontSize: 12)),
+                                  onPressed: () => _openCharacter(c),
+                                );
+                              }).toList(),
+                            ),
+                          ],
+                          if (t.catIds.isNotEmpty) ...[
+                            const SizedBox(height: 8),
+                            Wrap(
+                              spacing: 6,
+                              runSpacing: 6,
+                              children: t.catIds.map((cid) {
+                                StorySection? story;
+                                for (final s in widget.stories) {
+                                  if (s.catId == cid) {
+                                    story = s;
+                                    break;
+                                  }
+                                }
+                                if (story == null) {
+                                  return const SizedBox.shrink();
+                                }
+                                return ActionChip(
+                                  avatar: Icon(Icons.auto_stories,
+                                      size: 14, color: accent),
+                                  label: Text(story.title,
+                                      style:
+                                          const TextStyle(fontSize: 12)),
+                                  onPressed: () =>
+                                      widget.onOpenStory(story!),
+                                );
+                              }).toList(),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
+// صفحه شخصیت: شرح، شجره‌نامه، پیوندها، مکان‌ها، داستان‌ها و ابیات مرتبط
+// ---------------------------------------------------------------------------
+class CharacterDetailScreen extends StatefulWidget {
+  final CharacterInfo character;
+  final EncyclopediaData data;
+  final List<StorySection> stories;
+  final void Function(StorySection story) onOpenStory;
+  final void Function(StorySection story, int episodeIndex, int verseIndex)
+      onOpenVerse;
+
+  const CharacterDetailScreen({
+    super.key,
+    required this.character,
+    required this.data,
+    required this.stories,
+    required this.onOpenStory,
+    required this.onOpenVerse,
+  });
+
+  @override
+  State<CharacterDetailScreen> createState() => _CharacterDetailScreenState();
+}
+
+class _CharacterDetailScreenState extends State<CharacterDetailScreen> {
+  List<VerseMatch>? _matches;
+
+  @override
+  void initState() {
+    super.initState();
+    CharacterVerseSearch.search(
+      character: widget.character,
+      stories: widget.stories,
+    ).then((res) {
+      if (mounted) setState(() => _matches = res);
+    }).catchError((Object _) {
+      if (mounted) setState(() => _matches = const <VerseMatch>[]);
+    });
+  }
+
+  void _openCharacter(CharacterInfo c) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => CharacterDetailScreen(
+          character: c,
+          data: widget.data,
+          stories: widget.stories,
+          onOpenStory: widget.onOpenStory,
+          onOpenVerse: widget.onOpenVerse,
+        ),
+      ),
+    );
+  }
+
+  Widget _section(String title, List<Widget> children) {
+    if (children.isEmpty) return const SizedBox.shrink();
+    final accent = Theme.of(context).colorScheme.primary;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 4,
+                height: 16,
+                color: accent,
+                margin: const EdgeInsetsDirectional.only(end: 8),
+              ),
+              Text(title,
+                  style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 15,
+                      color: accent)),
+            ],
+          ),
+          const SizedBox(height: 8),
+          ...children,
+        ],
+      ),
+    );
+  }
+
+  Widget _charChip(String id, {String? prefix}) {
+    final c = widget.data.byId(id);
+    if (c == null) return const SizedBox.shrink();
+    return ActionChip(
+      label: Text(
+          prefix != null ? '$prefix: ${c.name}' : c.name,
+          style: const TextStyle(fontSize: 12.5)),
+      onPressed: () => _openCharacter(c),
+    );
+  }
+
+  Widget _relTile(CharRel r) {
+    final c = widget.data.byId(r.id);
+    if (c == null) return const SizedBox.shrink();
+    return ListTile(
+      dense: true,
+      contentPadding: EdgeInsets.zero,
+      leading: const Icon(Icons.link, size: 18),
+      title: Text(c.name,
+          style: const TextStyle(
+              fontSize: 14, fontWeight: FontWeight.w600)),
+      subtitle: Text(r.rel, style: const TextStyle(fontSize: 12)),
+      onTap: () => _openCharacter(c),
+    );
+  }
+
+  Widget _storyTile(StorySection s) {
+    final theme = Theme.of(context);
+    return Card(
+      elevation: 1,
+      margin: const EdgeInsets.only(bottom: 8),
+      shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(10)),
+      child: ListTile(
+        dense: true,
+        leading: Icon(Icons.auto_stories,
+            size: 18, color: theme.colorScheme.primary),
+        title: Text(s.title,
+            style: const TextStyle(
+                fontSize: 13.5, fontWeight: FontWeight.bold)),
+        subtitle: Text(
+            '${toFa(s.episodes.length)} بخش و ${toFa(s.episodes.fold<int>(0, (sum, e) => sum + e.verses.length))} بیت',
+            style: const TextStyle(fontSize: 11.5)),
+        trailing: const Icon(Icons.arrow_forward_ios, size: 12),
+        onTap: () => widget.onOpenStory(s),
+      ),
+    );
+  }
+
+  Widget _verseTile(VerseMatch m) {
+    final theme = Theme.of(context);
+    final epIdx = m.story.episodes
+        .indexWhere((e) => e.id == m.episode.id);
+    final verseIdx = m.episode.verses
+        .indexWhere((v) => v.coupletIndex == m.verse.coupletIndex);
+    return Card(
+      elevation: 1,
+      margin: const EdgeInsets.only(bottom: 8),
+      shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(10)),
+      child: ListTile(
+        dense: true,
+        leading: Icon(Icons.format_quote,
+            size: 18, color: theme.colorScheme.primary),
+        title: Text(m.verse.fullText,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(fontSize: 13, height: 1.7)),
+        subtitle: Text(
+            '${m.story.title} — ${m.episode.title} (بیت ${toFa(m.number)})',
+            style: const TextStyle(fontSize: 11.5)),
+        onTap: (epIdx >= 0 && verseIdx >= 0)
+            ? () => widget.onOpenVerse(m.story, epIdx, verseIdx)
+            : null,
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final accent = Theme.of(context).colorScheme.primary;
+    final c = widget.character;
+
+    final genealogy = <Widget>[
+      if (c.father != null) _charChip(c.father!, prefix: 'پدر'),
+      if (c.mother != null) _charChip(c.mother!, prefix: 'مادر'),
+      ...c.spouses.map((id) => _charChip(id, prefix: 'همسر')),
+      ...c.children.map((id) => _charChip(id, prefix: 'فرزند')),
+    ];
+
+    return Scaffold(
+      appBar: AppBar(title: Text(c.name)),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: accent.withValues(alpha: 0.07),
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: accent.withValues(alpha: 0.35)),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(c.name,
+                          style: TextStyle(
+                              fontSize: 22,
+                              fontWeight: FontWeight.bold,
+                              color: accent)),
+                    ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: accent.withValues(alpha: 0.14),
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Text(c.role,
+                          style: TextStyle(
+                              fontSize: 12,
+                              color: accent,
+                              fontWeight: FontWeight.bold)),
+                    ),
+                  ],
+                ),
+                if (c.aka.isNotEmpty) ...[
+                  const SizedBox(height: 4),
+                  Text(c.aka,
+                      style: const TextStyle(
+                          fontSize: 12.5, color: Colors.grey)),
+                ],
+                const SizedBox(height: 10),
+                Text(c.desc,
+                    style: const TextStyle(fontSize: 14, height: 1.9)),
+                const SizedBox(height: 6),
+                Text('دوره: ${c.era}',
+                    style: const TextStyle(
+                        fontSize: 12, color: Colors.grey)),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+          _section('شجره‌نامه و خانواده', [Wrap(spacing: 6, runSpacing: 6, children: genealogy)]),
+          _section('پیوندها', c.rel.map(_relTile).toList()),
+          _section(
+            'مکان‌های مرتبط',
+            [
+              Wrap(
+                spacing: 6,
+                runSpacing: 6,
+                children: c.places.map((id) {
+                  final p = widget.data.places
+                      .where((x) => x.id == id)
+                      .toList();
+                  if (p.isEmpty) return const SizedBox.shrink();
+                  return Chip(
+                    avatar: const Icon(Icons.place, size: 14),
+                    label: Text(p.first.name,
+                        style: const TextStyle(fontSize: 12.5)),
+                  );
+                }).toList(),
+              )
+            ],
+          ),
+          _section(
+            'داستان‌های مرتبط',
+            c.storyCats.map((cid) {
+              StorySection? s;
+              for (final st in widget.stories) {
+                if (st.catId == cid) {
+                  s = st;
+                  break;
+                }
+              }
+              if (s == null) return const SizedBox.shrink();
+              return _storyTile(s);
+            }).toList(),
+          ),
+          _section(
+            'ابیات مرتبط با ${c.name}',
+            [
+              if (_matches == null)
+                const Padding(
+                  padding: EdgeInsets.all(16),
+                  child: Center(child: CircularProgressIndicator()),
+                )
+              else if (_matches!.isEmpty)
+                const Text('بیتی با نام این شخصیت در متن یافت نشد.',
+                    style: TextStyle(fontSize: 13, color: Colors.grey))
+              else
+                ..._matches!.map(_verseTile),
+            ],
+          ),
+        ],
       ),
     );
   }
@@ -1826,6 +4390,14 @@ class AboutScreen extends StatelessWidget {
             'مرور خط داستانی از آغاز تا پایان، معنی هر بیت، واژه‌نامه جامع، '
             'خوانش صوتی و یادداشت‌های شاهنامه‌پژوهان.',
             style: TextStyle(fontSize: 14, height: 1.9),
+          ),
+          const SizedBox(height: 14),
+          const Text(
+            'تجربهٔ مطالعهٔ حرفه‌ای: نشان‌گذاری بیت با نگه‌داشتن انگشت، یادداشت شخصی، '
+            'برجسته‌سازی ابیات، تاریخچهٔ مطالعه و بازگشت دقیق به آخرین بیت؛ '
+            'دانشنامهٔ شخصیت‌ها با شجره‌نامه، مکان‌ها، خط زمانی و ابیات مرتبط؛ '
+            'مطالعهٔ تمام‌صفحه و تنظیمات پیشرفتهٔ قلم و فاصلهٔ مصراع‌ها.',
+            style: TextStyle(fontSize: 13.5, height: 1.9),
           ),
           const SizedBox(height: 20),
           const Text('منابع داده',
