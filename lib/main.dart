@@ -1833,7 +1833,7 @@ class _MyLibraryScreenState extends State<MyLibraryScreen>
   Widget _entryTile({
     required String key,
     required IconData icon,
-    required Color iconColor,
+    required Color? iconColor,
     String? noteText,
     int? colorIdx,
   }) {
