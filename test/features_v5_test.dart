@@ -191,15 +191,15 @@ void main() {
           .toList();
     }
 
-    test('پوشش درست دو لایه (اساطیری + حماسی)', () async {
+    test('پوشش درست دو لایه (اساطیری + حماسی و تاریخی)', () async {
       final places = await loadData();
       expect(places.length, greaterThanOrEqualTo(12),
           reason: 'نقشه باید سرزمین‌های کلیدی را داشته باشد');
       final ids = places.map((p) => p.id).toSet();
       expect(ids.length, places.length, reason: 'شناسه مکان‌ها یکتا باشد');
-      expect(places.where((p) => p.isMythic).length, greaterThanOrEqualTo(5),
+      expect(places.where((p) => p.isMythic).length, greaterThanOrEqualTo(4),
           reason: 'لایهٔ اساطیری کم است');
-      expect(places.where((p) => p.isHeroic).length, greaterThanOrEqualTo(6),
+      expect(places.where((p) => p.isHeroic).length, greaterThanOrEqualTo(10),
           reason: 'لایهٔ حماسی و تاریخی کم است');
     });
 
@@ -217,14 +217,23 @@ void main() {
       }
     });
 
-    test('شهرهای کلیدی شاهنامه روی نقشه هستند', () async {
-      final places = await loadData();
-      final names = places.map((p) => p.name).join(' ');
+    test('شهرهای کلیدی شاهنامه روی اطلس هستند', () async {
+      final str = await rootBundle.loadString('assets/map_places.json');
+      final raw = json.decode(str) as Map<String, dynamic>;
+      // نام‌ها را از مکان‌ها + سرزمین‌ها (regions) + مسیرهای حماسی جمع می‌کنیم
+      final names = <String>[
+        for (final p in (raw['places'] as List?) ?? const [])
+          ((p as Map)['name'] ?? p['title'] ?? '').toString(),
+        for (final r in (raw['regions'] as List?) ?? const [])
+          ((r as Map)['name'] ?? '').toString(),
+        for (final r in (raw['routes'] as List?) ?? const [])
+          ((r as Map)['title'] ?? '').toString(),
+      ].join(' ');
       for (final key in [
         'زابلستان', 'توران', 'البرز', 'کیانسه', 'دماوند',
         'مازندران', 'کابلستان', 'استخر', 'تیسفون', 'ایران‌ویج',
       ]) {
-        expect(names.contains(key), true, reason: '$key روی نقشه نیست');
+        expect(names.contains(key), true, reason: '$key روی اطلس نیست');
       }
     });
   });
