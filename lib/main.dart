@@ -1457,9 +1457,15 @@ class _StoryLineScreenState extends State<StoryLineScreen> {
     final theme = Theme.of(context);
     final accent = theme.colorScheme.primary;
     final ep = story.episodes[episodeIndex];
-    final int? verseNo = pos != null
-        ? (pos['n'] is int ? pos['n'] as int : int.tryParse('${pos['n']}'))
+    // شمارهٔ پیوستهٔ بیت: اندیس بیت در بخش + جمع ابیاتِ بخش‌های پیشین همین داستان
+    final int? ci = pos != null
+        ? (pos['ci'] is int ? pos['ci'] as int : int.tryParse('${pos['ci']}'))
         : null;
+    int verseOffset = 0;
+    for (int i = 0; i < episodeIndex && i < story.episodes.length; i++) {
+      verseOffset += story.episodes[i].verses.length;
+    }
+    final int? verseNo = ci != null ? verseOffset + ci + 1 : null;
     return Padding(
       padding: const EdgeInsets.fromLTRB(14, 12, 14, 0),
       child: Card(
@@ -2207,6 +2213,17 @@ class _EpisodeDetailScreenState extends State<EpisodeDetailScreen> {
 
   StoryEpisode get _episode => widget.story.episodes[currentIndex];
 
+  /// شمارهٔ پیوستهٔ بیت: جمع ابیاتِ همهٔ بخش‌های پیشینِ همین داستان.
+  /// شماره‌گذاری از نخستین بخش آغاز می‌شود و تا آخرین بخش ادامه می‌یابد.
+  int get _verseOffset {
+    final eps = widget.story.episodes;
+    int off = 0;
+    for (int i = 0; i < currentIndex && i < eps.length; i++) {
+      off += eps[i].verses.length;
+    }
+    return off;
+  }
+
   @override
   void initState() {
     super.initState();
@@ -2596,7 +2613,7 @@ class _EpisodeDetailScreenState extends State<EpisodeDetailScreen> {
                 catId: catId,
                 epId: epId,
                 ci: ci,
-                n: verseIndex + 1,
+                n: _verseOffset + verseIndex + 1,
                 t: verse.fullText,
                 s: widget.story.title,
                 e: _episode.title,
@@ -2659,8 +2676,8 @@ class _EpisodeDetailScreenState extends State<EpisodeDetailScreen> {
                         Icon(Icons.bookmarks, color: accent, size: 20),
                         const SizedBox(width: 10),
                         Expanded(
-                          child: Text(
-                              'بیت ${toFa(verseIndex + 1)} — ${_episode.title}',
+                            child: Text(
+                              'بیت ${toFa(_verseOffset + verseIndex + 1)} — ${_episode.title}',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
@@ -2871,13 +2888,13 @@ class _EpisodeDetailScreenState extends State<EpisodeDetailScreen> {
             key: _verseKeys.putIfAbsent(verseIndex, () => GlobalKey()),
             child: VerseCard(
               verse: verse,
-              number: verseIndex + 1,
+              number: _verseOffset + verseIndex + 1,
               hints: hints,
               fontSize: widget.settings.fontSize,
               lookupWord: _lookupWord,
               onWordTap: _showWordDefinition,
-              onCopy: () => _copyVerse(verse, verseIndex + 1),
-              onShare: () => _shareVerse(verse, verseIndex + 1),
+              onCopy: () => _copyVerse(verse, _verseOffset + verseIndex + 1),
+              onShare: () => _shareVerse(verse, _verseOffset + verseIndex + 1),
               mesraSpacing: widget.settings.mesraSpacing,
               lineHeight: widget.settings.lineHeight,
               fontWeightIndex: widget.settings.fontWeightIndex,
@@ -3692,18 +3709,41 @@ class _EncyclopediaScreenState extends State<EncyclopediaScreen>
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
             children: _roles
-                .map((r) => Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 4),
-                      child: ChoiceChip(
-                        label: Text(r, style: const TextStyle(fontSize: 12.5)),
-                        selected: _roleFilter == r,
-                        onSelected: (sel) {
-                          if (mounted) {
-                            setState(() => _roleFilter = sel ? r : 'همه');
-                          }
-                        },
+                .map((r) {
+                  final isSelected = _roleFilter == r;
+                  final onSurface = theme.colorScheme.onSurface;
+                  return Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    child: ChoiceChip(
+                      label: Text(
+                        r,
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          fontWeight: isSelected
+                              ? FontWeight.bold
+                              : FontWeight.normal,
+                          color: isSelected
+                              ? accent
+                              : onSurface.withValues(alpha: 0.72),
+                        ),
                       ),
-                    ))
+                      selected: isSelected,
+                      showCheckmark: false,
+                      selectedColor: accent.withValues(alpha: 0.14),
+                      backgroundColor: onSurface.withValues(alpha: 0.04),
+                      side: BorderSide(
+                        color: isSelected
+                            ? accent.withValues(alpha: 0.55)
+                            : onSurface.withValues(alpha: 0.16),
+                      ),
+                      onSelected: (sel) {
+                        if (mounted) {
+                          setState(() => _roleFilter = sel ? r : 'همه');
+                        }
+                      },
+                    ),
+                  );
+                })
                 .toList(),
           ),
         ),
@@ -4193,6 +4233,11 @@ class _CharacterDetailScreenState extends State<CharacterDetailScreen> {
         .indexWhere((e) => e.id == m.episode.id);
     final verseIdx = m.episode.verses
         .indexWhere((v) => v.coupletIndex == m.verse.coupletIndex);
+    // شمارهٔ پیوستهٔ بیت در طول داستان — هماهنگ با صفحهٔ خواندن
+    int verseOffset = 0;
+    for (int i = 0; i < epIdx && i < m.story.episodes.length; i++) {
+      verseOffset += m.story.episodes[i].verses.length;
+    }
     return Card(
       elevation: 1,
       margin: const EdgeInsets.only(bottom: 8),
@@ -4207,7 +4252,7 @@ class _CharacterDetailScreenState extends State<CharacterDetailScreen> {
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(fontSize: 13, height: 1.7)),
         subtitle: Text(
-            '${m.story.title} — ${m.episode.title} (بیت ${toFa(m.number)})',
+            '${m.story.title} — ${m.episode.title} (بیت ${toFa(verseOffset + m.number)})',
             style: const TextStyle(fontSize: 11.5)),
         onTap: (epIdx >= 0 && verseIdx >= 0)
             ? () => widget.onOpenVerse(m.story, epIdx, verseIdx)
