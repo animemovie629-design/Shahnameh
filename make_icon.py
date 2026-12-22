@@ -11,6 +11,7 @@ make_icon.py — دو وظیفه در CI:
 """
 import math
 import os
+import re
 import sys
 
 from PIL import Image, ImageDraw
@@ -350,6 +351,7 @@ PATCHES = [
         "            scrollDirection: Axis.horizontal,\n"
         "            padding: const EdgeInsets.fromLTRB(14, 8, 14, 0),\n"
         "            children: categoryFilterChips(\n"
+        "              context: context,\n"
         "              selected: _categoryFilter,\n"
         "              onSelect: (r) {\n"
         "                if (mounted) {\n"
@@ -483,7 +485,7 @@ NEW_CHARACTERS = [
               "رفت، پهلوانانِ خفته در آتشِ جادویش را رهانید و سرانجام دیو سپید را کشت و چشم‌های "
               "شاه و همرزمانش را درمان کرد."),
      "aliases": ["دیو سپید", "دیو سفید"], "places": ["mazandaran"], "storyCats": [46]},
-    {"id": "arjang", "name": "ارژنگ دیو", "aka": "اَرجنگ", "role": "دشمن",
+    {"id": "arjang", "name": "ارژنگ دیو", "aka": "ارژنگ", "role": "دشمن",
      "era": "کیانی", "category": "demons",
      "desc": ("دیوی سرشناس در راه هفت‌خوان رستم که راه رسیدن به کاووس را بر پهلوانان بسته بود؛ "
               "پیکری پیل‌وار و نیرنگ‌آمیز. در خوان ششم، رستم با او رزم کرد و سرانجام او را از "
@@ -519,9 +521,16 @@ NEW_CHARACTERS = [
 ]
 
 
+# اعرابِ حذف‌شدنی: تنوین، فتحه/کسره/ضمه، سکون، تطویل، الف بالانگشتی.
+# همزهٔ اضافهٔ استاندارد (خانهٔ / دورهٔ — U+0654) حفظ می‌شود.
+_CHAR_DIACRITICS = re.compile(r"[\u064B\u064C\u064D\u064E\u064F\u0650\u0652\u0640\u0670]")
+
+
 def _fix_char_typos(text):
     for bad, good in CHAR_TYPOS:
         text = text.replace(bad, good)
+    # اعراب کوتاه از نام‌ها و متن‌ها برداشته می‌شود (سَم → سم)
+    text = _CHAR_DIACRITICS.sub("", text)
     return text
 
 
