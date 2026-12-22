@@ -35,4 +35,5 @@ flutter:
   assets:
     - assets/shahnameh.json
     - assets/dictionary.json
+    - assets/characters.json
     - assets/fonts/
