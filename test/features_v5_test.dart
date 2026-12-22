@@ -1,0 +1,377 @@
+import 'dart:convert';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show rootBundle;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:shahnameh_app/main.dart';
+import 'package:shahnameh_app/shahnameh5_data.dart';
+import 'package:shahnameh_app/shahnameh5_home.dart';
+import 'package:shahnameh_app/shahnameh5_kids.dart';
+
+/// تست‌های معماری نسخه ۵: سه دوره، چهار دستهٔ دانشنامه، ویراستار املایی،
+/// قصه‌های کودکان، نقشهٔ جغرافیایی و ویجت‌های داشبورد/ناوبری.
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  setUp(() {
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+  });
+
+  group('سه‌دوره‌بندی شاهنامه بر پایهٔ catId گنجور', () {
+    test('بازهٔ اساطیری (۳۴ تا ۴۴)', () {
+      expect(periodOfCatId(34), ShahnamehPeriod.mythic);
+      expect(periodOfCatId(35), ShahnamehPeriod.mythic); // کیومرث
+      expect(periodOfCatId(39), ShahnamehPeriod.mythic); // ضحاک
+      expect(periodOfCatId(44), ShahnamehPeriod.mythic); // گرشاسپ
+    });
+
+    test('بازهٔ پهلوانی (۴۵ تا ۶۲)', () {
+      expect(periodOfCatId(45), ShahnamehPeriod.heroic); // کیقباد
+      expect(periodOfCatId(46), ShahnamehPeriod.heroic); // مازندران
+      expect(periodOfCatId(48), ShahnamehPeriod.heroic); // سهراب
+      expect(periodOfCatId(62), ShahnamehPeriod.heroic); // رستم و شغاد
+    });
+
+    test('بازهٔ تاریخی (۶۳ تا ۹۶)', () {
+      expect(periodOfCatId(63), ShahnamehPeriod.historical); // بهمن
+      expect(periodOfCatId(67), ShahnamehPeriod.historical); // اسکندر
+      expect(periodOfCatId(83), ShahnamehPeriod.historical); // بهرام گور
+      expect(periodOfCatId(96), ShahnamehPeriod.historical); // یزدگرد
+    });
+
+    test('شناسه‌های بیرون از شاهنامه هیچ دوره‌ای نیستند', () {
+      expect(periodOfCatId(33), isNull);
+      expect(periodOfCatId(0), isNull);
+      expect(periodOfCatId(97), isNull);
+      expect(periodOfCatId(-5), isNull);
+    });
+
+    test('سه دورهٔ تعریف‌شده عنوان و گسترهٔ توصیفی دارند', () {
+      expect(kPeriods.length, 3);
+      expect(periodTitle(ShahnamehPeriod.mythic), contains('اساطیری'));
+      expect(periodTitle(ShahnamehPeriod.heroic), contains('پهلوانی'));
+      expect(periodTitle(ShahnamehPeriod.historical), contains('تاریخی'));
+      for (final p in kPeriods) {
+        expect(p.span.isNotEmpty, true, reason: '${p.title} بدون گستره');
+        expect(p.desc.length, greaterThan(20), reason: '${p.title} بدون شرح');
+      }
+    });
+
+    test('چهار دستهٔ دانشنامه تعریف کامل دارند', () {
+      expect(kCharacterCategories.length, 4);
+      expect(kCharacterCategories['heroes'], contains('پهلوانان'));
+      expect(kCharacterCategories['gods'], contains('ایزدان'));
+      expect(kCharacterCategories['demons'], contains('دشمنان'));
+      expect(kCharacterCategories['beasts'], contains('جانوران'));
+    });
+  });
+
+  group('ویراستار املایی در CI', () {
+    const typos = ['سوهراب', 'اسفندایر', 'افرسایاب'];
+
+    Future<String> assetText(String path) async {
+      final str = await rootBundle.loadString(path);
+      return json.encode(json.decode(str));
+    }
+
+    test('characters.json بدون غلط املایی شناخته‌شده است', () async {
+      final text = await assetText('assets/characters.json');
+      for (final t in typos) {
+        expect(text.contains(t), false,
+            reason: 'غلط «$t» در characters.json — با fix_typos.py اصلاح شود');
+      }
+      final raw = json.decode(await rootBundle
+          .loadString('assets/characters.json')) as Map<String, dynamic>;
+      final sohrab = (raw['characters'] as List)
+          .firstWhere((c) => (c as Map<String, dynamic>)['id'] == 'sohrab')
+          as Map<String, dynamic>;
+      expect(sohrab['name'], 'سهراب');
+    });
+
+    test('شخصیت‌های ناقص افزوده شده‌اند و هر چهار دسته پر هستند', () async {
+      final raw = json.decode(await rootBundle
+          .loadString('assets/characters.json')) as Map<String, dynamic>;
+      final chars = (raw['characters'] as List)
+          .map((e) =>
+              CharacterInfo.fromJson(Map<String, dynamic>.from(e as Map)))
+          .toList();
+
+      final ids = chars.map((c) => c.id).toSet();
+      for (final must in [
+        'soroush', // سروش — ایزد پیام‌آور
+        'div_sepid', // دیو سپید
+        'arjang', // ارژنگ دیو
+        'gurdafarid', // گردآفرید
+        'gav_barmayeh', // گاو برمایه
+        'shabrang', // شبرنگ بهزاد
+        'azhdaha_haftkhan', // اژدهای هفت‌خوان
+        'yazdan_bahram', // بهرام ایزد
+        'simorgh', // سیمرغ
+        'rakhsh', // رخش
+        'tahmineh', // تهمینه
+        'piran', // پیران ویسه
+        'akvan', // اکوان دیو
+      ]) {
+        expect(ids.contains(must), true, reason: 'شخصیت $must در دانشنامه نیست');
+      }
+
+      for (final c in chars) {
+        expect(kCharacterCategories.containsKey(c.categoryKey), true,
+            reason: '${c.id} بدون دستهٔ معتبر');
+      }
+      for (final key in kCharacterCategories.keys) {
+        final count = chars.where((c) => c.categoryKey == key).length;
+        expect(count, greaterThan(0), reason: 'دستهٔ $key خالی است');
+      }
+    });
+
+    test('سروش ایزد پیام‌آور معرفی شده است', () async {
+      final raw = json.decode(await rootBundle
+          .loadString('assets/characters.json')) as Map<String, dynamic>;
+      final soroush = (raw['characters'] as List)
+          .firstWhere((c) => (c as Map<String, dynamic>)['id'] == 'soroush')
+          as Map<String, dynamic>;
+      expect(soroush['category'], 'gods');
+      expect(soroush['name'], 'سروش');
+      expect((soroush['desc'] as String).contains('پیام'), true,
+          reason: 'سروش باید ایزد پیام‌آور معرفی شود');
+    });
+  });
+
+  group('شاهنامه برای کودکان — داده', () {
+    Future<List<KidStory>> loadData() async {
+      final str = await rootBundle.loadString('assets/kids_stories.json');
+      final raw = json.decode(str) as Map<String, dynamic>;
+      return ((raw['stories'] as List?) ?? const [])
+          .whereType<Map>()
+          .map((e) => KidStory.fromJson(Map<String, dynamic>.from(e)))
+          .toList();
+    }
+
+    test('شمار درست قصه و شناسهٔ یکتا', () async {
+      final stories = await loadData();
+      expect(stories.length, greaterThanOrEqualTo(10),
+          reason: 'حداقل ۱۰ قصه برای شب‌های کودکان لازم است');
+      final ids = stories.map((s) => s.id).toSet();
+      expect(ids.length, stories.length, reason: 'شناسه قصه‌ها یکتا باشد');
+    });
+
+    test('هر قصه عنوان، پیام اخلاقی، زمان مطالعه و پاراگراف سالم دارد',
+        () async {
+      final stories = await loadData();
+      for (final s in stories) {
+        expect(s.title.isNotEmpty, true, reason: '${s.id} بی‌عنوان است');
+        expect(s.moral.length, greaterThan(10),
+            reason: 'پیام اخلاقی ${s.id} کوتاه است');
+        expect(s.minutes, greaterThan(0), reason: 'زمان مطالعه ${s.id}');
+        expect(s.paragraphs.length, greaterThanOrEqualTo(4),
+            reason: 'قصهٔ ${s.id} کوتاه‌تر از حد است');
+      }
+    });
+
+    test('قصه‌ها واژهٔ خشونت‌آمیز صریح ندارند', () async {
+      final stories = await loadData();
+      final allText = stories.map((s) => s.paragraphs.join(' ')).join(' ');
+      const forbidden = ['خون‌ریز', 'سرِ برید', 'کشتار', 'تاراجِ بچه'];
+      for (final f in forbidden) {
+        expect(allText.contains(f), false,
+            reason: 'واژهٔ نامناسب «$f» در متن کودکان');
+      }
+    });
+  });
+
+  group('نقشهٔ جغرافیایی شاهنامه — داده', () {
+    Future<List<MapPlace>> loadData() async {
+      final str = await rootBundle.loadString('assets/map_places.json');
+      final raw = json.decode(str) as Map<String, dynamic>;
+      return ((raw['places'] as List?) ?? const [])
+          .whereType<Map>()
+          .map((e) => MapPlace.fromJson(Map<String, dynamic>.from(e)))
+          .toList();
+    }
+
+    test('پوشش درست دو لایه (اساطیری + حماسی)', () async {
+      final places = await loadData();
+      expect(places.length, greaterThanOrEqualTo(12),
+          reason: 'نقشه باید سرزمین‌های کلیدی را داشته باشد');
+      final ids = places.map((p) => p.id).toSet();
+      expect(ids.length, places.length, reason: 'شناسه مکان‌ها یکتا باشد');
+      expect(places.where((p) => p.isMythic).length, greaterThanOrEqualTo(5),
+          reason: 'لایهٔ اساطیری کم است');
+      expect(places.where((p) => p.isHeroic).length, greaterThanOrEqualTo(6),
+          reason: 'لایهٔ حماسی و تاریخی کم است');
+    });
+
+    test('مختصات درون بوم و شرح/یادداشت پژوهش کامل', () async {
+      final places = await loadData();
+      for (final p in places) {
+        expect(p.x, greaterThan(0.0), reason: '${p.id}: x');
+        expect(p.x, lessThan(1.0), reason: '${p.id}: x');
+        expect(p.y, greaterThan(0.0), reason: '${p.id}: y');
+        expect(p.y, lessThan(1.0), reason: '${p.id}: y');
+        expect(p.layers, isNotEmpty, reason: '${p.id} بدون لایه است');
+        expect(p.desc.length, greaterThan(30), reason: 'شرح ${p.id} کوتاه است');
+        expect(p.scholar.length, greaterThan(30),
+            reason: 'یادداشت پژوهشگران ${p.id} کوتاه است');
+      }
+    });
+
+    test('شهرهای کلیدی شاهنامه روی نقشه هستند', () async {
+      final places = await loadData();
+      final names = places.map((p) => p.name).join(' ');
+      for (final key in [
+        'زابلستان', 'توران', 'البرز', 'کیانسه', 'دماوند',
+        'مازندران', 'کابلستان', 'استخر', 'تیسفون', 'ایران‌ویج',
+      ]) {
+        expect(names.contains(key), true, reason: '$key روی نقشه نیست');
+      }
+    });
+  });
+
+  group('ویجت‌های معماری نسخه ۵', () {
+    List<StorySection> fakeStories() => [
+          StorySection(
+            catId: 35,
+            title: 'کیومرث',
+            era: 'اساطیری',
+            intro: '',
+            scholarEnd: '',
+            ganjoorUrl: 'https://ganjoor.net',
+            episodes: [],
+          ),
+          StorySection(
+            catId: 48,
+            title: 'سهراب',
+            era: 'کیانی',
+            intro: '',
+            scholarEnd: '',
+            ganjoorUrl: 'https://ganjoor.net',
+            episodes: [],
+          ),
+          StorySection(
+            catId: 83,
+            title: 'بهرام گور',
+            era: 'تاریخی',
+            intro: '',
+            scholarEnd: '',
+            ganjoorUrl: 'https://ganjoor.net',
+            episodes: [],
+          ),
+        ];
+
+    testWidgets('صفحهٔ سه دوره هر سه دوره را نشان می‌دهد', (tester) async {
+      await tester.pumpWidget(MaterialApp(
+        home: PeriodPickerScreen(
+          stories: fakeStories(),
+          dictionary: const {},
+          settings: const ReaderSettings(),
+          onSettingsChanged: (_) {},
+        ),
+      ));
+      await tester.pump();
+
+      expect(find.text('دورهٔ اساطیری'), findsOneWidget);
+      expect(find.text('دورهٔ پهلوانی'), findsOneWidget);
+      expect(find.text('دورهٔ تاریخی'), findsOneWidget);
+      expect(find.text('از کیومرث تا گرشاسپ'), findsOneWidget);
+      expect(find.text('از کیقباد تا رستم و شغاد'), findsOneWidget);
+      expect(find.text('از بهمن تا یزدگرد'), findsOneWidget);
+    });
+
+    testWidgets(
+        'فیلتر دوره در StoryLineScreen فقط داستان‌های همان دوره را نشان می‌دهد',
+        (tester) async {
+      tester.view.physicalSize = const Size(800, 1600);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(MaterialApp(
+        home: StoryLineScreen(
+          settings: const ReaderSettings(),
+          onSettingsChanged: (_) {},
+          period: ShahnamehPeriod.heroic,
+          initialStories: fakeStories(),
+          initialDictionary: const {},
+        ),
+      ));
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump(const Duration(seconds: 1));
+
+      expect(find.text('دورهٔ پهلوانی'), findsOneWidget);
+      expect(find.text('سهراب'), findsOneWidget);
+      expect(find.text('کیومرث'), findsNothing);
+      expect(find.text('بهرام گور'), findsNothing);
+    });
+
+    testWidgets('شاهنامه برای کودکان قصه‌ها را نشان می‌دهد', (tester) async {
+      tester.view.physicalSize = const Size(800, 2400);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(const MaterialApp(home: KidsScreen()));
+      await tester.pump();
+      // بارگذاری دارایی ممکن است از کش‌های اجرای قبلی (زون واقعی) عبور کند؛
+      // با runAsync به حلقهٔ واقعی فرصت کامل شدن می‌دهیم.
+      await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 100)));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+
+      expect(find.text('شاهنامه برای کودکان'), findsOneWidget);
+      expect(find.text('قصه‌های شب برای پدر و مادرها'), findsOneWidget);
+      expect(find.byIcon(Icons.favorite), findsWidgets);
+    });
+
+    testWidgets('قصه‌خوان کودکان پاراگراف‌ها و کارت پیام را نشان می‌دهد',
+        (tester) async {
+      final story = KidStory(
+        id: 'test-story',
+        title: 'قصهٔ آزمون',
+        icon: 'favorite',
+        minutes: 2,
+        age: '۴ سال به بالا',
+        moral: 'پیام آزمایشی قصه برای تست',
+        paragraphs: ['پاراگراف اول قصه.', 'پاراگراف دوم قصه.'],
+      );
+      await tester.pumpWidget(MaterialApp(
+        home: KidStoryScreen(
+          stories: [story],
+          initialIndex: 0,
+          fontSize: 20,
+          onFontSizeChanged: (_) {},
+        ),
+      ));
+      await tester.pump();
+
+      expect(find.text('قصهٔ آزمون'), findsOneWidget);
+      expect(find.text('پیام قصه'), findsOneWidget);
+      expect(find.text('پیام آزمایشی قصه برای تست'), findsOneWidget);
+      expect(find.textContaining('دقیقه مطالعه'), findsOneWidget);
+    });
+
+    testWidgets('پوستهٔ اصلی با نوار ناوبری و داشبورد بالا می‌آید',
+        (tester) async {
+      tester.view.physicalSize = const Size(800, 1800);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(const ShahnamehApp());
+      await tester.pump();
+      await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 100)));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump(const Duration(seconds: 1));
+
+      expect(find.text('خانه'), findsOneWidget);
+      expect(find.text('دانشنامه'), findsOneWidget);
+      expect(find.text('کودکان'), findsOneWidget);
+      expect(find.text('نقشه'), findsOneWidget);
+      expect(find.text('شاهنامه'), findsWidgets);
+      expect(find.text('شاهنامه برای کودکان'), findsOneWidget);
+      expect(find.text('نقشهٔ جغرافیایی'), findsOneWidget);
+      expect(find.text('کتابخانهٔ من'), findsOneWidget);
+    });
+  });
+}
