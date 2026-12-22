@@ -104,17 +104,37 @@ class MapPlace {
   });
 
   factory MapPlace.fromJson(Map<String, dynamic> j) {
+    // پشتیبانی از هر دو اسکیما: نسخهٔ لایه‌ای قدیمی و اطلس چندلایهٔ جدید
+    // (era: mythological / heroic / historical با کلیدهای description و
+    //  scholarNote و modernLocation) هم می‌خواند.
+    final era = (j['era'] ?? j['category'] ?? '').toString();
+    List<String> layersOf() {
+      final raw = (j['layers'] as List?) ?? const [];
+      if (raw.isNotEmpty) return raw.map((e) => e.toString()).toList();
+      switch (era) {
+        case 'mythological':
+        case 'اساطیری':
+          return const ['myth'];
+        case 'heroic':
+        case 'پهلوانی':
+        case 'historical':
+        case 'تاریخی':
+          return const ['heroic'];
+        default:
+          return const ['heroic'];
+      }
+    }
+
     return MapPlace(
       id: j['id']?.toString() ?? '',
-      name: j['name']?.toString() ?? '',
+      name: (j['name'] ?? j['title'] ?? '').toString(),
       x: (j['x'] is num) ? (j['x'] as num).toDouble() : 0.5,
       y: (j['y'] is num) ? (j['y'] as num).toDouble() : 0.5,
-      layers: ((j['layers'] as List?) ?? const [])
-          .map((e) => e.toString())
-          .toList(),
-      desc: j['desc']?.toString() ?? '',
-      scholar: j['scholar']?.toString() ?? '',
-      modern: j['modern']?.toString() ?? '',
+      layers: layersOf(),
+      desc: (j['desc'] ?? j['description'] ?? j['summary'] ?? '').toString(),
+      scholar: (j['scholar'] ?? j['scholarNote'] ?? j['scholarAnalysis'] ?? '')
+          .toString(),
+      modern: (j['modern'] ?? j['modernLocation'] ?? '').toString(),
       storyCats: ((j['storyCats'] as List?) ?? const [])
           .map((e) => int.tryParse('$e') ?? -1)
           .where((e) => e > 0)
