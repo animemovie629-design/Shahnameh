@@ -3711,7 +3711,7 @@ class _EncyclopediaScreenState extends State<EncyclopediaScreen>
             children: _roles
                 .map((r) {
                   final isSelected = _roleFilter == r;
-                  final onSurface = theme.colorScheme.onSurface;
+                  final onSurface = Theme.of(context).colorScheme.onSurface;
                   return Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 4),
                     child: ChoiceChip(
