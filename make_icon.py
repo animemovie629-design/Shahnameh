@@ -445,6 +445,7 @@ def patch_main_dart() -> None:
 CHARACTERS_JSON = os.path.join("assets", "characters.json")
 
 CHAR_TYPOS = [
+    ("سَم", "سام"),  # نام پدربزرگ رستم: سام پسر نریمان
     ("سوهراب", "سهراب"),
     ("اسفندایر", "اسفندیار"),
     ("افرسایاب", "افراسیاب"),
@@ -526,11 +527,16 @@ NEW_CHARACTERS = [
 _CHAR_DIACRITICS = re.compile(r"[\u064B\u064C\u064D\u064E\u064F\u0650\u0652\u0640\u0670]")
 
 
+_CHAR_SAM_WORD = re.compile(r"\bسم\b")  # «سم» تنها = غلط نام سام؛ «اسم» دست‌نخورده می‌ماند
+
+
 def _fix_char_typos(text):
     for bad, good in CHAR_TYPOS:
         text = text.replace(bad, good)
-    # اعراب کوتاه از نام‌ها و متن‌ها برداشته می‌شود (سَم → سم)
+    # اعراب کوتاه از نام‌ها و متن‌ها برداشته می‌شود (اَسب → اسب؛ همزهٔ «خانهٔ» حفظ)
     text = _CHAR_DIACRITICS.sub("", text)
+    # پس از حذف اعراب، «سم»ِ تنها به نام درست سام بازمی‌گردد
+    text = _CHAR_SAM_WORD.sub("سام", text)
     return text
 
 
@@ -568,6 +574,9 @@ def regenerate_characters():
         for k in ("aliases", "places", "children", "spouses"):
             if isinstance(c.get(k), list):
                 c[k] = [_fix_char_typos(str(x)) for x in c[k]]
+        # نماهای تکراری (مثلاً پس از «سم → سام») حذف می‌شوند
+        if isinstance(c.get("aliases"), list):
+            c["aliases"] = list(dict.fromkeys(c["aliases"]))
         if isinstance(c.get("rel"), list):
             for r in c["rel"]:
                 if isinstance(r.get("rel"), str):
