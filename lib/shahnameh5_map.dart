@@ -8,11 +8,25 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
 
 import 'main.dart';
-import 'map_story_ref.dart';
 
 // ---------------------------------------------------------------------------
-// مدل‌های داده نقشه
+// مدل‌های داده نقشه (مستقل و بدون وابستگی به نام کلاس‌های فایل‌های جانبی)
 // ---------------------------------------------------------------------------
+class _PlaceStoryItem {
+  final String title;
+  final List<int> cats;
+
+  const _PlaceStoryItem({required this.title, required this.cats});
+
+  factory _PlaceStoryItem.fromJson(Map<String, dynamic> j) => _PlaceStoryItem(
+        title: j['title']?.toString() ?? '',
+        cats: ((j['cats'] as List?) ?? const [])
+            .map((e) => int.tryParse('$e') ?? -1)
+            .where((e) => e > 0)
+            .toList(),
+      );
+}
+
 class MapPlace {
   final String id;
   final String name;
@@ -24,7 +38,7 @@ class MapPlace {
   final String summary;
   final String scholarNote;
   final List<String> characters;
-  final List<StoryRef> stories;
+  final List<_PlaceStoryItem> stories;
   final List<int> storyCats;
 
   const MapPlace({
@@ -58,7 +72,7 @@ class MapPlace {
           .toList(),
       stories: ((j['stories'] as List?) ?? const [])
           .whereType<Map>()
-          .map((e) => StoryRef.fromJson(Map<String, dynamic>.from(e)))
+          .map((e) => _PlaceStoryItem.fromJson(Map<String, dynamic>.from(e)))
           .toList(),
       storyCats: ((j['storyCats'] as List?) ?? const [])
           .map((e) => int.tryParse('$e') ?? -1)
