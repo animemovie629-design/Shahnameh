@@ -708,7 +708,7 @@ class _MapScreenState extends State<MapScreen> {
     );
   }
 
-  // استفاده از ChoiceChip با Material برای پاسخ‌دهی ۱۰۰٪ به tap در تست و موبایل
+  // تمام ۴ دکمه بدون اسکرول در یک ردیف جای می‌گیرند تا همیشه در محدوده دید و لمس باشند
   Widget _buildFilterBar() {
     final items = <Map<String, dynamic>>[
       {'id': 'all', 'label': 'نمای جامع ایران بزرگ', 'color': _gold},
@@ -718,56 +718,87 @@ class _MapScreenState extends State<MapScreen> {
     ];
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 3),
       decoration: BoxDecoration(
-        color: _cardBg.withValues(alpha: 0.92),
+        color: _cardBg.withValues(alpha: 0.94),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: _gold.withValues(alpha: 0.3)),
+        border: Border.all(color: _gold.withValues(alpha: 0.35)),
         boxShadow: const [
-          BoxShadow(color: Colors.black45, blurRadius: 8),
+          BoxShadow(color: Colors.black54, blurRadius: 8),
         ],
       ),
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: Row(
-          children: items.map((item) {
-            final id = item['id'] as String;
-            final label = item['label'] as String;
-            final color = item['color'] as Color;
-            final isSelected = _selectedLayer == id;
+      child: Row(
+        children: items.map((item) {
+          final id = item['id'] as String;
+          final label = item['label'] as String;
+          final color = item['color'] as Color;
+          final isSelected = _selectedLayer == id;
 
-            return Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 3),
-              child: ChoiceChip(
-                label: Text(label),
-                selected: isSelected,
-                showCheckmark: false,
-                selectedColor: color.withValues(alpha: 0.25),
-                backgroundColor: Colors.transparent,
-                side: BorderSide(
-                  color: isSelected
-                      ? color.withValues(alpha: 0.7)
-                      : Colors.white12,
+          return Expanded(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 2),
+              child: Material(
+                color: isSelected
+                    ? color.withValues(alpha: 0.25)
+                    : Colors.transparent,
+                borderRadius: BorderRadius.circular(10),
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(10),
+                  onTap: () {
+                    setState(() {
+                      _selectedLayer = id;
+                      final vis = _visiblePlaces;
+                      if (vis.isNotEmpty) {
+                        _selectedPlaceId = vis.first.id;
+                      }
+                    });
+                  },
+                  child: Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 3, vertical: 7),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(
+                        color: isSelected
+                            ? color.withValues(alpha: 0.7)
+                            : Colors.white12,
+                      ),
+                    ),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          if (id != 'all') ...[
+                            Container(
+                              width: 6,
+                              height: 6,
+                              decoration: BoxDecoration(
+                                color: color,
+                                shape: BoxShape.circle,
+                              ),
+                            ),
+                            const SizedBox(width: 4),
+                          ],
+                          Text(
+                            label,
+                            style: TextStyle(
+                              color: isSelected ? color : Colors.white70,
+                              fontSize: 11,
+                              fontWeight: isSelected
+                                  ? FontWeight.bold
+                                  : FontWeight.normal,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
                 ),
-                labelStyle: TextStyle(
-                  color: isSelected ? color : Colors.white70,
-                  fontSize: 12,
-                  fontWeight:
-                      isSelected ? FontWeight.bold : FontWeight.normal,
-                ),
-                onSelected: (_) {
-                  setState(() {
-                    _selectedLayer = id;
-                    final vis = _visiblePlaces;
-                    if (vis.isNotEmpty) {
-                      _selectedPlaceId = vis.first.id;
-                    }
-                  });
-                },
               ),
-            );
-          }).toList(),
-        ),
+            ),
+          );
+        }).toList(),
       ),
     );
   }
