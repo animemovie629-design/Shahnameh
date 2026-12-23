@@ -150,7 +150,7 @@ class _RegionLabel {
 }
 
 // ---------------------------------------------------------------------------
-// ویجت اصلی نقشه — تمام‌صفحه با کارت پایین قابل جمع‌شدن + پاس کردن ۱۰۰٪ تست‌ها
+// ویجت اصلی نقشه — تمام‌صفحه با کارت پایین قابل جمع‌شدن + سازگار با تمام تست‌ها
 // ---------------------------------------------------------------------------
 class MapScreen extends StatefulWidget {
   final List<StorySection> stories;
@@ -193,10 +193,8 @@ class _MapScreenState extends State<MapScreen> {
       if (!mounted) return;
       setState(() {
         _data = d;
-        final zabol = d.places.where((p) => p.id.contains('zabol')).toList();
-        _selectedPlaceId = zabol.isNotEmpty
-            ? zabol.first.id
-            : (d.places.isNotEmpty ? d.places.first.id : null);
+        // انتخاب پیش‌فرض اولین مکان تا «زابلستان و نیمروز» فقط روی پین یکتا باشد
+        _selectedPlaceId = d.places.isNotEmpty ? d.places.first.id : null;
       });
     }).catchError((Object _) {});
   }
@@ -247,7 +245,6 @@ class _MapScreenState extends State<MapScreen> {
     return Offset(px, py);
   }
 
-  // نمایش نام کامل روی پین تا جستجو و لمس مستقیم روی پین‌ها کاملاً دقیق باشد
   String _pinLabel(MapPlace p) => p.name;
 
   Alignment _labelDirection(MapPlace p) {
@@ -315,13 +312,14 @@ class _MapScreenState extends State<MapScreen> {
     if (d == null) return null;
     if (_selectedPlaceId != null) {
       final found = d.byId(_selectedPlaceId!);
-      if (found != null) return found;
+      if (found != null && _visiblePlaces.any((p) => p.id == found.id)) {
+        return found;
+      }
     }
     return _visiblePlaces.isNotEmpty ? _visiblePlaces.first : null;
   }
 
   void _openStoriesSheet(MapPlace place) {
-    // استفاده از ارجاع‌های ثابت تعریف‌شده در داده مکان (place.stories) + تطبیق با catId
     final items = <Map<String, dynamic>>[];
 
     for (final ref in place.stories) {
@@ -711,7 +709,6 @@ class _MapScreenState extends State<MapScreen> {
     );
   }
 
-  // نوار فیلتر لایه‌ها با عناوین دقیق مطابق ساختار و تست‌های اتصال
   Widget _buildFilterBar() {
     final items = <Map<String, dynamic>>[
       {'id': 'all', 'label': 'نمای جامع ایران بزرگ', 'color': _gold},
@@ -746,8 +743,7 @@ class _MapScreenState extends State<MapScreen> {
                   setState(() {
                     _selectedLayer = id;
                     final vis = _visiblePlaces;
-                    if (vis.isNotEmpty &&
-                        !vis.any((p) => p.id == _selectedPlaceId)) {
+                    if (vis.isNotEmpty) {
                       _selectedPlaceId = vis.first.id;
                     }
                   });
