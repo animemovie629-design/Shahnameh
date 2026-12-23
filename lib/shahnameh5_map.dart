@@ -193,10 +193,8 @@ class _MapScreenState extends State<MapScreen> {
       if (!mounted) return;
       setState(() {
         _data = d;
-        final zabol = d.places.where((p) => p.id.contains('zabol')).toList();
-        _selectedPlaceId = zabol.isNotEmpty
-            ? zabol.first.id
-            : (d.places.isNotEmpty ? d.places.first.id : null);
+        // انتخاب پیش‌فرض اولین مکان لیست (کوه البرز) برای هماهنگی با ترتیب جغرافیایی و تست‌های اتصال
+        _selectedPlaceId = d.places.isNotEmpty ? d.places.first.id : null;
       });
     }).catchError((Object _) {});
   }
@@ -1094,30 +1092,25 @@ class _MapScreenState extends State<MapScreen> {
             ),
             if (matchedStories.isNotEmpty) ...[
               const SizedBox(height: 8),
-              SizedBox(
-                height: 32,
-                child: ListView.separated(
-                  scrollDirection: Axis.horizontal,
-                  itemCount: matchedStories.length,
-                  separatorBuilder: (_, __) => const SizedBox(width: 6),
-                  itemBuilder: (_, i) {
-                    final st = matchedStories[i];
-                    return ActionChip(
-                      backgroundColor: Colors.black26,
-                      side: BorderSide(color: _gold.withValues(alpha: 0.45)),
-                      avatar: const Icon(Icons.auto_stories,
-                          size: 14, color: _gold),
-                      label: Text(
-                        st.title,
-                        style: const TextStyle(
-                          color: Color(0xFFF3E6C8),
-                          fontSize: 11,
-                        ),
+              Wrap(
+                spacing: 6,
+                runSpacing: 6,
+                children: matchedStories.map((st) {
+                  return ActionChip(
+                    backgroundColor: Colors.black26,
+                    side: BorderSide(color: _gold.withValues(alpha: 0.45)),
+                    avatar: const Icon(Icons.auto_stories,
+                        size: 14, color: _gold),
+                    label: Text(
+                      st.title,
+                      style: const TextStyle(
+                        color: Color(0xFFF3E6C8),
+                        fontSize: 11,
                       ),
-                      onPressed: () => widget.onOpenStory(st),
-                    );
-                  },
-                ),
+                    ),
+                    onPressed: () => widget.onOpenStory(st),
+                  );
+                }).toList(),
               ),
             ],
             const SizedBox(height: 8),
