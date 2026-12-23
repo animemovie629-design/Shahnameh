@@ -24,7 +24,7 @@ class MapPlace {
   final String summary;
   final String scholarNote;
   final List<String> characters;
-  final List<MapStoryRef> stories;
+  final List<StoryRef> stories;
   final List<int> storyCats;
 
   const MapPlace({
@@ -58,7 +58,7 @@ class MapPlace {
           .toList(),
       stories: ((j['stories'] as List?) ?? const [])
           .whereType<Map>()
-          .map((e) => MapStoryRef.fromJson(Map<String, dynamic>.from(e)))
+          .map((e) => StoryRef.fromJson(Map<String, dynamic>.from(e)))
           .toList(),
       storyCats: ((j['storyCats'] as List?) ?? const [])
           .map((e) => int.tryParse('$e') ?? -1)
@@ -119,6 +119,22 @@ class MapData {
   }
 }
 
+class _RegionLabel {
+  final String text;
+  final double lon;
+  final double lat;
+  final bool water;
+  final bool big;
+
+  const _RegionLabel({
+    required this.text,
+    required this.lon,
+    required this.lat,
+    required this.water,
+    required this.big,
+  });
+}
+
 // ---------------------------------------------------------------------------
 // ویجت اصلی نقشه — تمام‌صفحه با کارت پایین قابل جمع‌شدن و بدون هم‌پوشانی برچسب‌ها
 // ---------------------------------------------------------------------------
@@ -143,7 +159,7 @@ class _MapScreenState extends State<MapScreen> {
   bool _showRoutes = true;
   bool _showRegions = true;
   bool _isSearching = false;
-  bool _cardExpanded = true; // قابلیت جمع‌کردن کارت پایین برای دیدن تمام نقشه
+  bool _cardExpanded = true;
   String _searchQuery = '';
   double _currentScale = 1.0;
   final TransformationController _transformCtrl = TransformationController();
@@ -207,7 +223,6 @@ class _MapScreenState extends State<MapScreen> {
     }
   }
 
-  // تبدیل مختصات جغرافیایی به بوم بزرگ (۱۴۰۰×۱۴۰۰) هماهنگ با make_map_bg.py
   Offset _geoToCanvas(double lon, double lat, double size) {
     const double lonMin = 43.0, lonMax = 71.0;
     const double latMin = 23.0, latMax = 43.0;
@@ -218,7 +233,6 @@ class _MapScreenState extends State<MapScreen> {
     return Offset(px, py);
   }
 
-  // نام کوتاه و خوانا روی نقشه (نام کامل داخل کارت پایین نمایش داده می‌شود)
   String _shortPinLabel(MapPlace p) {
     final clean = p.name.split('(').first.split('/').first.trim();
     if (clean.contains('زابلستان')) return 'زابلستان';
@@ -233,51 +247,50 @@ class _MapScreenState extends State<MapScreen> {
     return clean;
   }
 
-  // زاویه/جهت اختصاصی هر برچسب برای جلوگیری کامل از هم‌پوشانی شهرهای نزدیک
   Alignment _labelDirection(MapPlace p) {
     final id = p.id.toLowerCase();
     final name = p.name;
     if (id.contains('alborz') || name.contains('البرز')) {
-      return Alignment.centerLeft; // سمت چپ پین
+      return Alignment.centerLeft;
     }
     if (id.contains('damavand') || name.contains('دماوند')) {
-      return Alignment.bottomRight; // پایین-راست
+      return Alignment.bottomRight;
     }
     if (id.contains('rey') || id.contains('ray') || name.contains('ری')) {
-      return Alignment.bottomCenter; // زیر پین
+      return Alignment.bottomCenter;
     }
     if (id.contains('mazandaran') || name.contains('مازندران')) {
-      return Alignment.topRight; // بالا-راست
+      return Alignment.topRight;
     }
     if (id.contains('tus') || id.contains('tous') || name.contains('طوس')) {
-      return Alignment.bottomLeft; // پایین-چپ
+      return Alignment.bottomLeft;
     }
     if (id.contains('siyavash') || name.contains('سیاوش')) {
-      return Alignment.bottomCenter; // زیر پین
+      return Alignment.bottomCenter;
     }
     if (id.contains('samangan') || name.contains('سمنگان')) {
-      return Alignment.centerRight; // راست پین
+      return Alignment.centerRight;
     }
     if (id.contains('balkh') || name.contains('بلخ')) {
-      return Alignment.topRight; // بالا-راست
+      return Alignment.topRight;
     }
     if (id.contains('jeyhun') || id.contains('oxus') || name.contains('جیحون')) {
-      return Alignment.topLeft; // بالا-چپ
+      return Alignment.topLeft;
     }
     if (id.contains('iranvij') || name.contains('ایران‌ویج')) {
-      return Alignment.topCenter; // بالای پین
+      return Alignment.topCenter;
     }
     if (id.contains('kang') || name.contains('کنگ')) {
-      return Alignment.centerRight; // راست پین
+      return Alignment.centerRight;
     }
     if (id.contains('hamun') || id.contains('kianseh') || name.contains('کیانسه')) {
-      return Alignment.centerLeft; // چپ پین
+      return Alignment.centerLeft;
     }
     if (id.contains('zabol') || name.contains('زابلستان')) {
-      return Alignment.centerRight; // راست پین
+      return Alignment.centerRight;
     }
     if (id.contains('tispoon') || id.contains('ctesiphon') || name.contains('تیسفون')) {
-      return Alignment.centerLeft; // چپ پین
+      return Alignment.centerLeft;
     }
     return Alignment.centerRight;
   }
@@ -556,11 +569,9 @@ class _MapScreenState extends State<MapScreen> {
             ? const Center(child: CircularProgressIndicator(color: _gold))
             : Stack(
                 children: [
-                  // --- ۱. نقشه تمام‌صفحه از زیر نوار بالا تا انتهای صفحه ---
                   Positioned.fill(
                     child: LayoutBuilder(
                       builder: (context, constraints) {
-                        // بوم بزرگ‌تر از عرض صفحه (حداقل ۸۲۰ پیکسل) تا شهرهای شمال‌شرق و مرکز باز و بدون شلوغی باشند
                         final double canvasSize = math.max(
                           constraints.maxWidth * 1.45,
                           820.0,
@@ -570,7 +581,8 @@ class _MapScreenState extends State<MapScreen> {
                           constrained: false,
                           minScale: 0.55,
                           maxScale: 3.5,
-                          boundaryMargin: const EdgeInsets.fromLTRB(40, 60, 40, 260),
+                          boundaryMargin:
+                              const EdgeInsets.fromLTRB(40, 60, 40, 260),
                           child: SizedBox(
                             width: canvasSize,
                             height: canvasSize,
@@ -619,16 +631,12 @@ class _MapScreenState extends State<MapScreen> {
                       },
                     ),
                   ),
-
-                  // --- ۲. نوار فیلتر شناور در بالای نقشه ---
                   Positioned(
                     top: 4,
                     left: 12,
                     right: 12,
                     child: _buildFilterBar(),
                   ),
-
-                  // --- ۳. دکمه‌های کنترلی شناور (بازنشانی زوم و جمع/باز کردن کارت) ---
                   Positioned(
                     top: 56,
                     left: 14,
@@ -645,8 +653,6 @@ class _MapScreenState extends State<MapScreen> {
                       ],
                     ),
                   ),
-
-                  // --- ۴. کارت اطلاعاتی شناور پایین صفحه (قابل جمع و باز شدن) ---
                   if (activePlace != null)
                     Positioned(
                       left: 12,
@@ -767,42 +773,38 @@ class _MapScreenState extends State<MapScreen> {
   }
 
   List<Widget> _buildRegionLabels(double size) {
-    final regions = [
-      {'text': 'ایران‌زمین', 'lon': 53.5, 'lat': 32.0, 'water': false, 'big': true},
-      {'text': 'توران', 'lon': 63.0, 'lat': 39.8, 'water': false, 'big': true},
-      {'text': 'هاماوران', 'lon': 67.5, 'lat': 41.2, 'water': false, 'big': false},
-      {'text': 'دریای کاسپین
-(دریای گیلان)', 'lon': 51.0, 'lat': 39.5, 'water': true, 'big': false},
-      {'text': 'خلیج فارس', 'lon': 51.5, 'lat': 27.0, 'water': true, 'big': false},
-      {'text': 'دریای عمان', 'lon': 61.5, 'lat': 24.3, 'water': true, 'big': false},
+    const regions = <_RegionLabel>[
+      _RegionLabel(text: 'ایران‌زمین', lon: 53.5, lat: 32.0, water: false, big: true),
+      _RegionLabel(text: 'توران', lon: 63.0, lat: 39.8, water: false, big: true),
+      _RegionLabel(text: 'هاماوران', lon: 67.5, lat: 41.2, water: false, big: false),
+      _RegionLabel(text: 'دریای کاسپین (دریای گیلان)', lon: 51.0, lat: 39.5, water: true, big: false),
+      _RegionLabel(text: 'خلیج فارس', lon: 51.5, lat: 27.0, water: true, big: false),
+      _RegionLabel(text: 'دریای عمان', lon: 61.5, lat: 24.3, water: true, big: false),
     ];
 
     return regions.map((r) {
-      final pos = _geoToCanvas(
-        r['lon'] as double,
-        r['lat'] as double,
-        size,
-      );
-      final isWater = r['water'] as bool;
-      final isBig = r['big'] as bool;
+      final pos = _geoToCanvas(r.lon, r.lat, size);
       return Positioned(
-        left: pos.dx - 55,
+        left: pos.dx - 65,
         top: pos.dy - 12,
         child: IgnorePointer(
-          child: Text(
-            r['text'] as String,
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: isBig ? 15 : 11,
-              fontWeight: isBig ? FontWeight.bold : FontWeight.w500,
-              letterSpacing: isBig ? 1.2 : 0.2,
-              height: 1.3,
-              color: isWater
-                  ? const Color(0xFF7FAEC0).withValues(alpha: 0.85)
-                  : const Color(0xFFE6D5B8).withValues(alpha: 0.52),
-              shadows: const [
-                Shadow(color: Colors.black87, blurRadius: 4),
-              ],
+          child: SizedBox(
+            width: 130,
+            child: Text(
+              r.text,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: r.big ? 15 : 10.5,
+                fontWeight: r.big ? FontWeight.bold : FontWeight.w500,
+                letterSpacing: r.big ? 1.2 : 0.2,
+                height: 1.3,
+                color: r.water
+                    ? const Color(0xFF7FAEC0).withValues(alpha: 0.85)
+                    : const Color(0xFFE6D5B8).withValues(alpha: 0.52),
+                shadows: const [
+                  Shadow(color: Colors.black87, blurRadius: 4),
+                ],
+              ),
             ),
           ),
         ),
@@ -819,7 +821,6 @@ class _MapScreenState extends State<MapScreen> {
     final dir = _labelDirection(place);
     final labelText = _shortPinLabel(place);
 
-    // محاسبه جابه‌جایی برچسب بر اساس جهت اختصاصی تا هیچ دو شهری روی هم نیفتند
     double labelDx = 14;
     double labelDy = -9;
     if (dir == Alignment.centerLeft) {
@@ -861,7 +862,6 @@ class _MapScreenState extends State<MapScreen> {
           child: Stack(
             clipBehavior: Clip.none,
             children: [
-              // پین قطره‌ای ظریف دقیقاً روی مختصات
               Positioned(
                 left: -12,
                 top: -28,
@@ -883,7 +883,8 @@ class _MapScreenState extends State<MapScreen> {
                           ),
                           boxShadow: [
                             BoxShadow(
-                              color: color.withValues(alpha: isSelected ? 0.85 : 0.45),
+                              color: color.withValues(
+                                  alpha: isSelected ? 0.85 : 0.45),
                               blurRadius: isSelected ? 12 : 6,
                             ),
                           ],
@@ -908,7 +909,6 @@ class _MapScreenState extends State<MapScreen> {
                   ),
                 ),
               ),
-              // برچسب کوتاه و خوانا در جهت اختصاصی
               Positioned(
                 left: labelDx,
                 top: labelDy - 12,
@@ -969,7 +969,6 @@ class _MapScreenState extends State<MapScreen> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // نوار عنوان کارت + دکمه جمع‌کردن/بازکردن کارت برای دیدن تمام نقشه
           GestureDetector(
             behavior: HitTestBehavior.opaque,
             onTap: () => setState(() => _cardExpanded = !_cardExpanded),
@@ -1041,7 +1040,6 @@ class _MapScreenState extends State<MapScreen> {
               ],
             ),
           ),
-
           if (_cardExpanded) ...[
             const SizedBox(height: 8),
             ConstrainedBox(
