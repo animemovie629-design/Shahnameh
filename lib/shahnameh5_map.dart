@@ -210,9 +210,7 @@ class _MapScreenState extends State<MapScreen> {
       if (!mounted) return;
       setState(() {
         _data = d;
-        final zabol = d.byId('zabolestan');
-        _selectedPlaceId =
-            zabol?.id ?? (d.places.isNotEmpty ? d.places.first.id : null);
+        _selectedPlaceId = d.places.isNotEmpty ? d.places.first.id : null;
       });
     }).catchError((Object _) {});
   }
@@ -260,7 +258,6 @@ class _MapScreenState extends State<MapScreen> {
     }
   }
 
-  // تطبیق ۱ به ۱ با تصویر توپوگرافی iran_terrain_map.png
   Offset _normToCanvas(double nx, double ny, double size) {
     final px = nx.clamp(0.0, 1.0) * size;
     final py = ny.clamp(0.0, 1.0) * size;
@@ -823,7 +820,6 @@ class _MapScreenState extends State<MapScreen> {
       );
     }
 
-    // برچسب پهنه‌های آبی دقیقاً درون آب‌های تصویر iran_terrain_map.png
     const waters = <Map<String, dynamic>>[
       {'text': 'دریای کاسپین (دریای گیلان)', 'x': 0.315, 'y': 0.275},
       {'text': 'خلیج فارس', 'x': 0.395, 'y': 0.625},
