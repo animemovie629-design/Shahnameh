@@ -1,0 +1,436 @@
+name: Build Shahnameh APK v5 + Web PWA (Meanings + Audio + Secure Signing)
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # اتصال پوستهٔ نسخهٔ ۵ (AppShell) + منبع واحد نسخه — مطابق‌ساز و بی‌خطر
+      - name: Connect Shahnameh v5 shell (AppShell) + sync version
+        run: python3 tools/connect_v5.py
+
+      - name: Read app version (single source of truth = pubspec.yaml)
+        id: ver
+        run: |
+          echo "version=$(grep -m1 '^version:' pubspec.yaml | sed 's/version: *//;s/+.*//')" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Shahnameh & Dictionary Assets
+        id: cache-assets
+        uses: actions/cache@v4
+        with:
+          path: |
+            assets/shahnameh.json
+            assets/dictionary.json
+          key: shahnameh-data-v15-${{ hashFiles('fetch_shahnameh.py', 'build_dehkhoda_dict.py') }}
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Pillow (icon generator)
+        run: pip install pillow -q
+
+      - name: Generate App Icon (Shamsa)
+        run: python make_icon.py
+
+      - name: Download Vazirmatn Font (OFL)
+        run: |
+          mkdir -p assets/fonts
+          curl -sL --max-time 120 -o /tmp/vazirmatn.zip \
+            "https://github.com/rastikerdar/vazirmatn/releases/download/v33.003/vazirmatn-v33.003.zip"
+          unzip -o -q /tmp/vazirmatn.zip -d /tmp/vz
+          cp /tmp/vz/fonts/ttf/Vazirmatn-Regular.ttf assets/fonts/
+          cp /tmp/vz/fonts/ttf/Vazirmatn-Bold.ttf assets/fonts/
+          ls -la assets/fonts
+
+      - name: Fetch Shahnameh Data (meanings, summaries, audio) & Dictionary
+        if: steps.cache-assets.outputs.cache-hit != 'true'
+        run: python fetch_shahnameh.py
+
+      # سره‌سازی دادهٔ دانشنامه و نقشه (idempotent — اجرای مکرر بی‌خطر است)
+      - name: Curate encyclopedia & map data (idempotent)
+        run: |
+          python3 tools/add_categorykeys.py
+          python3 tools/add_missing_characters.py
+          python3 tools/add_storycats.py
+
+      - name: Verify data assets exist
+        run: |
+          test -f assets/shahnameh.json || (echo "shahnameh.json missing!" && exit 1)
+          test -f assets/dictionary.json || (echo "dictionary.json missing!" && exit 1)
+          test -f assets/characters.json || (echo "characters.json missing!" && exit 1)
+          python3 - << 'EOF'
+          import json, os, urllib.request
+
+          d = json.load(open("assets/shahnameh.json"))
+          assert len(d) > 0, "no stories!"
+          total = sum(len(e["verses"]) for s in d for e in s["episodes"])
+          with_sum = sum(1 for s in d for e in s["episodes"] for v in e["verses"] if (v.get("sum") or "").strip())
+          cov = with_sum / total if total else 0.0
+
+          dict_ = json.load(open("assets/dictionary.json"))
+          assert len(dict_) > 5000, "dictionary too small — Moein download failed?"
+          ch = json.load(open("assets/characters.json"))
+          assert len(ch["characters"]) > 30, "characters dataset too small"
+          print(f"Stories: {len(d)} | Couplets: {total} | With meaning: {with_sum} ({cov:.1%})")
+          print(f"Dictionary entries: {len(dict_)}")
+          print(f"Encyclopedia characters: {len(ch['characters'])}")
+
+          # --- دروازهٔ کیفیت داده: کشِ مسموم هرگز نباید بیلد سبز بگیرد ---
+          req = urllib.request.Request(
+              "https://api.ganjoor.net/api/ganjoor/cat/33",
+              headers={"User-Agent": "ShahnamehAppBuilder/5.0"},
+          )
+          children = json.loads(urllib.request.urlopen(req, timeout=40).read().decode("utf-8"))["cat"]["children"]
+          expected = {k["id"] for k in children}
+          have = {s["catId"] for s in d}
+          missing = sorted(expected - have)
+          if missing:
+              os.remove("assets/shahnameh.json")
+              raise SystemExit(
+                  f"FATAL: dataset incomplete — missing story catIds {missing}. "
+                  "Partial Shahnameh data is never acceptable; file removed so nothing gets cached."
+              )
+          empty_v = sum(
+              1 for s in d for e in s["episodes"] for v in e["verses"]
+              if not (v.get("m1") or "").strip() and not (v.get("m2") or "").strip()
+          )
+          assert empty_v == 0, f"empty couplets found: {empty_v}"
+          print(f"Ganjoor cross-check OK: {len(d)}/{len(children)} stories present.")
+
+          # --- پوشش معنی بیت‌ها: آستانهٔ سخت ---
+          MEANING_COVERAGE_FLOOR = 0.30
+          if cov < MEANING_COVERAGE_FLOOR:
+              raise SystemExit(
+                  f"FATAL: meaning coverage {cov:.1%} below floor {MEANING_COVERAGE_FLOOR:.0%} "
+                  "(معنی‌ها نباید ناگهان حذف شوند)"
+              )
+          weak = []
+          for s in d:
+              vs = [v for e in s["episodes"] for v in e["verses"]]
+              if not vs:
+                  weak.append((s["catId"], s["title"], 0.0))
+                  continue
+              c = sum(1 for v in vs if (v.get("sum") or "").strip()) / len(vs)
+              if c < 0.20:
+                  weak.append((s["catId"], s["title"], round(c, 2)))
+          if weak:
+              print("::warning::داستان‌های با پوشش معنیٔ کم: " + ", ".join(f"#{c} {t} ({p:.0%})" for c, t, p in weak[:15]))
+
+          # --- پوشش خلاصهٔ داستان و بخش‌ها ---
+          no_intro = [s["catId"] for s in d if not (s.get("intro") or "").strip()]
+          if len(no_intro) > len(d) / 2:
+              raise SystemExit(f"FATAL: {len(no_intro)} stories missing intro summary")
+          eps = [(s["catId"], e) for s in d for e in s["episodes"]]
+          no_ep_intro = sum(1 for _, e in eps if not (e.get("intro") or "").strip())
+          print(f"Episode intros: {len(eps) - no_ep_intro}/{len(eps)} | Story intros: {len(d) - len(no_intro)}/{len(d)}")
+
+          # --- پوشش خوانش صوتی ---
+          ep_with_audio = sum(1 for _, e in eps if e.get("audio"))
+          print(f"Audio coverage: {ep_with_audio}/{len(eps)} episodes ({ep_with_audio / len(eps):.1%})")
+
+          # --- شناسه‌های تکراری ---
+          seen_pairs = set()
+          dup = 0
+          for s in d:
+              for e in s["episodes"]:
+                  pair = (s["catId"], e["id"])
+                  if pair in seen_pairs:
+                      dup += 1
+                  seen_pairs.add(pair)
+          assert dup == 0, f"duplicate (story, episode) ids: {dup}"
+
+          # --- قصه‌های کودکان ---
+          kids = json.load(open("assets/kids_stories.json"))
+          ks = kids.get("stories") if isinstance(kids, dict) else kids
+          assert ks and len(ks) >= 10, "kids stories too small"
+          kid_ids = [k.get("id") for k in ks]
+          assert len(set(kid_ids)) == len(kid_ids), "duplicate kids story ids"
+          bad_kids = [k.get("id") for k in ks if not k.get("paragraphs") or not (k.get("moral") or "").strip()]
+          assert not bad_kids, f"kids stories missing text/moral: {bad_kids}"
+          print(f"Kids stories: {len(ks)} — all complete")
+
+          # --- مکان‌های نقشه ↔ داستان‌های شاهنامه ---
+          mp = json.load(open("assets/map_places.json"))
+          catids = have
+          flat_ok = True
+          for p in mp["places"]:
+              nested = set()
+              for r in p.get("stories", []):
+                  if isinstance(r, dict):
+                      nested.update(r.get("cats", []))
+              flat = set(p.get("storyCats", []))
+              if flat != nested:
+                  flat_ok = False
+                  print(f"::warning::place {p['id']}: storyCats {sorted(flat)} != union(nested) {sorted(nested)}")
+              stray = flat - catids
+              if stray:
+                  raise SystemExit(f"FATAL: place {p['id']} references unknown story catIds {sorted(stray)}")
+          assert flat_ok, "map storyCats must equal union of nested refs' cats"
+          print(f"Map places: {len(mp['places'])} — همهٔ ارجاع‌های داستان به دسته‌های واقعی گنجور گره خورده‌اند")
+          EOF
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'zulu'
+          java-version: '17'
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.50.3'
+
+      - name: Create Android platform files
+        run: flutter create --platforms=android --org ir.shahnameh --project-name shahnameh_app .
+
+      - name: Patch AndroidManifest (Persian label + INTERNET permission)
+        run: |
+          python3 - << 'EOF'
+          import re
+          path = "android/app/src/main/AndroidManifest.xml"
+          with open(path, "r", encoding="utf-8") as f:
+              content = f.read()
+          content = content.replace('android:label="shahnameh_app"', 'android:label="شاهنامه فردوسی"')
+          content = content.replace('android:label="shahnameh"', 'android:label="شاهنامه فردوسی"')
+          if "android.permission.INTERNET" not in content:
+              content = content.replace(
+                  "<application",
+                  '<uses-permission android:name="android.permission.INTERNET"/>\n    <application',
+                  1,
+              )
+          with open(path, "w", encoding="utf-8") as f:
+              f.write(content)
+          print("Manifest patched: Persian label + INTERNET permission.")
+          EOF
+
+      - name: Remove default template test (we ship our own tests)
+        run: rm -f test/widget_test.dart
+
+      - name: Get dependencies
+        run: flutter pub get
+
+      - name: Apply Launcher Icons
+        run: dart run flutter_launcher_icons
+
+      - name: Static analysis
+        run: flutter analyze --no-fatal-infos
+
+      - name: Run tests
+        run: flutter test
+
+      # پس از سبزشدن آنالیز و تست‌ها، وضعیتِ وصل‌شدهٔ نسخهٔ ۵ و متادیتای نسخه
+      # و قفل وابستگی‌ها در مخزن ثبت می‌شود (بدون حلقهٔ بی‌پایان: [skip ci])
+      - name: Commit v5 state, version metadata & pubspec.lock
+        if: github.ref == 'refs/heads/main'
+        run: |
+          git config user.name "shahnameh-ci"
+          git config user.email "actions@github.com"
+          git add lib/main.dart updates.json pubspec.lock assets/characters.json assets/map_places.json
+          if git diff --cached --quiet; then
+            echo "No metadata changes to commit."
+          else
+            git commit -m "chore(ci): اتصال نسخهٔ ۵ به AppShell + هماهنگی نسخه و قفل وابستگی‌ها [skip ci]"
+            git push origin HEAD:main || echo "::warning::push failed — concurrent update? Next run will retry."
+          fi
+
+      - name: "Generate Signing Keystore (secure: seed from GitHub Secret)"
+        env:
+          KEYSTORE_SEED: ${{ secrets.KEYSTORE_SEED }}
+        run: |
+          pip install cryptography sympy -q
+          python3 - << 'EOF'
+          import datetime, hashlib, random, subprocess, os, secrets, sys
+          from sympy import nextprime
+          from cryptography import x509
+          from cryptography.x509.oid import NameOID
+          from cryptography.hazmat.primitives import hashes, serialization
+          from cryptography.hazmat.primitives.asymmetric import rsa
+
+          seed_input = os.environ.get("KEYSTORE_SEED", "")
+          if seed_input:
+              print("Using KEYSTORE_SEED from GitHub Secrets (stable signature).")
+          else:
+              seed_input = secrets.token_hex(32)
+              print("*** WARNING: KEYSTORE_SEED secret is NOT configured. ***")
+              print("*** A random ephemeral key is used for THIS build only. ***")
+              print("*** Every build will have a DIFFERENT signature (cannot update-install over previous). ***")
+              print("*** Add the KEYSTORE_SEED secret in Repo Settings > Secrets and variables > Actions. ***")
+
+          seed_bytes = hashlib.sha512(("ShahnamehKeyV4::" + seed_input).encode("utf-8")).digest()
+          rng = random.Random(int.from_bytes(seed_bytes, "big"))
+
+          p = nextprime(rng.getrandbits(1024) | (1 << 1023) | 1)
+          q = nextprime(rng.getrandbits(1024) | (1 << 1023) | 1)
+          n = p * q
+          e = 65537
+          phi = (p - 1) * (q - 1)
+          d = pow(e, -1, phi)
+          dmp1 = d % (p - 1)
+          dmq1 = d % (q - 1)
+          iqmp = pow(q, -1, p)
+
+          pub_numbers = rsa.RSAPublicNumbers(e, n)
+          priv_numbers = rsa.RSAPrivateNumbers(p, q, d, dmp1, dmq1, iqmp, pub_numbers)
+          private_key = priv_numbers.private_key()
+
+          subject = issuer = x509.Name([
+              x509.NameAttribute(NameOID.COUNTRY_NAME, "IR"),
+              x509.NameAttribute(NameOID.ORGANIZATION_NAME, "ShahnamehApp"),
+              x509.NameAttribute(NameOID.COMMON_NAME, "Shahnameh Ferdowsi"),
+          ])
+
+          not_before = datetime.datetime(2025, 1, 1, 0, 0, 0, tzinfo=datetime.timezone.utc)
+          not_after = datetime.datetime(2060, 1, 1, 0, 0, 0, tzinfo=datetime.timezone.utc)
+
+          cert = (
+              x509.CertificateBuilder()
+              .subject_name(subject)
+              .issuer_name(issuer)
+              .public_key(private_key.public_key())
+              .serial_number(int.from_bytes(seed_bytes[:8], "big") | 1)
+              .not_valid_before(not_before)
+              .not_valid_after(not_after)
+              .sign(private_key, hashes.SHA256())
+          )
+
+          with open("key.pem", "wb") as f:
+              f.write(private_key.private_bytes(
+                  encoding=serialization.Encoding.PEM,
+                  format=serialization.PrivateFormat.TraditionalOpenSSL,
+                  encryption_algorithm=serialization.NoEncryption()
+              ))
+
+          with open("cert.pem", "wb") as f:
+              f.write(cert.public_bytes(serialization.Encoding.PEM))
+
+          os.makedirs("android/app", exist_ok=True)
+          subprocess.run([
+              "openssl", "pkcs12", "-export",
+              "-in", "cert.pem",
+              "-inkey", "key.pem",
+              "-out", "android/app/release-key.p12",
+              "-name", "shahnameh",
+              "-passout", "pass:shahnameh2026"
+          ], check=True)
+
+          os.remove("key.pem")
+          os.remove("cert.pem")
+
+          kts_path = "android/app/build.gradle.kts"
+          if os.path.exists(kts_path):
+              with open(kts_path, "r") as f:
+                  content = f.read()
+              signing_block = '''
+              signingConfigs {
+                  create("release") {
+                      storeFile = file("release-key.p12")
+                      storePassword = "shahnameh2026"
+                      keyAlias = "shahnameh"
+                      keyPassword = "shahnameh2026"
+                      storeType = "PKCS12"
+                  }
+              }
+              buildTypes {
+              '''
+              content = content.replace("buildTypes {", signing_block, 1)
+              content = content.replace('signingConfigs.getByName("debug")', 'signingConfigs.getByName("release")')
+              with open(kts_path, "w") as f:
+                  f.write(content)
+              print("Configured build.gradle.kts with PKCS12 keystore.")
+          EOF
+
+      - name: Build Signed Release APK
+        run: flutter build apk --release --build-number=$((1000 + ${{ github.run_number }})) --build-name="${{ steps.ver.outputs.version }}"
+
+      - name: Run tests against release data (sanity check APK exists)
+        run: ls -la build/app/outputs/flutter-apk/app-release.apk
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: shahnameh-release-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
+
+      - name: Publish GitHub Release
+        if: github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.ver.outputs.version }}.${{ github.run_number }}
+          name: شاهنامه نسخه ${{ steps.ver.outputs.version }} (بیلد ${{ github.run_number }})
+          body: |
+            ## شاهنامه فردوسی — نسخهٔ ۵
+            - داشبورد خانه + نوار ناوبری پایین: خانه، دانشنامه، کودکان، نقشه (پوستهٔ AppShell واقعاً به برنامه وصل شده است)
+            - سه دورهٔ اساطیری/پهلوانی/تاریخی و ادامهٔ دقیق مطالعه (داستان، بخش و بیت ذخیره‌شده)
+            - دانشنامهٔ ۴ دسته: پهلوانان، ایزدان، دیوان، جانوران — با شجره‌نامه و ابیات مرتبط
+            - شاهنامه برای کودکان: قصه‌های شب با نثر روان، زمان مطالعه و پیام اخلاقی
+            - اطلس جغرافیایی ایران بزرگ: لایه‌ها، مسیرهای حماسی و اتصال دقیق داستان‌ها با شناسهٔ ثابت گنجور
+            - موتور صوتی مشترک: خروج از صفحه پخش را نابود نمی‌کند؛ سرعت و خوانش هنگام بازگشت حفظ می‌شود
+            - معنی بیت‌به‌بیت از گنجور، واژه‌نامه جامع، نشان‌گذاری بیت، یادداشت و برجسته‌سازی
+            - سه حالت مطالعه: روشن، سپیا، شب + فونت وزیرمتن و اعداد فارسی
+
+            ## نسخهٔ وب (PWA) — برای آیفون و آیپد
+            - آدرس: https://animemovie629-design.github.io/Shahnameh/
+            - در آیفون/آیپد همین آدرس را در سافاری باز کنید و از منوی اشتراک گزینهٔ «Add to Home Screen» را بزنید؛ اپ مثل یک اپ واقعی تمام‌صفحه روی صفحهٔ خانه می‌نشیند و آفلاین هم کار می‌کند.
+
+          files: build/app/outputs/flutter-apk/app-release.apk
+          make_latest: true
+
+      # ---------- نسخهٔ وب (PWA) — جایگزین خروجی iOS ----------
+      - name: Generate Web/PWA icons
+        run: python make_web_icons.py
+
+      - name: Build Web (PWA)
+        run: flutter build web --release --base-href /Shahnameh/
+
+      - name: Bundle CanvasKit locally (بدون CDN گوگل — مناسب ایران)
+        run: |
+          FLUTTER_ROOT_DIR="$(cd "$(dirname "$(command -v flutter)")/.." && pwd)"
+          CK_DIR="$(find "$FLUTTER_ROOT_DIR/bin/cache/artifacts/engine" -type f -name canvaskit.js 2>/dev/null | head -n 1 | xargs dirname 2>/dev/null || true)"
+          if [ -n "$CK_DIR" ] && [ -f "$CK_DIR/canvaskit.wasm" ]; then
+            mkdir -p build/web/canvaskit
+            cp -r "$CK_DIR"/. build/web/canvaskit/
+            echo "CanvasKit bundled from: $CK_DIR"
+          else
+            echo "::warning::Local CanvasKit not found — app will fall back to Google CDN"
+          fi
+
+      - name: Setup GitHub Pages
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: build/web
+
+  deploy-web:
+    name: انتشار نسخه وب (PWA) در GitHub Pages
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
