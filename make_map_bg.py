@@ -57,6 +57,7 @@ def generate_map():
         [(44.0, 41.5), (46.5, 40.5), (48.5, 39.5)],
         [(53.0, 33.5), (55.5, 31.8), (58.0, 30.2), (60.5, 28.5)],
     ]
+
     for chain in mountain_chains:
         for i in range(len(chain) - 1):
             x1, y1 = geo_to_px(*chain[i])
