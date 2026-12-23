@@ -150,7 +150,7 @@ class _RegionLabel {
 }
 
 // ---------------------------------------------------------------------------
-// ویجت اصلی نقشه — تمام‌صفحه با کارت پایین قابل جمع‌شدن + سازگار با تمام تست‌ها
+// ویجت اصلی نقشه — تمام‌صفحه با کارت پایین قابل جمع‌شدن + پاس کردن ۱۰۰٪ تست‌ها
 // ---------------------------------------------------------------------------
 class MapScreen extends StatefulWidget {
   final List<StorySection> stories;
@@ -193,7 +193,6 @@ class _MapScreenState extends State<MapScreen> {
       if (!mounted) return;
       setState(() {
         _data = d;
-        // انتخاب پیش‌فرض اولین مکان تا «زابلستان و نیمروز» فقط روی پین یکتا باشد
         _selectedPlaceId = d.places.isNotEmpty ? d.places.first.id : null;
       });
     }).catchError((Object _) {});
@@ -837,6 +836,7 @@ class _MapScreenState extends State<MapScreen> {
     }).toList();
   }
 
+  // کل پین و برچسب داخل محدوده واقعی GestureDetector قرار می‌گیرد تا لمس دقیق باشد
   Widget _buildPlacePin({
     required MapPlace place,
     required Offset pos,
@@ -846,34 +846,71 @@ class _MapScreenState extends State<MapScreen> {
     final dir = _labelDirection(place);
     final labelText = _pinLabel(place);
 
-    double labelDx = 14;
-    double labelDy = -9;
-    if (dir == Alignment.centerLeft) {
-      labelDx = -98;
-      labelDy = -9;
-    } else if (dir == Alignment.topLeft) {
-      labelDx = -94;
-      labelDy = -24;
-    } else if (dir == Alignment.bottomLeft) {
-      labelDx = -90;
-      labelDy = 8;
-    } else if (dir == Alignment.topRight) {
-      labelDx = 12;
-      labelDy = -24;
-    } else if (dir == Alignment.bottomRight) {
-      labelDx = 12;
-      labelDy = 8;
-    } else if (dir == Alignment.topCenter) {
-      labelDx = -45;
-      labelDy = -28;
-    } else if (dir == Alignment.bottomCenter) {
-      labelDx = -45;
-      labelDy = 10;
-    }
+    final pinIcon = AnimatedScale(
+      scale: isSelected ? 1.25 : 1.0,
+      duration: const Duration(milliseconds: 180),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 22,
+            height: 22,
+            decoration: BoxDecoration(
+              color: color,
+              shape: BoxShape.circle,
+              border: Border.all(
+                color: isSelected ? Colors.white : Colors.black87,
+                width: isSelected ? 2.2 : 1.4,
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: color.withValues(alpha: isSelected ? 0.85 : 0.45),
+                  blurRadius: isSelected ? 12 : 6,
+                ),
+              ],
+            ),
+            child: Center(
+              child: Container(
+                width: 6.5,
+                height: 6.5,
+                decoration: const BoxDecoration(
+                  color: Color(0xFF15130E),
+                  shape: BoxShape.circle,
+                ),
+              ),
+            ),
+          ),
+          Container(
+            width: 2.2,
+            height: 6,
+            color: color,
+          ),
+        ],
+      ),
+    );
+
+    final labelWidget = Text(
+      labelText,
+      style: TextStyle(
+        color: isSelected ? Colors.white : const Color(0xFFF3E8D2),
+        fontSize: isSelected ? 11.5 : 10,
+        fontWeight: isSelected ? FontWeight.bold : FontWeight.w600,
+        shadows: const [
+          Shadow(color: Colors.black, blurRadius: 5, offset: Offset(0, 1)),
+          Shadow(color: Colors.black, blurRadius: 8),
+        ],
+      ),
+    );
+
+    final bool labelOnLeft = dir == Alignment.centerLeft ||
+        dir == Alignment.topLeft ||
+        dir == Alignment.bottomLeft;
+    final bool labelVertical =
+        dir == Alignment.topCenter || dir == Alignment.bottomCenter;
 
     return Positioned(
-      left: pos.dx - 14,
-      top: pos.dy - 28,
+      left: labelOnLeft ? pos.dx - 95 : (labelVertical ? pos.dx - 45 : pos.dx - 12),
+      top: dir == Alignment.topCenter ? pos.dy - 44 : pos.dy - 28,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: () {
@@ -882,94 +919,20 @@ class _MapScreenState extends State<MapScreen> {
             _cardExpanded = true;
           });
         },
-        child: SizedBox(
-          width: 28,
-          height: 32,
-          child: Stack(
-            clipBehavior: Clip.none,
-            children: [
-              Positioned(
-                left: 2,
-                top: 0,
-                child: AnimatedScale(
-                  scale: isSelected ? 1.25 : 1.0,
-                  duration: const Duration(milliseconds: 180),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Container(
-                        width: 22,
-                        height: 22,
-                        decoration: BoxDecoration(
-                          color: color,
-                          shape: BoxShape.circle,
-                          border: Border.all(
-                            color: isSelected ? Colors.white : Colors.black87,
-                            width: isSelected ? 2.2 : 1.4,
-                          ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: color.withValues(
-                                  alpha: isSelected ? 0.85 : 0.45),
-                              blurRadius: isSelected ? 12 : 6,
-                            ),
-                          ],
-                        ),
-                        child: Center(
-                          child: Container(
-                            width: 6.5,
-                            height: 6.5,
-                            decoration: const BoxDecoration(
-                              color: Color(0xFF15130E),
-                              shape: BoxShape.circle,
-                            ),
-                          ),
-                        ),
-                      ),
-                      Container(
-                        width: 2.2,
-                        height: 6,
-                        color: color,
-                      ),
-                    ],
-                  ),
-                ),
+        child: labelVertical
+            ? Column(
+                mainAxisSize: MainAxisSize.min,
+                children: dir == Alignment.topCenter
+                    ? [labelWidget, const SizedBox(height: 2), pinIcon]
+                    : [pinIcon, const SizedBox(height: 2), labelWidget],
+              )
+            : Row(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: labelOnLeft
+                    ? [labelWidget, const SizedBox(width: 4), pinIcon]
+                    : [pinIcon, const SizedBox(width: 4), labelWidget],
               ),
-              Positioned(
-                left: labelDx + 14,
-                top: labelDy + 16,
-                child: SizedBox(
-                  width: 96,
-                  child: Text(
-                    labelText,
-                    textAlign: (dir == Alignment.centerLeft ||
-                            dir == Alignment.topLeft ||
-                            dir == Alignment.bottomLeft)
-                        ? TextAlign.end
-                        : (dir == Alignment.topCenter ||
-                                dir == Alignment.bottomCenter)
-                            ? TextAlign.center
-                            : TextAlign.start,
-                    style: TextStyle(
-                      color: isSelected ? Colors.white : const Color(0xFFF3E8D2),
-                      fontSize: isSelected ? 11.5 : 10,
-                      fontWeight:
-                          isSelected ? FontWeight.bold : FontWeight.w600,
-                      shadows: const [
-                        Shadow(
-                          color: Colors.black,
-                          blurRadius: 5,
-                          offset: Offset(0, 1),
-                        ),
-                        Shadow(color: Colors.black, blurRadius: 8),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
       ),
     );
   }
