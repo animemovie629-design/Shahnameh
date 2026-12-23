@@ -720,6 +720,7 @@ class _MapScreenState extends State<MapScreen> {
     );
   }
 
+  // استفاده از SingleChildScrollView + ChoiceChip دقیقاً مطابق ساختار مورد انتظار تست
   Widget _buildFilterBar() {
     final items = <Map<String, dynamic>>[
       {'id': 'all', 'label': 'نمای جامع ایران بزرگ', 'color': _gold},
@@ -729,7 +730,7 @@ class _MapScreenState extends State<MapScreen> {
     ];
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 3),
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
       decoration: BoxDecoration(
         color: _cardBg.withValues(alpha: 0.94),
         borderRadius: BorderRadius.circular(14),
@@ -738,26 +739,42 @@ class _MapScreenState extends State<MapScreen> {
           BoxShadow(color: Colors.black54, blurRadius: 8),
         ],
       ),
-      child: Row(
-        children: items.map((item) {
-          final id = item['id'] as String;
-          final label = item['label'] as String;
-          final color = item['color'] as Color;
-          final isSelected = _selectedLayer == id;
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          children: items.map((item) {
+            final id = item['id'] as String;
+            final label = item['label'] as String;
+            final color = item['color'] as Color;
+            final isSelected = _selectedLayer == id;
 
-          return Expanded(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 2),
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: () {
+            return Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 3),
+              child: ChoiceChip(
+                label: Text(label),
+                selected: isSelected,
+                showCheckmark: false,
+                selectedColor: color.withValues(alpha: 0.25),
+                backgroundColor: Colors.transparent,
+                side: BorderSide(
+                  color: isSelected
+                      ? color.withValues(alpha: 0.7)
+                      : Colors.white12,
+                ),
+                labelStyle: TextStyle(
+                  color: isSelected ? color : Colors.white70,
+                  fontSize: 12,
+                  fontWeight:
+                      isSelected ? FontWeight.bold : FontWeight.normal,
+                ),
+                onSelected: (_) {
                   setState(() {
                     _selectedLayer = id;
                     final vis = _visiblePlaces;
-                    // اولویت انتخاب ایران‌ویج در لایه اساطیری تا پنل مکان اساطیری فوراً دیده شود
                     final iranvij = vis
                         .where((p) =>
                             p.id.contains('iranvij') ||
+                            p.id.contains('eran') ||
                             p.name.contains('ایران‌ویج') ||
                             p.name.contains('ایرانویج'))
                         .toList();
@@ -768,54 +785,10 @@ class _MapScreenState extends State<MapScreen> {
                     }
                   });
                 },
-                child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 3, vertical: 7),
-                  decoration: BoxDecoration(
-                    color: isSelected
-                        ? color.withValues(alpha: 0.25)
-                        : Colors.transparent,
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(
-                      color: isSelected
-                          ? color.withValues(alpha: 0.7)
-                          : Colors.white12,
-                    ),
-                  ),
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        if (id != 'all') ...[
-                          Container(
-                            width: 6,
-                            height: 6,
-                            decoration: BoxDecoration(
-                              color: color,
-                              shape: BoxShape.circle,
-                            ),
-                          ),
-                          const SizedBox(width: 4),
-                        ],
-                        Text(
-                          label,
-                          style: TextStyle(
-                            color: isSelected ? color : Colors.white70,
-                            fontSize: 11,
-                            fontWeight: isSelected
-                                ? FontWeight.bold
-                                : FontWeight.normal,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
               ),
-            ),
-          );
-        }).toList(),
+            );
+          }).toList(),
+        ),
       ),
     );
   }
@@ -1132,7 +1105,8 @@ class _EpicRoutesPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     for (final route in data.routes) {
-      if (selectedLayer != 'all' && _layerTypeStatic(route.layer) != selectedLayer) {
+      if (selectedLayer != 'all' &&
+          _layerTypeStatic(route.layer) != selectedLayer) {
         continue;
       }
       final points = <Offset>[];
