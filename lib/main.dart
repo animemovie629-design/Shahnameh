@@ -1,5 +1,5 @@
 // ============================================================================
-// شاهنامه فردوسی — نسخه ۴
+// شاهنامه فردوسی — نسخه ۵
 // اپلیکیشن آفلاین شاهنامه با خط داستانی، معنی بیت‌به‌بیت گنجور، خوانش صوتی،
 // واژه‌نامه جامع، سه حالت مطالعه، تجربهٔ مطالعهٔ حرفه‌ای (نشان‌گذاری بیت،
 // یادداشت شخصی، برجسته‌سازی، تاریخچه و بازگشت دقیق به آخرین بیت)،
@@ -19,12 +19,15 @@ import 'package:share_plus/share_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import 'shahnameh5_data.dart';
+import 'shahnameh5_home.dart';
+
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
   runApp(const ShahnamehApp());
 }
 
-const String kAppVersion = '4.0.0';
+const String kAppVersion = '5.0.0';
 const String kUpdatesUrl =
     'https://raw.githubusercontent.com/animemovie629-design/Shahnameh/main/updates.json';
 const String kReleasesUrl =
@@ -175,6 +178,7 @@ class CharacterInfo {
   final String aka; // لقب‌ها
   final String role; // شاه / پهلوان / بانو / دشمن / اسطوره
   final String era; // اساطیری / کیانی / تاریخی
+  final String categoryKey; // دستهٔ دانشنامه: heroes / gods / demons / beasts
   final String desc;
   final String? father;
   final String? mother;
@@ -192,6 +196,7 @@ class CharacterInfo {
     required this.role,
     required this.era,
     required this.desc,
+    this.categoryKey = 'heroes',
     this.father,
     this.mother,
     this.spouses = const [],
@@ -211,6 +216,7 @@ class CharacterInfo {
       aka: j['aka']?.toString() ?? '',
       role: j['role']?.toString() ?? 'اسطوره',
       era: j['era']?.toString() ?? 'شاهنامه',
+      categoryKey: (j['categoryKey'] ?? 'heroes').toString(),
       desc: j['desc']?.toString() ?? '',
       father: j['father']?.toString(),
       mother: j['mother']?.toString(),
@@ -901,7 +907,7 @@ class _ShahnamehAppState extends State<ShahnamehApp> {
       themeMode:
           _settings.mode == ReadingMode.dark ? ThemeMode.dark : ThemeMode.light,
       home: _settingsLoaded
-          ? StoryLineScreen(
+          ? AppShell(
               settings: _settings,
               onSettingsChanged: _updateSettings,
             )
@@ -916,11 +922,19 @@ class _ShahnamehAppState extends State<ShahnamehApp> {
 class StoryLineScreen extends StatefulWidget {
   final ReaderSettings settings;
   final ValueChanged<ReaderSettings> onSettingsChanged;
+  final ShahnamehPeriod? period; // فیلتر دوره (از PeriodPickerScreen)
+  final List<StorySection>? initialStories; // دادهٔ ازپیش‌بارخوردهٔ AppShell
+  final Map<String, String>? initialDictionary;
+  final bool autoContinue; // بازگشت مستقیم به داستان/بخش/بیت ذخیره‌شده
 
   const StoryLineScreen({
     super.key,
     required this.settings,
     required this.onSettingsChanged,
+    this.period,
+    this.initialStories,
+    this.initialDictionary,
+    this.autoContinue = false,
   });
 
   @override
@@ -982,26 +996,37 @@ class _StoryLineScreenState extends State<StoryLineScreen> {
         }
       });
 
-      final String shahnamehStr =
-          await rootBundle.loadString('assets/shahnameh.json');
-      final List<dynamic> shahnamehJson = json.decode(shahnamehStr);
-      final loadedStories =
-          shahnamehJson.map((e) => StorySection.fromJson(e)).toList();
+      // داده‌ها ممکن است از AppShell ازپیش‌بارخورده باشند؛ در آن صورت
+      // خواندن دوبارهٔ فایل‌های حجیم لازم نیست.
+      List<StorySection> loadedStories;
+      Map<String, String> loadedDict;
+      if (widget.initialStories != null) {
+        loadedStories = widget.initialStories!;
+        loadedDict = Map<String, String>.from(
+            widget.initialDictionary ?? const {});
+      } else {
+        final String shahnamehStr =
+            await rootBundle.loadString('assets/shahnameh.json');
+        final List<dynamic> shahnamehJson = json.decode(shahnamehStr);
+        loadedStories =
+            shahnamehJson.map((e) => StorySection.fromJson(e)).toList();
 
-      final String dictStr =
-          await rootBundle.loadString('assets/dictionary.json');
-      final Map<String, dynamic> dictJson = json.decode(dictStr);
-      final loadedDict = dictJson.map((k, v) => MapEntry(k, v.toString()));
+        final String dictStr =
+            await rootBundle.loadString('assets/dictionary.json');
+        final Map<String, dynamic> dictJson = json.decode(dictStr);
+        loadedDict = dictJson.map((k, v) => MapEntry(k, v.toString()));
+      }
 
       if (!mounted) return;
       setState(() {
         allStories = loadedStories;
-        filteredStories = loadedStories;
         dictionary = loadedDict;
         positions = posMap;
         isLoading = false;
       });
+      _applyFilters();
       _fetchOnlineUpdates();
+      if (widget.autoContinue) _autoContinueToSavedVerse();
     } catch (_) {
       if (!mounted) return;
       setState(() {
@@ -1075,6 +1100,16 @@ class _StoryLineScreenState extends State<StoryLineScreen> {
     return vi >= 0 ? vi : null;
   }
 
+  /// «ادامه مطالعهٔ دقیق»: بازگشت مستقیم به داستان، بخش و بیت ذخیره‌شده.
+  void _autoContinueToSavedVerse() {
+    final story = _continueStory;
+    if (story == null || !mounted) return;
+    final epIdx = _continueEpisodeIndex ?? 0;
+    final pos = positions[story.catId];
+    final vi = _verseIndexFromPos(story, pos);
+    _openEpisode(story, epIdx, initialVerseIndex: vi);
+  }
+
   Future<void> _saveLastRead(StorySection story, StoryEpisode episode) async {
     lastReadCatId = story.catId;
     lastReadPoemId = episode.id;
@@ -1124,7 +1159,12 @@ class _StoryLineScreenState extends State<StoryLineScreen> {
   void _applyFilters() {
     setState(() {
       final q = normalizePersianSearch(searchQuery);
-      filteredStories = allStories.where((s) {
+      final base = widget.period == null
+          ? allStories
+          : allStories
+              .where((s) => periodOfCatId(s.catId) == widget.period)
+              .toList();
+      filteredStories = base.where((s) {
         final matchesBookmark =
             !showOnlyBookmarks || bookmarkedTitles.contains(s.title);
         if (!matchesBookmark) return false;
@@ -1220,8 +1260,11 @@ class _StoryLineScreenState extends State<StoryLineScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('شاهنامه فردوسی',
-            style: TextStyle(fontWeight: FontWeight.bold)),
+        title: Text(
+            widget.period == null
+                ? 'شاهنامه فردوسی'
+                : periodTitle(widget.period!),
+            style: const TextStyle(fontWeight: FontWeight.bold)),
         actions: [
           IconButton(
             tooltip: 'کتابخانه من (نشان‌ها، یادداشت‌ها، تاریخچه)',
@@ -3309,6 +3352,107 @@ class VerseCard extends StatelessWidget {
 // ---------------------------------------------------------------------------
 // پخش‌کننده خوانش صوتی گنجور — با کنترل سرعت، جابه‌جایی و پیش/بعد
 // ---------------------------------------------------------------------------
+/// موتور صوتی مشترک — یک‌بار ساخته می‌شود و با خروج از صفحهٔ مطالعه
+/// نابود نمی‌شود؛ خوانش فعال، سرعت و تنظیمات آن در بازگشت حفظ می‌ماند.
+class _AudioEngine {
+  _AudioEngine._();
+
+  static final _AudioEngine instance = _AudioEngine._();
+
+  static const List<double> speeds = [0.75, 1.0, 1.25, 1.5, 2.0];
+  static const List<String> speedLabels = ['۰٫۷۵', '۱', '۱٫۲۵', '۱٫۵', '۲'];
+
+  AudioPlayer? _player;
+  final List<VoidCallback> _listeners = <VoidCallback>[];
+
+  String loadedUrl = '';
+  String? _loadingUrl;
+  int speedIdx = 1;
+  bool playing = false;
+
+  AudioPlayer? get player => _player;
+  bool get isLoading => _loadingUrl != null;
+
+  void addListener(VoidCallback l) {
+    if (!_listeners.contains(l)) _listeners.add(l);
+  }
+
+  void removeListener(VoidCallback l) => _listeners.remove(l);
+
+  void _notify() {
+    for (final l in List<VoidCallback>.from(_listeners)) {
+      l();
+    }
+  }
+
+  Future<void> _ensurePlayer() async {
+    if (_player != null) return;
+    final p = AudioPlayer();
+    _player = p;
+    // اشتراک این جریان تا پایان عمر برنامه زنده می‌ماند — موتور هرگز نابود نمی‌شود.
+    p.playerStateStream.listen((state) {
+      if (state.processingState == ProcessingState.completed &&
+          state.playing) {
+        unawaited(p.pause());
+        unawaited(p.seek(Duration.zero));
+      }
+      playing = state.playing;
+      _notify();
+    });
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      speedIdx = (prefs.getInt('audioSpeedIdx') ?? 1)
+          .clamp(0, speeds.length - 1);
+    } catch (_) {
+      // حافظه در دسترس نیست — سرعت پیش‌فرض.
+    }
+    _notify();
+  }
+
+  Future<void> pause() async {
+    await _player?.pause();
+  }
+
+  Future<void> seekTo(double seconds) async {
+    await _player?.seek(Duration(seconds: seconds.round()));
+  }
+
+  Future<void> setSpeedIdx(int idx) async {
+    if (idx < 0 || idx >= speeds.length || idx == speedIdx) return;
+    speedIdx = idx;
+    await _player?.setSpeed(speeds[idx]);
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setInt('audioSpeedIdx', idx);
+    } catch (_) {
+      // ذخیرهٔ سرعت اختیاری است؛ نباید پخش را مزاحم کند.
+    }
+    _notify();
+  }
+
+  /// بارگذاری و پخش نشانی تازه؛ اگر خوانش بخش دیگری فعال باشد،
+  /// خوانش تازه جای آن را می‌گیرد (به‌جای توقفِ بی‌دلیل).
+  Future<void> loadAndPlay(String url) async {
+    await _ensurePlayer();
+    _loadingUrl = url;
+    _notify();
+    try {
+      if (loadedUrl != url) {
+        await _player!.setUrl(url);
+        await _player!.setSpeed(speeds[speedIdx]);
+        loadedUrl = url;
+      }
+      _loadingUrl = null;
+      unawaited(_player!.play().catchError((Object _) {}));
+    } catch (_) {
+      _loadingUrl = null;
+      _notify();
+      rethrow;
+    }
+    _notify();
+  }
+}
+
 class _AudioBar extends StatefulWidget {
   final List<AudioTrack> tracks;
 
@@ -3324,23 +3468,31 @@ class _AudioBarState extends State<_AudioBar>
   @override
   bool get wantKeepAlive => true;
 
-  AudioPlayer? _player;
-  StreamSubscription? _stateSub;
+  final _AudioEngine _engine = _AudioEngine.instance;
   int _selected = 0;
-  bool _playing = false;
-  bool _loading = false;
-  String _loadedUrl = '';
-  int _speedIdx = 1;
 
-  static const List<double> _speeds = [0.75, 1.0, 1.25, 1.5, 2.0];
-  static const List<String> _speedLabels = ['۰٫۷۵', '۱', '۱٫۲۵', '۱٫۵', '۲'];
+  @override
+  void initState() {
+    super.initState();
+    _engine.addListener(_onEngineChanged);
+  }
 
   @override
   void dispose() {
-    _stateSub?.cancel();
-    _player?.dispose();
+    // فقط شنوندهٔ همین ویجت آزاد می‌شود؛ موتور صوتی زنده می‌ماند.
+    _engine.removeListener(_onEngineChanged);
     super.dispose();
   }
+
+  void _onEngineChanged() {
+    if (mounted) setState(() {});
+  }
+
+  bool get _isCurrentTrackLoaded =>
+      _engine.loadedUrl == widget.tracks[_selected].url &&
+      widget.tracks[_selected].url.isNotEmpty;
+
+  bool get _playing => _engine.playing && _isCurrentTrackLoaded;
 
   String _fmtDuration(Duration? d) {
     if (d == null || d.inSeconds <= 0) return '۰:۰۰';
@@ -3349,39 +3501,24 @@ class _AudioBarState extends State<_AudioBar>
   }
 
   Future<void> _toggle() async {
-    if (_playing) {
-      await _player?.pause();
-      if (mounted) setState(() => _playing = false);
+    final track = widget.tracks[_selected];
+    // اگر خوانش فعال متعلق به بخش دیگری است، آن را متوقف نکن؛
+    // خوانش همین بخش را جای آن بنشان.
+    if (_engine.playing && _isCurrentTrackLoaded) {
+      await _engine.pause();
       return;
     }
-    final track = widget.tracks[_selected];
-    try {
-      setState(() => _loading = true);
-      _player ??= AudioPlayer();
-      _stateSub ??= _player!.playerStateStream.listen((state) {
-        if (!mounted) return;
-        if (state.processingState == ProcessingState.completed) {
-          if (state.playing) {
-            _player!.pause();
-            _player!.seek(Duration.zero);
-          }
-          setState(() => _playing = false);
-          return;
-        }
-        setState(() => _playing = state.playing);
-      });
-      if (_loadedUrl != track.url) {
-        await _player!.setUrl(track.url);
-        await _player!.setSpeed(_speeds[_speedIdx]);
-        _loadedUrl = track.url;
-      }
+    if (track.url.isEmpty) {
       if (!mounted) return;
-      setState(() => _loading = false);
-      // play() تا پایان پخش تمام نمی‌شود؛ منتظرش نمی‌مانیم
-      unawaited(_player!.play().catchError((Object _) {}));
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          content: Text('خوانش صوتی این بخش در دسترس نیست'),
+          duration: Duration(seconds: 2)));
+      return;
+    }
+    try {
+      await _engine.loadAndPlay(track.url);
     } catch (_) {
       if (!mounted) return;
-      setState(() => _loading = false);
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
           content: Text('پخش خوانش ممکن نشد — اتصال اینترنت را بررسی کنید'),
           duration: Duration(seconds: 2)));
@@ -3389,23 +3526,17 @@ class _AudioBarState extends State<_AudioBar>
   }
 
   Future<void> _setSpeed(int idx) async {
-    if (idx < 0 || idx >= _speeds.length) return;
-    setState(() => _speedIdx = idx);
-    await _player?.setSpeed(_speeds[idx]);
+    await _engine.setSpeedIdx(idx);
   }
 
   Future<void> _seek(double seconds) async {
-    await _player?.seek(Duration(seconds: seconds.round()));
+    await _engine.seekTo(seconds);
   }
 
   void _selectTrack(int? v) {
     if (v == null || v == _selected) return;
-    setState(() {
-      _selected = v;
-      _playing = false;
-    });
-    _player?.pause();
-    _loadedUrl = '';
+    setState(() => _selected = v);
+    unawaited(_engine.pause());
   }
 
   void _prevNext(int delta) {
@@ -3419,7 +3550,9 @@ class _AudioBarState extends State<_AudioBar>
     final theme = Theme.of(context);
     final accent = theme.colorScheme.primary;
     final track = widget.tracks[_selected];
-    final player = _player;
+    final player = _engine.player;
+    final isCurrentLoading =
+        _engine.isLoading && !_isCurrentTrackLoaded;
 
     return Card(
       margin: const EdgeInsets.only(bottom: 14),
@@ -3438,7 +3571,7 @@ class _AudioBarState extends State<_AudioBar>
                   tooltip: _playing ? 'توقف خوانش' : 'پخش خوانش',
                   iconSize: 34,
                   color: accent,
-                  icon: _loading
+                  icon: isCurrentLoading
                       ? const SizedBox(
                           width: 22,
                           height: 22,
@@ -3500,10 +3633,10 @@ class _AudioBarState extends State<_AudioBar>
                 Tooltip(
                   message: 'سرعت پخش',
                   child: TextButton(
-                    onPressed: () =>
-                        _setSpeed((_speedIdx + 1) % _speeds.length),
+                    onPressed: () => _setSpeed(
+                        (_engine.speedIdx + 1) % _AudioEngine.speeds.length),
                     child: Text(
-                      '${_speedLabels[_speedIdx]}×',
+                      '${_AudioEngine.speedLabels[_engine.speedIdx]}×',
                       style: TextStyle(
                           color: accent,
                           fontSize: 13,
@@ -3599,6 +3732,7 @@ class _EncyclopediaScreenState extends State<EncyclopediaScreen>
   EncyclopediaData? _data;
   String _query = '';
   String _roleFilter = 'همه';
+  String _catFilter = kAllCategoriesLabel; // دستهٔ فعال دانشنامه
   Timer? _debounce;
 
   static const List<String> _roles = [
@@ -3634,6 +3768,10 @@ class _EncyclopediaScreenState extends State<EncyclopediaScreen>
     if (d == null) return const <CharacterInfo>[];
     final q = normalizePersianSearch(_query);
     return d.characters.where((c) {
+      if (_catFilter != kAllCategoriesLabel &&
+          c.categoryKey != _catFilter) {
+        return false;
+      }
       if (_roleFilter != 'همه' && c.role != _roleFilter) return false;
       return c.matchesQuery(q);
     }).toList();
@@ -3701,6 +3839,22 @@ class _EncyclopediaScreenState extends State<EncyclopediaScreen>
               border: OutlineInputBorder(),
             ),
             onChanged: _onSearch,
+          ),
+        ),
+        SizedBox(
+          height: 46,
+          child: ListView(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+            children: categoryFilterChips(
+              context: context,
+              selected: _catFilter,
+              onSelect: (r) {
+                if (mounted) {
+                  setState(() => _catFilter = r);
+                }
+              },
+            ),
           ),
         ),
         SizedBox(

@@ -16,7 +16,9 @@
       "places": [],
       "storyCats": [
         35
-      ]
+      ],
+      "categoryKey": "heroes",
+      "category": "heroes"
     },
     {
       "id": "siamak",
@@ -31,7 +33,9 @@
       "places": [],
       "storyCats": [
         35
-      ]
+      ],
+      "categoryKey": "heroes",
+      "category": "heroes"
     },
     {
       "id": "hushang",
@@ -49,7 +53,9 @@
       "places": [],
       "storyCats": [
         36
-      ]
+      ],
+      "categoryKey": "heroes",
+      "category": "heroes"
     },
     {
       "id": "tahmuras",
@@ -69,7 +75,9 @@
       "places": [],
       "storyCats": [
         37
-      ]
+      ],
+      "categoryKey": "heroes",
+      "category": "heroes"
     },
     {
       "id": "jamshid",
@@ -90,7 +98,9 @@
       "places": [],
       "storyCats": [
         38
-      ]
+      ],
+      "categoryKey": "heroes",
+      "category": "heroes"
     },
     {
       "id": "zahhak",
@@ -117,7 +127,9 @@
       "storyCats": [
         39,
         40
-      ]
+      ],
+      "categoryKey": "demons",
+      "category": "demons"
     },
     {
       "id": "kaveh",
@@ -139,7 +151,9 @@
       "storyCats": [
         39,
         40
-      ]
+      ],
+      "categoryKey": "heroes",
+      "category": "heroes"
     },
     {
       "id": "fereydun",
@@ -162,7 +176,9 @@
         39,
         40,
         41
-      ]
+      ],
+      "categoryKey": "heroes",
+      "category": "heroes"
     },
     {
       "id": "salm",
@@ -179,7 +195,9 @@
       ],
       "storyCats": [
         40
-      ]
+      ],
+      "categoryKey": "heroes",
+      "category": "heroes"
     },
     {
       "id": "tur",
@@ -196,7 +214,9 @@
       ],
       "storyCats": [
         40
-      ]
+      ],
+      "categoryKey": "heroes",
+      "category": "heroes"
     },
     {
       "id": "iraj",
@@ -211,7 +231,9 @@
       "places": [],
       "storyCats": [
         40
-      ]
+      ],
+      "categoryKey": "heroes",
+      "category": "heroes"
     },
     {
       "id": "manuchehr",
@@ -235,7 +257,9 @@
       "storyCats": [
         41,
         42
-      ]
+      ],
+      "categoryKey": "heroes",
+      "category": "heroes"
     },
     {
       "id": "nozar",
@@ -253,7 +277,9 @@
       "places": [],
       "storyCats": [
         42
-      ]
+      ],
+      "categoryKey": "heroes",
+      "category": "heroes"
     },
     {
       "id": "kiqobad",
@@ -272,7 +298,9 @@
       ],
       "storyCats": [
         45
-      ]
+      ],
+      "categoryKey": "heroes",
+      "category": "heroes"
     },
     {
       "id": "kikavus",
@@ -299,7 +327,9 @@
         46,
         47,
         49
-      ]
+      ],
+      "categoryKey": "heroes",
+      "category": "heroes"
     },
     {
       "id": "sudabeh",
@@ -319,7 +349,9 @@
       "storyCats": [
         47,
         49
-      ]
+      ],
+      "categoryKey": "heroes",
+      "category": "heroes"
     },
     {
       "id": "siavash",
@@ -344,7 +376,9 @@
       "storyCats": [
         49,
         51
-      ]
+      ],
+      "categoryKey": "heroes",
+      "category": "heroes"
     },
     {
       "id": "farangis",
@@ -368,7 +402,9 @@
       "storyCats": [
         49,
         50
-      ]
+      ],
+      "categoryKey": "heroes",
+      "category": "heroes"
     },
     {
       "id": "afrasiyab",
@@ -402,7 +438,9 @@
         55,
         56,
         57
-      ]
+      ],
+      "categoryKey": "demons",
+      "category": "demons"
     },
     {
       "id": "garsivaz",
@@ -428,7 +466,9 @@
         49,
         51,
         56
-      ]
+      ],
+      "categoryKey": "demons",
+      "category": "demons"
     },
     {
       "id": "piran",
@@ -453,7 +493,9 @@
         49,
         50,
         56
-      ]
+      ],
+      "categoryKey": "heroes",
+      "category": "heroes"
     },
     {
       "id": "kaykhosrow",
@@ -474,7 +516,9 @@
         52,
         53,
         57
-      ]
+      ],
+      "categoryKey": "heroes",
+      "category": "heroes"
     },
     {
       "id": "frood",
@@ -489,7 +533,9 @@
       "places": [],
       "storyCats": [
         51
-      ]
+      ],
+      "categoryKey": "heroes",
+      "category": "heroes"
     },
     {
       "id": "tus",
@@ -508,7 +554,9 @@
         51,
         56,
         57
-      ]
+      ],
+      "categoryKey": "heroes",
+      "category": "heroes"
     },
     {
       "id": "goudarz",
@@ -528,7 +576,9 @@
         52,
         56,
         57
-      ]
+      ],
+      "categoryKey": "heroes",
+      "category": "heroes"
     },
     {
       "id": "giv",
@@ -550,7 +600,9 @@
       "storyCats": [
         50,
         57
-      ]
+      ],
+      "categoryKey": "heroes",
+      "category": "heroes"
     },
     {
       "id": "banugoshesp",
@@ -572,7 +624,9 @@
       "places": [],
       "storyCats": [
         59
-      ]
+      ],
+      "categoryKey": "heroes",
+      "category": "heroes"
     },
     {
       "id": "bijan",
@@ -594,7 +648,9 @@
       "storyCats": [
         55,
         56
-      ]
+      ],
+      "categoryKey": "heroes",
+      "category": "heroes"
     },
     {
       "id": "manijeh",
@@ -614,7 +670,9 @@
       ],
       "storyCats": [
         55
-      ]
+      ],
+      "categoryKey": "heroes",
+      "category": "heroes"
     },
     {
       "id": "lohrasp",
@@ -637,7 +695,9 @@
       "places": [],
       "storyCats": [
         58
-      ]
+      ],
+      "categoryKey": "heroes",
+      "category": "heroes"
     },
     {
       "id": "goshtasp",
@@ -657,7 +717,9 @@
       "storyCats": [
         59,
         60
-      ]
+      ],
+      "categoryKey": "heroes",
+      "category": "heroes"
     },
     {
       "id": "esfandiyar",
@@ -675,7 +737,9 @@
       "storyCats": [
         60,
         61
-      ]
+      ],
+      "categoryKey": "heroes",
+      "category": "heroes"
     },
     {
       "id": "nariman",
@@ -695,7 +759,9 @@
       "storyCats": [
         41,
         42
-      ]
+      ],
+      "categoryKey": "heroes",
+      "category": "heroes"
     },
     {
       "id": "sam",
@@ -718,7 +784,9 @@
       "storyCats": [
         41,
         42
-      ]
+      ],
+      "categoryKey": "heroes",
+      "category": "heroes"
     },
     {
       "id": "zal",
@@ -753,7 +821,9 @@
         41,
         48,
         62
-      ]
+      ],
+      "categoryKey": "heroes",
+      "category": "heroes"
     },
     {
       "id": "rudabeh",
@@ -778,7 +848,9 @@
       "storyCats": [
         41,
         48
-      ]
+      ],
+      "categoryKey": "heroes",
+      "category": "heroes"
     },
     {
       "id": "mehrab",
@@ -797,7 +869,9 @@
       ],
       "storyCats": [
         41
-      ]
+      ],
+      "categoryKey": "heroes",
+      "category": "heroes"
     },
     {
       "id": "rostam",
@@ -843,7 +917,9 @@
         60,
         61,
         62
-      ]
+      ],
+      "categoryKey": "heroes",
+      "category": "heroes"
     },
     {
       "id": "tahmineh",
@@ -865,7 +941,9 @@
       ],
       "storyCats": [
         48
-      ]
+      ],
+      "categoryKey": "heroes",
+      "category": "heroes"
     },
     {
       "id": "sohrab",
@@ -884,7 +962,9 @@
       ],
       "storyCats": [
         48
-      ]
+      ],
+      "categoryKey": "heroes",
+      "category": "heroes"
     },
     {
       "id": "shaghad",
@@ -902,7 +982,9 @@
       ],
       "storyCats": [
         62
-      ]
+      ],
+      "categoryKey": "demons",
+      "category": "demons"
     },
     {
       "id": "akvan",
@@ -917,7 +999,9 @@
       "places": [],
       "storyCats": [
         54
-      ]
+      ],
+      "categoryKey": "demons",
+      "category": "demons"
     },
     {
       "id": "simorgh",
@@ -945,7 +1029,9 @@
         41,
         48,
         61
-      ]
+      ],
+      "categoryKey": "gods",
+      "category": "gods"
     },
     {
       "id": "rakhsh",
@@ -963,7 +1049,9 @@
         48,
         54,
         62
-      ]
+      ],
+      "categoryKey": "beasts",
+      "category": "beasts"
     },
     {
       "id": "ardeshir",
@@ -978,7 +1066,9 @@
       "places": [],
       "storyCats": [
         69
-      ]
+      ],
+      "categoryKey": "heroes",
+      "category": "heroes"
     },
     {
       "id": "bahramgur",
@@ -992,7 +1082,9 @@
       "places": [],
       "storyCats": [
         83
-      ]
+      ],
+      "categoryKey": "heroes",
+      "category": "heroes"
     },
     {
       "id": "khosrowparviz",
@@ -1009,7 +1101,9 @@
       "places": [],
       "storyCats": [
         88
-      ]
+      ],
+      "categoryKey": "heroes",
+      "category": "heroes"
     },
     {
       "id": "shiruyeh",
@@ -1024,7 +1118,9 @@
       "places": [],
       "storyCats": [
         89
-      ]
+      ],
+      "categoryKey": "heroes",
+      "category": "heroes"
     },
     {
       "id": "anushiravan",
@@ -1040,7 +1136,9 @@
       "places": [],
       "storyCats": [
         86
-      ]
+      ],
+      "categoryKey": "heroes",
+      "category": "heroes"
     },
     {
       "id": "alexander",
@@ -1058,7 +1156,9 @@
       ],
       "storyCats": [
         67
-      ]
+      ],
+      "categoryKey": "heroes",
+      "category": "heroes"
     },
     {
       "id": "bahramchobin",
@@ -1072,7 +1172,204 @@
       "places": [],
       "storyCats": [
         88
-      ]
+      ],
+      "categoryKey": "heroes",
+      "category": "heroes"
+    },
+    {
+      "id": "soroush",
+      "name": "سروش",
+      "role": "اسطوره",
+      "era": "اساطیری",
+      "categoryKey": "gods",
+      "desc": "سروش، ایزد پیام‌آور اهورامزداست؛ پیام‌های آسمانی را به پیامبران و پادشاهان می‌رساند، پاسبان شب‌ها و نگهبان آیین راستی است. در شاهنامه پیام ازدواج زرتشت را به گشتاسپ رساند و یاری‌گر راستان در داوری روزگار است.",
+      "rel": [
+        {
+          "id": "goshtasp",
+          "rel": "پیام‌رسان ایزدی در روزگار او"
+        }
+      ],
+      "aliases": [
+        "سروش",
+        "ایزد سروش"
+      ],
+      "places": [],
+      "storyCats": [
+        59
+      ],
+      "category": "gods"
+    },
+    {
+      "id": "div_sepid",
+      "name": "دیو سپید",
+      "role": "دشمن",
+      "era": "کیانی",
+      "categoryKey": "demons",
+      "desc": "دیو سپید، خوانِ هفتمِ هفت‌خوان اسفندیار است؛ دیویی تنومند و جادوگر که در دژ تاریک مازندران مردمان را به بند کشیده بود. اسفندیار پس از نبردی سخت چشمانش را کور کرد و سرش را از تن جدا کرد و جادوان را رها ساخت.",
+      "rel": [
+        {
+          "id": "esfandiyar",
+          "rel": "کشندهٔ او در خوان هفتم"
+        }
+      ],
+      "aliases": [
+        "دیو سپید",
+        "سپید دیو"
+      ],
+      "places": [
+        "mazandaran"
+      ],
+      "storyCats": [
+        60
+      ],
+      "category": "demons"
+    },
+    {
+      "id": "arjang",
+      "name": "ارژنگ دیو",
+      "role": "دشمن",
+      "era": "کیانی",
+      "categoryKey": "demons",
+      "desc": "ارژنگ (ارزنگ) دیوی است که در راه مازندران بر سرِ راه رستم برآمد؛ رستم در نخستین شبِ سفر با گرز و پهلوانی خویش او را کشت و راه را بر لشکر ایران گشود.",
+      "rel": [
+        {
+          "id": "rostam",
+          "rel": "کشندهٔ او در راه مازندران"
+        }
+      ],
+      "aliases": [
+        "ارزنگ",
+        "ارژنگ دیو"
+      ],
+      "places": [
+        "mazandaran"
+      ],
+      "storyCats": [
+        46
+      ],
+      "category": "demons"
+    },
+    {
+      "id": "gurdafarid",
+      "name": "گردآفرید",
+      "role": "بانو",
+      "era": "کیانی",
+      "categoryKey": "heroes",
+      "desc": "گردآفرید دخترِ غژدهم، دژبانِ دژِ سپند، است؛ بانویی پهلوان که در جنگ فرود و بهرام سیه‌پوش، خود زره پوشید و تیرباران کرد و در دفاع از دژ جان‌فشانی نمود؛ نامش نمودار بانوان جنگجوی شاهنامه است.",
+      "rel": [
+        {
+          "id": "frood",
+          "rel": "هم‌پیمان دفاع از دژ سپند"
+        }
+      ],
+      "aliases": [
+        "گردآفرید",
+        "دختر غژدهم"
+      ],
+      "places": [
+        "turan"
+      ],
+      "storyCats": [
+        51
+      ],
+      "category": "heroes"
+    },
+    {
+      "id": "gav_barmayeh",
+      "name": "گاو برمایه",
+      "role": "اسطوره",
+      "era": "کیانی",
+      "categoryKey": "beasts",
+      "desc": "گاو برمایه، خوانِ دومِ هفت‌خوان اسفندیار است؛ هیولایی گونگ‌چشم به شکل گاو که با مهِ بی‌پایان، لشکر را غرق‌الغرق می‌کرد؛ اسفندیار با گرز گونهٔ او را شکافت و هیولا در پسِ دیوارِ باران گریخت.",
+      "rel": [
+        {
+          "id": "esfandiyar",
+          "rel": "کشندهٔ او در هفت‌خوان"
+        }
+      ],
+      "aliases": [
+        "گاو برمایه"
+      ],
+      "places": [],
+      "storyCats": [
+        60
+      ],
+      "category": "beasts"
+    },
+    {
+      "id": "shabrang",
+      "name": "شبرنگ بهزاد",
+      "role": "اسطوره",
+      "era": "کیانی",
+      "categoryKey": "beasts",
+      "desc": "شبرنگ بهزاد، اسبِ سیاهِ چابکِ اسفندیار است؛ او را از هفت‌خوان تا دشواری‌های رستم و اسفندیار همراهی کرد و چون خواسته از پیکار بازگشت، در سوگِ خواسته سر بر خاک نهاد و جان سپرد؛ نمودار وفاداریِ جانورِ اساطیری.",
+      "rel": [
+        {
+          "id": "esfandiyar",
+          "rel": "سوارکار و همراه همیشگی او"
+        }
+      ],
+      "aliases": [
+        "شبرنگ",
+        "شبرنگ بهزاد"
+      ],
+      "places": [],
+      "storyCats": [
+        60,
+        61
+      ],
+      "category": "beasts"
+    },
+    {
+      "id": "azhdaha_haftkhan",
+      "name": "اژدهای هفت‌خوان",
+      "role": "دشمن",
+      "era": "کیانی",
+      "categoryKey": "demons",
+      "desc": "اژدهای هفت‌خوان، خوانِ پنجمِ راه مازندران است؛ اژدهایی تیره در دشتِ بی‌آب‌وعلف که در تاریکی شب بر رستم برآمد؛ رستم با نیزه سرش را شکافت، همان شب که رخش از وحشی گریخت و رستم به‌تنگا آمد.",
+      "rel": [
+        {
+          "id": "rostam",
+          "rel": "کشندهٔ او در خوان پنجم"
+        },
+        {
+          "id": "rakhsh",
+          "rel": "هم‌سفرِ ترسانِ آن شب"
+        }
+      ],
+      "aliases": [
+        "اژدهای هفت‌خوان",
+        "اژدهای رستم"
+      ],
+      "places": [],
+      "storyCats": [
+        48
+      ],
+      "category": "demons"
+    },
+    {
+      "id": "yazdan_bahram",
+      "name": "بهرام ایزد",
+      "role": "اسطوره",
+      "era": "اساطیری",
+      "categoryKey": "gods",
+      "desc": "بهرام (ورهران)، ایزدِ پیروزی و بهرهمندی است؛ در شاهنامه نگاهبانِ بهرام گور است و در دشوارترین لحظه‌ها — از شکافِ صخره تا به‌چنگ‌افتادن شیر — او را رهایی بخشید؛ نامِ او نشانهٔ نصرتِ ایزدی بر پادشاهِ دادگر است.",
+      "rel": [
+        {
+          "id": "bahramgur",
+          "rel": "نگاهبان و یاور او"
+        }
+      ],
+      "aliases": [
+        "بهرام",
+        "ورهران",
+        "بهرام ایزد"
+      ],
+      "places": [],
+      "storyCats": [
+        83
+      ],
+      "category": "gods"
     }
   ],
   "families": [
