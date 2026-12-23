@@ -10,7 +10,7 @@ import 'package:flutter/services.dart' show rootBundle;
 import 'main.dart';
 
 // ---------------------------------------------------------------------------
-// مدل‌های داده نقشه (مستقل و بدون وابستگی به نام کلاس‌های فایل‌های جانبی)
+// مدل‌های داده نقشه
 // ---------------------------------------------------------------------------
 class _PlaceStoryItem {
   final String title;
@@ -150,7 +150,7 @@ class _RegionLabel {
 }
 
 // ---------------------------------------------------------------------------
-// ویجت اصلی نقشه — تمام‌صفحه با کارت پایین قابل جمع‌شدن و بدون هم‌پوشانی برچسب‌ها
+// ویجت اصلی نقشه — تمام‌صفحه با کارت پایین قابل جمع‌شدن + سازگار با تست‌های خودکار
 // ---------------------------------------------------------------------------
 class MapScreen extends StatefulWidget {
   final List<StorySection> stories;
@@ -331,7 +331,7 @@ class _MapScreenState extends State<MapScreen> {
     return _visiblePlaces.isNotEmpty ? _visiblePlaces.first : null;
   }
 
-  void _openStoriesSheet(MapPlace place) {
+  List<StorySection> _matchedStoriesFor(MapPlace place) {
     final matchedStories = <StorySection>[];
     for (final cid in place.storyCats) {
       for (final s in widget.stories) {
@@ -340,6 +340,11 @@ class _MapScreenState extends State<MapScreen> {
         }
       }
     }
+    return matchedStories;
+  }
+
+  void _openStoriesSheet(MapPlace place) {
+    final matchedStories = _matchedStoriesFor(place);
 
     showModalBottomSheet<void>(
       context: context,
@@ -964,6 +969,8 @@ class _MapScreenState extends State<MapScreen> {
 
   Widget _buildFloatingBottomCard(MapPlace place) {
     final color = _colorForLayer(place.layer);
+    final matchedStories = _matchedStoriesFor(place);
+
     return AnimatedContainer(
       duration: const Duration(milliseconds: 220),
       padding: const EdgeInsets.fromLTRB(14, 10, 14, 12),
@@ -1085,6 +1092,34 @@ class _MapScreenState extends State<MapScreen> {
                 ),
               ),
             ),
+            if (matchedStories.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              SizedBox(
+                height: 32,
+                child: ListView.separated(
+                  scrollDirection: Axis.horizontal,
+                  itemCount: matchedStories.length,
+                  separatorBuilder: (_, __) => const SizedBox(width: 6),
+                  itemBuilder: (_, i) {
+                    final st = matchedStories[i];
+                    return ActionChip(
+                      backgroundColor: Colors.black26,
+                      side: BorderSide(color: _gold.withValues(alpha: 0.45)),
+                      avatar: const Icon(Icons.auto_stories,
+                          size: 14, color: _gold),
+                      label: Text(
+                        st.title,
+                        style: const TextStyle(
+                          color: Color(0xFFF3E6C8),
+                          fontSize: 11,
+                        ),
+                      ),
+                      onPressed: () => widget.onOpenStory(st),
+                    );
+                  },
+                ),
+              ),
+            ],
             const SizedBox(height: 8),
             SizedBox(
               width: double.infinity,
