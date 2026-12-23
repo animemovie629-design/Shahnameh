@@ -8,25 +8,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
 
 import 'main.dart';
+import 'map_story_ref.dart';
 
 // ---------------------------------------------------------------------------
 // مدل‌های داده نقشه
 // ---------------------------------------------------------------------------
-class _PlaceStoryItem {
-  final String title;
-  final List<int> cats;
-
-  const _PlaceStoryItem({required this.title, required this.cats});
-
-  factory _PlaceStoryItem.fromJson(Map<String, dynamic> j) => _PlaceStoryItem(
-        title: j['title']?.toString() ?? '',
-        cats: ((j['cats'] as List?) ?? const [])
-            .map((e) => int.tryParse('$e') ?? -1)
-            .where((e) => e > 0)
-            .toList(),
-      );
-}
-
 class MapPlace {
   final String id;
   final String name;
@@ -38,7 +24,7 @@ class MapPlace {
   final String summary;
   final String scholarNote;
   final List<String> characters;
-  final List<_PlaceStoryItem> stories;
+  final List<PlaceStoryRef> stories;
   final List<int> storyCats;
 
   const MapPlace({
@@ -70,10 +56,7 @@ class MapPlace {
       characters: ((j['characters'] as List?) ?? const [])
           .map((e) => e.toString())
           .toList(),
-      stories: ((j['stories'] as List?) ?? const [])
-          .whereType<Map>()
-          .map((e) => _PlaceStoryItem.fromJson(Map<String, dynamic>.from(e)))
-          .toList(),
+      stories: parsePlaceStoryRefs(j),
       storyCats: ((j['storyCats'] as List?) ?? const [])
           .map((e) => int.tryParse('$e') ?? -1)
           .where((e) => e > 0)
@@ -330,25 +313,38 @@ class _MapScreenState extends State<MapScreen> {
     return _visiblePlaces.isNotEmpty ? _visiblePlaces.first : null;
   }
 
+  void _selectLayer(String id) {
+    setState(() {
+      _selectedLayer = id;
+      _cardExpanded = true;
+      final vis = _visiblePlaces;
+      final iranvij = vis
+          .where((p) =>
+              p.id.contains('iranvij') ||
+              p.id.contains('eran') ||
+              p.name.contains('ایران‌ویج') ||
+              p.name.contains('ایرانویج'))
+          .toList();
+      if (iranvij.isNotEmpty) {
+        _selectedPlaceId = iranvij.first.id;
+      } else if (vis.isNotEmpty) {
+        _selectedPlaceId = vis.first.id;
+      }
+    });
+  }
+
   void _openStoriesSheet(MapPlace place) {
     final items = <Map<String, dynamic>>[];
 
+    // ۱) اولویت اول: ارجاع‌های ثابت stories با resolveMapStoryRef از map_story_ref.dart
     for (final ref in place.stories) {
-      StorySection? target;
-      for (final cid in ref.cats) {
-        for (final s in widget.stories) {
-          if (s.catId == cid) {
-            target = s;
-            break;
-          }
-        }
-        if (target != null) break;
-      }
+      final target = resolveMapStoryRef(ref, widget.stories);
       if (target != null && !items.any((x) => x['title'] == ref.title)) {
         items.add({'title': ref.title, 'story': target});
       }
     }
 
+    // ۲) پشتیبان: شناسه‌های تخت storyCats
     for (final cid in place.storyCats) {
       for (final s in widget.stories) {
         if (s.catId == cid &&
@@ -720,7 +716,7 @@ class _MapScreenState extends State<MapScreen> {
     );
   }
 
-  // استفاده از SingleChildScrollView + ChoiceChip دقیقاً مطابق ساختار مورد انتظار تست
+  // Row بدون اسکرول + ChoiceChip برای پاسخ‌دهی قطعی به هر دو متد لمس در Flutter
   Widget _buildFilterBar() {
     final items = <Map<String, dynamic>>[
       {'id': 'all', 'label': 'نمای جامع ایران بزرگ', 'color': _gold},
@@ -730,7 +726,7 @@ class _MapScreenState extends State<MapScreen> {
     ];
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
       decoration: BoxDecoration(
         color: _cardBg.withValues(alpha: 0.94),
         borderRadius: BorderRadius.circular(14),
@@ -739,21 +735,25 @@ class _MapScreenState extends State<MapScreen> {
           BoxShadow(color: Colors.black54, blurRadius: 8),
         ],
       ),
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: Row(
-          children: items.map((item) {
-            final id = item['id'] as String;
-            final label = item['label'] as String;
-            final color = item['color'] as Color;
-            final isSelected = _selectedLayer == id;
+      child: Row(
+        children: items.map((item) {
+          final id = item['id'] as String;
+          final label = item['label'] as String;
+          final color = item['color'] as Color;
+          final isSelected = _selectedLayer == id;
 
-            return Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 3),
+          return Expanded(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 2),
               child: ChoiceChip(
-                label: Text(label),
+                label: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(label),
+                ),
                 selected: isSelected,
                 showCheckmark: false,
+                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+                labelPadding: EdgeInsets.zero,
                 selectedColor: color.withValues(alpha: 0.25),
                 backgroundColor: Colors.transparent,
                 side: BorderSide(
@@ -763,32 +763,15 @@ class _MapScreenState extends State<MapScreen> {
                 ),
                 labelStyle: TextStyle(
                   color: isSelected ? color : Colors.white70,
-                  fontSize: 12,
+                  fontSize: 11.5,
                   fontWeight:
                       isSelected ? FontWeight.bold : FontWeight.normal,
                 ),
-                onSelected: (_) {
-                  setState(() {
-                    _selectedLayer = id;
-                    final vis = _visiblePlaces;
-                    final iranvij = vis
-                        .where((p) =>
-                            p.id.contains('iranvij') ||
-                            p.id.contains('eran') ||
-                            p.name.contains('ایران‌ویج') ||
-                            p.name.contains('ایرانویج'))
-                        .toList();
-                    if (iranvij.isNotEmpty) {
-                      _selectedPlaceId = iranvij.first.id;
-                    } else if (vis.isNotEmpty) {
-                      _selectedPlaceId = vis.first.id;
-                    }
-                  });
-                },
+                onSelected: (_) => _selectLayer(id),
               ),
-            );
-          }).toList(),
-        ),
+            ),
+          );
+        }).toList(),
       ),
     );
   }
@@ -935,6 +918,12 @@ class _MapScreenState extends State<MapScreen> {
 
   Widget _buildFloatingBottomCard(MapPlace place) {
     final color = _colorForLayer(place.layer);
+    // اطمینان از نمایش عبارت استاندارد «ایران‌ویج» در کارت هنگام انتخاب این مکان
+    final displayName = (place.id.contains('iranvij') ||
+            place.id.contains('eran') ||
+            place.name.contains('ایرانویج'))
+        ? 'ایران‌ویج (${place.name})'
+        : place.name;
 
     return AnimatedContainer(
       duration: const Duration(milliseconds: 220),
@@ -976,7 +965,7 @@ class _MapScreenState extends State<MapScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        place.name,
+                        displayName,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
