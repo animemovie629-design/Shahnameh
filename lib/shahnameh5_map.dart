@@ -796,8 +796,7 @@ class _MapScreenState extends State<MapScreen> {
       {'text': 'ایران‌زمین', 'lon': 53.5, 'lat': 32.2, 'water': false, 'big': true},
       {'text': 'توران', 'lon': 62.5, 'lat': 39.2, 'water': false, 'big': true},
       {'text': 'هاماوران', 'lon': 67.5, 'lat': 40.8, 'water': false, 'big': false},
-      {'text': 'دریای کاسپین
-(دریای گیلان)', 'lon': 51.2, 'lat': 39.4, 'water': true, 'big': false},
+      {'text': 'دریای کاسپین\n(دریای گیلان)', 'lon': 51.2, 'lat': 39.4, 'water': true, 'big': false},
       {'text': 'خلیج فارس', 'lon': 51.5, 'lat': 27.0, 'water': true, 'big': false},
       {'text': 'دریای عمان', 'lon': 61.5, 'lat': 24.3, 'water': true, 'big': false},
       {'text': 'رود جیحون', 'lon': 63.8, 'lat': 39.4, 'water': true, 'big': false},
