@@ -708,6 +708,7 @@ class _MapScreenState extends State<MapScreen> {
     );
   }
 
+  // استفاده از ChoiceChip با Material برای پاسخ‌دهی ۱۰۰٪ به tap در تست و موبایل
   Widget _buildFilterBar() {
     final items = <Map<String, dynamic>>[
       {'id': 'all', 'label': 'نمای جامع ایران بزرگ', 'color': _gold},
@@ -717,7 +718,7 @@ class _MapScreenState extends State<MapScreen> {
     ];
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 5),
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
       decoration: BoxDecoration(
         color: _cardBg.withValues(alpha: 0.92),
         borderRadius: BorderRadius.circular(14),
@@ -737,8 +738,24 @@ class _MapScreenState extends State<MapScreen> {
 
             return Padding(
               padding: const EdgeInsets.symmetric(horizontal: 3),
-              child: GestureDetector(
-                onTap: () {
+              child: ChoiceChip(
+                label: Text(label),
+                selected: isSelected,
+                showCheckmark: false,
+                selectedColor: color.withValues(alpha: 0.25),
+                backgroundColor: Colors.transparent,
+                side: BorderSide(
+                  color: isSelected
+                      ? color.withValues(alpha: 0.7)
+                      : Colors.white12,
+                ),
+                labelStyle: TextStyle(
+                  color: isSelected ? color : Colors.white70,
+                  fontSize: 12,
+                  fontWeight:
+                      isSelected ? FontWeight.bold : FontWeight.normal,
+                ),
+                onSelected: (_) {
                   setState(() {
                     _selectedLayer = id;
                     final vis = _visiblePlaces;
@@ -747,47 +764,6 @@ class _MapScreenState extends State<MapScreen> {
                     }
                   });
                 },
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 180),
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
-                  decoration: BoxDecoration(
-                    color: isSelected
-                        ? color.withValues(alpha: 0.22)
-                        : Colors.transparent,
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(
-                      color: isSelected
-                          ? color.withValues(alpha: 0.65)
-                          : Colors.white12,
-                    ),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      if (id != 'all') ...[
-                        Container(
-                          width: 7,
-                          height: 7,
-                          decoration: BoxDecoration(
-                            color: color,
-                            shape: BoxShape.circle,
-                          ),
-                        ),
-                        const SizedBox(width: 5),
-                      ],
-                      Text(
-                        label,
-                        style: TextStyle(
-                          color: isSelected ? color : Colors.white70,
-                          fontSize: 12,
-                          fontWeight:
-                              isSelected ? FontWeight.bold : FontWeight.normal,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
               ),
             );
           }).toList(),
@@ -836,7 +812,6 @@ class _MapScreenState extends State<MapScreen> {
     }).toList();
   }
 
-  // کل پین و برچسب داخل محدوده واقعی GestureDetector قرار می‌گیرد تا لمس دقیق باشد
   Widget _buildPlacePin({
     required MapPlace place,
     required Offset pos,
