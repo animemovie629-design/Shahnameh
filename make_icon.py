@@ -619,10 +619,68 @@ def regenerate_characters():
           f"4 categories: {cats}")
 
 
+def bootstrap_v5() -> None:
+    """مونتاژ نسخهٔ ۵ در CI + ثبت وضعیت در مخزن (idempotent).
+
+    معماری نسخهٔ ۵ حالا با tools/connect_v5.py روی lib/main.dart مونتاژ می‌شود
+    (اتصال AppShell، پارامترهای دوره، موتور صوتی مشترک، categoryKey و
+    هماهنگی kAppVersion/updates.json) و داده‌های دانشنامه/نقشه با
+    tools/add_categorykeys.py و tools/add_missing_characters.py و
+    tools/add_storycats.py سره‌سازی می‌شوند. این تابع آن‌ها را به ترتیب درست
+    صدا می‌زند و پس از آن، وضعیت حاصل را در مخزن ثبت می‌کند تا main.dart
+    به‌صورت دائمی وصل بماند (پیام commit دارای [skip ci] است تا حلقه نشود).
+
+    توابع قدیمی patch_main_dart() و regenerate_characters() زیر دیگر صدا
+    زده نمی‌شوند — مونتاژ به tools/connect_v5.py منتقل شده که با
+    flutter analyze و flutter test اعتبارسنجی شده است. اجرای هر دو سیستم
+    باهم، main.dart را خراب می‌کند؛ پس فقط سیستم tools/ مرجع است.
+    """
+    if os.environ.get("GITHUB_ACTIONS") != "true":
+        print("make_icon: خارج از CI — bootstrap نسخهٔ ۵ رد شد.")
+        return
+
+    import subprocess
+
+    def run(script: str) -> None:
+        print(f"make_icon/bootstrap: ▶ {script}")
+        subprocess.run([sys.executable, script], check=True)
+
+    run(os.path.join("tools", "connect_v5.py"))
+    for name in ("add_categorykeys.py", "add_missing_characters.py",
+                 "add_storycats.py"):
+        run(os.path.join("tools", name))
+
+    paths = ["lib/main.dart", "updates.json",
+             "assets/characters.json", "assets/map_places.json"]
+    subprocess.run(["git", "add", "--"] + paths, check=False)
+    changed = subprocess.run(["git", "diff", "--cached", "--quiet"],
+                             check=False).returncode != 0
+    if not changed:
+        print("make_icon/bootstrap: تغییر تازه‌ای برای ثبت نیست.")
+        return
+    subprocess.run(["git", "config", "user.name", "shahnameh-ci"], check=True)
+    subprocess.run(["git", "config", "user.email", "actions@github.com"],
+                   check=True)
+    subprocess.run(["git", "commit", "-m",
+                    "chore(ci): اتصال نسخهٔ ۵ به AppShell + هماهنگی نسخه و "
+                    "داده‌ها [skip ci]"], check=True)
+    branch = os.environ.get("GITHUB_REF_NAME", "main")
+    pushed = subprocess.run(["git", "push", "origin", f"HEAD:{branch}"],
+                            check=False,
+                            stdout=subprocess.DEVNULL,
+                            stderr=subprocess.DEVNULL).returncode == 0
+    if pushed:
+        print("make_icon/bootstrap: وضعیت نسخهٔ ۵ در مخزن ثبت شد.")
+    else:
+        print("make_icon/bootstrap: push ناموفق (به‌روزرسانی هم‌زمان؟) — "
+              "اجرای بعدی دوباره تلاش می‌کند.")
+
+
 def main():
+    bootstrap_v5()
     build_icons()
-    patch_main_dart()
-    regenerate_characters()
+    # patch_main_dart() و regenerate_characters() بازنشسته شدند —
+    # مونتاژ معماری نسخهٔ ۵ و سره‌سازی داده حالا در tools/ است (بالا را ببینید).
 
 
 if __name__ == "__main__":
