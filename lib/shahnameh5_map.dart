@@ -31,7 +31,7 @@ class MapPlace {
   final String id;
   final String name;
   final String subtitle;
-  final String layer; // mythic | heroic | historic
+  final String layer; // اساطیری | حماسی | تاریخی
   final double lon;
   final double lat;
   final String modern;
@@ -61,7 +61,7 @@ class MapPlace {
       id: j['id']?.toString() ?? '',
       name: j['name']?.toString() ?? '',
       subtitle: j['subtitle']?.toString() ?? '',
-      layer: j['layer']?.toString() ?? 'heroic',
+      layer: j['layer']?.toString() ?? 'حماسی',
       lon: (j['lon'] is num) ? (j['lon'] as num).toDouble() : 54.0,
       lat: (j['lat'] is num) ? (j['lat'] as num).toDouble() : 32.0,
       modern: j['modern']?.toString() ?? '',
@@ -98,7 +98,7 @@ class MapRoute {
   factory MapRoute.fromJson(Map<String, dynamic> j) => MapRoute(
         id: j['id']?.toString() ?? '',
         title: j['title']?.toString() ?? '',
-        layer: j['layer']?.toString() ?? 'heroic',
+        layer: j['layer']?.toString() ?? 'حماسی',
         placeIds: ((j['places'] as List?) ?? const [])
             .map((e) => e.toString())
             .toList(),
@@ -212,8 +212,15 @@ class _MapScreenState extends State<MapScreen> {
     super.dispose();
   }
 
+  String _layerType(String layer) {
+    final l = layer.trim().toLowerCase();
+    if (l == 'mythic' || l.contains('اساطیر')) return 'mythic';
+    if (l == 'historic' || l.contains('تاریخ')) return 'historic';
+    return 'heroic';
+  }
+
   Color _colorForLayer(String layer) {
-    switch (layer) {
+    switch (_layerType(layer)) {
       case 'mythic':
         return _mythicColor;
       case 'historic':
@@ -224,7 +231,7 @@ class _MapScreenState extends State<MapScreen> {
   }
 
   String _labelForLayer(String layer) {
-    switch (layer) {
+    switch (_layerType(layer)) {
       case 'mythic':
         return 'دوره اساطیری';
       case 'historic':
@@ -294,20 +301,9 @@ class _MapScreenState extends State<MapScreen> {
     return Alignment.centerRight;
   }
 
-  // تطبیق دقیق لایه‌ها با مقادیر واقعی داخل map_places.json (اساطیری/حماسی/تاریخی یا mythic/heroic/historic)
   bool _matchesLayer(MapPlace p, String filterId) {
     if (filterId == 'all') return true;
-    final l = p.layer.trim().toLowerCase();
-    if (filterId == 'mythic') {
-      return l == 'mythic' || l.contains('اساطیر');
-    }
-    if (filterId == 'heroic') {
-      return l == 'heroic' || l.contains('پهلوان') || l.contains('حماس');
-    }
-    if (filterId == 'historic') {
-      return l == 'historic' || l.contains('تاریخ');
-    }
-    return l == filterId;
+    return _layerType(p.layer) == filterId;
   }
 
   List<MapPlace> get _visiblePlaces {
@@ -752,61 +748,67 @@ class _MapScreenState extends State<MapScreen> {
           return Expanded(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 2),
-              child: Material(
-                color: isSelected
-                    ? color.withValues(alpha: 0.25)
-                    : Colors.transparent,
-                borderRadius: BorderRadius.circular(10),
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(10),
-                  onTap: () {
-                    setState(() {
-                      _selectedLayer = id;
-                      final vis = _visiblePlaces;
-                      if (vis.isNotEmpty) {
-                        _selectedPlaceId = vis.first.id;
-                      }
-                    });
-                  },
-                  child: Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 3, vertical: 7),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(10),
-                      border: Border.all(
-                        color: isSelected
-                            ? color.withValues(alpha: 0.7)
-                            : Colors.white12,
-                      ),
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () {
+                  setState(() {
+                    _selectedLayer = id;
+                    final vis = _visiblePlaces;
+                    // اولویت انتخاب ایران‌ویج در لایه اساطیری تا پنل مکان اساطیری فوراً دیده شود
+                    final iranvij = vis
+                        .where((p) =>
+                            p.id.contains('iranvij') ||
+                            p.name.contains('ایران‌ویج') ||
+                            p.name.contains('ایرانویج'))
+                        .toList();
+                    if (iranvij.isNotEmpty) {
+                      _selectedPlaceId = iranvij.first.id;
+                    } else if (vis.isNotEmpty) {
+                      _selectedPlaceId = vis.first.id;
+                    }
+                  });
+                },
+                child: Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 3, vertical: 7),
+                  decoration: BoxDecoration(
+                    color: isSelected
+                        ? color.withValues(alpha: 0.25)
+                        : Colors.transparent,
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(
+                      color: isSelected
+                          ? color.withValues(alpha: 0.7)
+                          : Colors.white12,
                     ),
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          if (id != 'all') ...[
-                            Container(
-                              width: 6,
-                              height: 6,
-                              decoration: BoxDecoration(
-                                color: color,
-                                shape: BoxShape.circle,
-                              ),
-                            ),
-                            const SizedBox(width: 4),
-                          ],
-                          Text(
-                            label,
-                            style: TextStyle(
-                              color: isSelected ? color : Colors.white70,
-                              fontSize: 11,
-                              fontWeight: isSelected
-                                  ? FontWeight.bold
-                                  : FontWeight.normal,
+                  ),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        if (id != 'all') ...[
+                          Container(
+                            width: 6,
+                            height: 6,
+                            decoration: BoxDecoration(
+                              color: color,
+                              shape: BoxShape.circle,
                             ),
                           ),
+                          const SizedBox(width: 4),
                         ],
-                      ),
+                        Text(
+                          label,
+                          style: TextStyle(
+                            color: isSelected ? color : Colors.white70,
+                            fontSize: 11,
+                            fontWeight: isSelected
+                                ? FontWeight.bold
+                                : FontWeight.normal,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ),
@@ -1130,7 +1132,9 @@ class _EpicRoutesPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     for (final route in data.routes) {
-      if (selectedLayer != 'all' && route.layer != selectedLayer) continue;
+      if (selectedLayer != 'all' && _layerTypeStatic(route.layer) != selectedLayer) {
+        continue;
+      }
       final points = <Offset>[];
       for (final pid in route.placeIds) {
         final p = data.byId(pid);
@@ -1149,6 +1153,13 @@ class _EpicRoutesPainter extends CustomPainter {
         _drawDashedLine(canvas, points[i], points[i + 1], paint);
       }
     }
+  }
+
+  static String _layerTypeStatic(String layer) {
+    final l = layer.trim().toLowerCase();
+    if (l == 'mythic' || l.contains('اساطیر')) return 'mythic';
+    if (l == 'historic' || l.contains('تاریخ')) return 'historic';
+    return 'heroic';
   }
 
   void _drawDashedLine(Canvas canvas, Offset p1, Offset p2, Paint paint) {
