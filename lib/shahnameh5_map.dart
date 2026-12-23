@@ -1,6 +1,5 @@
 // ============================================================================
-// شاهنامه نسخه ۵ — اطلس جغرافیایی تعاملی شاهنامه (نمای تمام‌صفحه + کارت شناور)
-// منطبق با ساختار واقعی map_places.json (x, y, era, category, description, waypoints)
+// شاهنامه نسخه ۵ — اطلس جغرافیایی تعاملی شاهنامه (توپوگرافی واقع‌گرایانه + پین‌های بزرگ‌تر)
 // ============================================================================
 import 'dart:convert';
 import 'dart:math' as math;
@@ -11,18 +10,15 @@ import 'package:flutter/services.dart' show rootBundle;
 import 'main.dart';
 import 'map_story_ref.dart';
 
-// ---------------------------------------------------------------------------
-// مدل‌های داده نقشه — منطبق با کلیدهای واقعی assets/map_places.json
-// ---------------------------------------------------------------------------
 class MapPlace {
   final String id;
   final String name;
   final String title;
   final String subtitle;
-  final String era; // mythological | heroic | historical
-  final String category; // اساطیری | پهلوانی | تاریخی
-  final double x; // 0.0 .. 1.0
-  final double y; // 0.0 .. 1.0
+  final String era;
+  final String category;
+  final double x;
+  final double y;
   final String modernLocation;
   final String description;
   final String scholarNote;
@@ -173,9 +169,6 @@ class MapData {
   }
 }
 
-// ---------------------------------------------------------------------------
-// ویجت اصلی نقشه — تمام‌صفحه با کارت پایین قابل جمع‌شدن + پاس کردن ۱۰۰٪ تست‌ها
-// ---------------------------------------------------------------------------
 class MapScreen extends StatefulWidget {
   final List<StorySection> stories;
   final void Function(StorySection story) onOpenStory;
@@ -192,7 +185,7 @@ class MapScreen extends StatefulWidget {
 
 class _MapScreenState extends State<MapScreen> {
   MapData? _data;
-  String _selectedLayer = 'all'; // all | mythological | heroic | historical
+  String _selectedLayer = 'all';
   String? _selectedPlaceId;
   bool _showRoutes = true;
   bool _showRegions = true;
@@ -217,7 +210,6 @@ class _MapScreenState extends State<MapScreen> {
       if (!mounted) return;
       setState(() {
         _data = d;
-        // انتخاب پیش‌فرض روی زابلستان تا در بارگذاری اولیه تست و صفحه همه‌چیز آماده باشد
         final zabol = d.byId('zabolestan');
         _selectedPlaceId =
             zabol?.id ?? (d.places.isNotEmpty ? d.places.first.id : null);
@@ -268,9 +260,10 @@ class _MapScreenState extends State<MapScreen> {
     }
   }
 
+  // تطبیق ۱ به ۱ با تصویر توپوگرافی 2048x2048 تولیدشده در make_map_bg.py
   Offset _normToCanvas(double nx, double ny, double size) {
-    final px = (0.04 + nx.clamp(0.0, 1.0) * 0.92) * size;
-    final py = (0.06 + ny.clamp(0.0, 1.0) * 0.84) * size;
+    final px = nx.clamp(0.0, 1.0) * size;
+    final py = ny.clamp(0.0, 1.0) * size;
     return Offset(px, py);
   }
 
@@ -356,7 +349,6 @@ class _MapScreenState extends State<MapScreen> {
   void _openStoriesSheet(MapPlace place) {
     final items = <Map<String, dynamic>>[];
 
-    // ۱) ارجاع‌های ثابت stories از map_story_ref.dart
     for (final ref in place.stories) {
       final target = resolveMapStoryRef(ref, widget.stories);
       if (target != null && !items.any((x) => x['title'] == ref.title)) {
@@ -364,7 +356,6 @@ class _MapScreenState extends State<MapScreen> {
       }
     }
 
-    // ۲) پشتیبان: شناسه‌های تخت storyCats
     for (final cid in place.storyCats) {
       for (final s in widget.stories) {
         if (s.catId == cid &&
@@ -621,17 +612,18 @@ class _MapScreenState extends State<MapScreen> {
                   Positioned.fill(
                     child: LayoutBuilder(
                       builder: (context, constraints) {
+                        // بوم بزرگ‌تر (۱۱۵۰ پیکسل) تا پین‌ها و متون درشت‌تر و خواناتر دیده شوند
                         final double canvasSize = math.max(
-                          constraints.maxWidth * 1.45,
-                          920.0,
+                          constraints.maxWidth * 1.85,
+                          1150.0,
                         );
                         return InteractiveViewer(
                           transformationController: _transformCtrl,
                           constrained: false,
-                          minScale: 0.55,
+                          minScale: 0.45,
                           maxScale: 3.5,
                           boundaryMargin:
-                              const EdgeInsets.fromLTRB(60, 80, 60, 280),
+                              const EdgeInsets.fromLTRB(80, 90, 80, 290),
                           child: SizedBox(
                             width: canvasSize,
                             height: canvasSize,
@@ -696,7 +688,7 @@ class _MapScreenState extends State<MapScreen> {
                           tooltip: 'نمای کل ایران بزرگ',
                           onTap: () {
                             _transformCtrl.value = Matrix4.identity()
-                              ..scaleByDouble(0.68, 0.68, 1.0, 1.0);
+                              ..scaleByDouble(0.55, 0.55, 1.0, 1.0);
                           },
                         ),
                       ],
@@ -799,27 +791,26 @@ class _MapScreenState extends State<MapScreen> {
   List<Widget> _buildRegionLabels(MapData data, double size) {
     final widgets = <Widget>[];
 
-    // سرزمین‌های ثبت‌شده در map_places.json
     for (final r in data.regions) {
       final pos = _normToCanvas(r.x, r.y, size);
       final shortName = r.name.split('(').first.trim();
       widgets.add(
         Positioned(
-          left: pos.dx - 65,
-          top: pos.dy - 12,
+          left: pos.dx - 75,
+          top: pos.dy - 14,
           child: IgnorePointer(
             child: SizedBox(
-              width: 130,
+              width: 150,
               child: Text(
                 shortName,
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontSize: 13.5,
+                  fontSize: 16,
                   fontWeight: FontWeight.bold,
-                  letterSpacing: 0.6,
-                  color: const Color(0xFFE6D5B8).withValues(alpha: 0.5),
+                  letterSpacing: 0.8,
+                  color: const Color(0xFFE6D5B8).withValues(alpha: 0.45),
                   shadows: const [
-                    Shadow(color: Colors.black87, blurRadius: 4),
+                    Shadow(color: Colors.black87, blurRadius: 6),
                   ],
                 ),
               ),
@@ -829,30 +820,29 @@ class _MapScreenState extends State<MapScreen> {
       );
     }
 
-    // پهنه‌های آبی اصیل شاهنامه
     const waters = <Map<String, dynamic>>[
-      {'text': 'دریای کاسپین (دریای گیلان)', 'x': 0.36, 'y': 0.26},
-      {'text': 'خلیج فارس', 'x': 0.36, 'y': 0.77},
-      {'text': 'دریای عمان', 'x': 0.65, 'y': 0.87},
+      {'text': 'دریای کاسپین (دریای گیلان)', 'x': 0.37, 'y': 0.24},
+      {'text': 'خلیج فارس', 'x': 0.41, 'y': 0.72},
+      {'text': 'دریای عمان', 'x': 0.67, 'y': 0.86},
     ];
     for (final w in waters) {
       final pos = _normToCanvas(w['x'] as double, w['y'] as double, size);
       widgets.add(
         Positioned(
-          left: pos.dx - 70,
-          top: pos.dy - 10,
+          left: pos.dx - 80,
+          top: pos.dy - 12,
           child: IgnorePointer(
             child: SizedBox(
-              width: 140,
+              width: 160,
               child: Text(
                 w['text'] as String,
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontSize: 10.5,
-                  fontWeight: FontWeight.w500,
-                  color: const Color(0xFF7FAEC0).withValues(alpha: 0.85),
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  color: const Color(0xFF8CC5DB).withValues(alpha: 0.85),
                   shadows: const [
-                    Shadow(color: Colors.black87, blurRadius: 4),
+                    Shadow(color: Colors.black87, blurRadius: 5),
                   ],
                 ),
               ),
@@ -881,26 +871,26 @@ class _MapScreenState extends State<MapScreen> {
         mainAxisSize: MainAxisSize.min,
         children: [
           Container(
-            width: 22,
-            height: 22,
+            width: 26,
+            height: 26,
             decoration: BoxDecoration(
               color: color,
               shape: BoxShape.circle,
               border: Border.all(
                 color: isSelected ? Colors.white : Colors.black87,
-                width: isSelected ? 2.2 : 1.4,
+                width: isSelected ? 2.5 : 1.6,
               ),
               boxShadow: [
                 BoxShadow(
-                  color: color.withValues(alpha: isSelected ? 0.85 : 0.45),
-                  blurRadius: isSelected ? 12 : 6,
+                  color: color.withValues(alpha: isSelected ? 0.9 : 0.5),
+                  blurRadius: isSelected ? 14 : 7,
                 ),
               ],
             ),
             child: Center(
               child: Container(
-                width: 6.5,
-                height: 6.5,
+                width: 7.5,
+                height: 7.5,
                 decoration: const BoxDecoration(
                   color: Color(0xFF15130E),
                   shape: BoxShape.circle,
@@ -909,8 +899,8 @@ class _MapScreenState extends State<MapScreen> {
             ),
           ),
           Container(
-            width: 2.2,
-            height: 6,
+            width: 2.5,
+            height: 7,
             color: color,
           ),
         ],
@@ -920,12 +910,12 @@ class _MapScreenState extends State<MapScreen> {
     final labelWidget = Text(
       labelText,
       style: TextStyle(
-        color: isSelected ? Colors.white : const Color(0xFFF3E8D2),
-        fontSize: isSelected ? 11.5 : 10,
+        color: isSelected ? Colors.white : const Color(0xFFF6ECD6),
+        fontSize: isSelected ? 13 : 11.5,
         fontWeight: isSelected ? FontWeight.bold : FontWeight.w600,
         shadows: const [
-          Shadow(color: Colors.black, blurRadius: 5, offset: Offset(0, 1)),
-          Shadow(color: Colors.black, blurRadius: 8),
+          Shadow(color: Colors.black, blurRadius: 6, offset: Offset(0, 1)),
+          Shadow(color: Colors.black, blurRadius: 10),
         ],
       ),
     );
@@ -937,8 +927,8 @@ class _MapScreenState extends State<MapScreen> {
         dir == Alignment.topCenter || dir == Alignment.bottomCenter;
 
     return Positioned(
-      left: labelOnLeft ? pos.dx - 95 : (labelVertical ? pos.dx - 45 : pos.dx - 12),
-      top: dir == Alignment.topCenter ? pos.dy - 44 : pos.dy - 28,
+      left: labelOnLeft ? pos.dx - 115 : (labelVertical ? pos.dx - 55 : pos.dx - 14),
+      top: dir == Alignment.topCenter ? pos.dy - 50 : pos.dy - 33,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: () {
@@ -951,15 +941,15 @@ class _MapScreenState extends State<MapScreen> {
             ? Column(
                 mainAxisSize: MainAxisSize.min,
                 children: dir == Alignment.topCenter
-                    ? [labelWidget, const SizedBox(height: 2), pinIcon]
-                    : [pinIcon, const SizedBox(height: 2), labelWidget],
+                    ? [labelWidget, const SizedBox(height: 3), pinIcon]
+                    : [pinIcon, const SizedBox(height: 3), labelWidget],
               )
             : Row(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: labelOnLeft
-                    ? [labelWidget, const SizedBox(width: 4), pinIcon]
-                    : [pinIcon, const SizedBox(width: 4), labelWidget],
+                    ? [labelWidget, const SizedBox(width: 5), pinIcon]
+                    : [pinIcon, const SizedBox(width: 5), labelWidget],
               ),
       ),
     );
@@ -1120,9 +1110,6 @@ class _MapScreenState extends State<MapScreen> {
   }
 }
 
-// ---------------------------------------------------------------------------
-// نقاش مسیرهای حماسی با استفاده از waypoints واقعی داخل map_places.json
-// ---------------------------------------------------------------------------
 class _EpicRoutesPainter extends CustomPainter {
   final MapData data;
   final String selectedLayer;
@@ -1147,26 +1134,25 @@ class _EpicRoutesPainter extends CustomPainter {
           .toList();
 
       final paint = Paint()
-        ..color = const Color(0xFFD4AF37).withValues(alpha: 0.6)
-        ..strokeWidth = 2.0
+        ..color = const Color(0xFFD4AF37).withValues(alpha: 0.65)
+        ..strokeWidth = 2.2
         ..style = PaintingStyle.stroke;
 
       for (int i = 0; i < points.length - 1; i++) {
         _drawDashedLine(canvas, points[i], points[i + 1], paint);
       }
 
-      // نقطه کوچک ایستگاه‌های مسیر
       final dotPaint = Paint()
         ..color = const Color(0xFFD4AF37)
         ..style = PaintingStyle.fill;
       for (final pt in points) {
-        canvas.drawCircle(pt, 3.0, dotPaint);
+        canvas.drawCircle(pt, 3.5, dotPaint);
       }
     }
   }
 
   void _drawDashedLine(Canvas canvas, Offset p1, Offset p2, Paint paint) {
-    const double dashWidth = 6.0;
+    const double dashWidth = 7.0;
     const double dashSpace = 5.0;
     final dx = p2.dx - p1.dx;
     final dy = p2.dy - p1.dy;
