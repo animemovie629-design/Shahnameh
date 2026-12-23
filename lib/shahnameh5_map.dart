@@ -294,12 +294,28 @@ class _MapScreenState extends State<MapScreen> {
     return Alignment.centerRight;
   }
 
+  // تطبیق دقیق لایه‌ها با مقادیر واقعی داخل map_places.json (اساطیری/حماسی/تاریخی یا mythic/heroic/historic)
+  bool _matchesLayer(MapPlace p, String filterId) {
+    if (filterId == 'all') return true;
+    final l = p.layer.trim().toLowerCase();
+    if (filterId == 'mythic') {
+      return l == 'mythic' || l.contains('اساطیر');
+    }
+    if (filterId == 'heroic') {
+      return l == 'heroic' || l.contains('پهلوان') || l.contains('حماس');
+    }
+    if (filterId == 'historic') {
+      return l == 'historic' || l.contains('تاریخ');
+    }
+    return l == filterId;
+  }
+
   List<MapPlace> get _visiblePlaces {
     final d = _data;
     if (d == null) return const [];
     final q = normalizePersianSearch(_searchQuery);
     return d.places.where((p) {
-      if (_selectedLayer != 'all' && p.layer != _selectedLayer) return false;
+      if (!_matchesLayer(p, _selectedLayer)) return false;
       if (q.isEmpty) return true;
       return normalizePersianSearch('${p.name} ${p.subtitle} ${p.modern}')
           .contains(q);
@@ -708,7 +724,6 @@ class _MapScreenState extends State<MapScreen> {
     );
   }
 
-  // تمام ۴ دکمه بدون اسکرول در یک ردیف جای می‌گیرند تا همیشه در محدوده دید و لمس باشند
   Widget _buildFilterBar() {
     final items = <Map<String, dynamic>>[
       {'id': 'all', 'label': 'نمای جامع ایران بزرگ', 'color': _gold},
