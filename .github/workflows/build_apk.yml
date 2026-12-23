@@ -63,11 +63,13 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Install Pillow (icon generator)
-        run: pip install pillow -q
+      - name: Install Pillow & NumPy (icon & 3D terrain map generator)
+        run: pip install pillow numpy -q
 
-      - name: Generate App Icon (Shamsa)
-        run: python make_icon.py
+      - name: Generate App Icon (Shamsa) & 3D Topographic Map
+        run: |
+          python make_icon.py
+          python make_map_bg.py
 
       - name: Download Vazirmatn Font (OFL)
         run: |
@@ -95,6 +97,7 @@ jobs:
           test -f assets/shahnameh.json || (echo "shahnameh.json missing!" && exit 1)
           test -f assets/dictionary.json || (echo "dictionary.json missing!" && exit 1)
           test -f assets/characters.json || (echo "characters.json missing!" && exit 1)
+          test -f assets/iran_terrain_map.png || (echo "iran_terrain_map.png missing!" && exit 1)
           python3 - << 'EOF'
           import json, os, urllib.request
 
@@ -169,7 +172,7 @@ jobs:
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
         with:
-          channel: stable
+          channel: 'stable'
           flutter-version: '3.50.3'
 
       - name: Create Android platform files
@@ -305,7 +308,7 @@ jobs:
           if os.path.exists(kts_path):
               with open(kts_path, "r") as f:
                   content = f.read()
-              signing_block = '''
+              signing_block = """
               signingConfigs {
                   create("release") {
                       storeFile = file("release-key.p12")
@@ -316,7 +319,7 @@ jobs:
                   }
               }
               buildTypes {
-              '''
+              """
               content = content.replace("buildTypes {", signing_block, 1)
               content = content.replace('signingConfigs.getByName("debug")', 'signingConfigs.getByName("release")')
               with open(kts_path, "w") as f:
