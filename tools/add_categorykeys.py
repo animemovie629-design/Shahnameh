@@ -7,9 +7,14 @@
   gods   — ایزدان و نیروهای مینوی (سیمرغ: پرورندهٔ مینوی زال و سیاوش)
   demons — دیوان، اژدهایان و دشمنان
   beasts — جانوران اساطیری (رخش)
+
+همچنین در همین مرحلهٔ آماده‌سازی داده، پس‌زمینهٔ توپوگرافی اطلس نقشه
+(assets/iran_terrain_map.png) با make_map_bg.py ساخته می‌شود — اینجا Pillow
+در CI نصب شده و خروجی در مخزن ذخیره نمی‌شود تا حجم مخزن کد کم بماند.
 """
 import json
 import os
+import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "assets", "characters.json")
@@ -27,6 +32,34 @@ def category_of(cid: str) -> str:
     if cid in DEMONS:
         return "demons"
     return "heroes"
+
+
+def generate_map_background() -> None:
+    """ساخت پس‌زمینهٔ توپوگرافی اطلس (assets/iran_terrain_map.png)."""
+    script = os.path.join(ROOT, "make_map_bg.py")
+    if not os.path.exists(script):
+        print("make_map_bg.py پیدا نشد — پس‌زمینهٔ نقشه ساخته نشد.")
+        return
+    root_added = False
+    if ROOT not in sys.path:
+        sys.path.insert(0, ROOT)
+        root_added = True
+    try:
+        import make_map_bg  # noqa: E402  (هم‌پوشه در ریشهٔ مخزن)
+
+        old = os.getcwd()
+        os.chdir(ROOT)  # OUT_PATH در make_map_bg نسبی است
+        try:
+            make_map_bg.generate_map()
+        finally:
+            os.chdir(old)
+    finally:
+        if root_added:
+            sys.path.remove(ROOT)
+    out = os.path.join(ROOT, "assets", "iran_terrain_map.png")
+    if not os.path.exists(out):
+        raise SystemExit("FATAL: iran_terrain_map.png ساخته نشد.")
+    print("پس‌زمینهٔ توپوگرافی اطلس آماده است.")
 
 
 def main() -> None:
@@ -54,6 +87,7 @@ def main() -> None:
         if c["categoryKey"] != "heroes":
             print(" ", c["id"], "→", c["categoryKey"])
     assert all(counts[k] > 0 for k in counts), "هر چهار دسته باید شخصیت داشته باشند"
+    generate_map_background()
     print("OK")
 
 
