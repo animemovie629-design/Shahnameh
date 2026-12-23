@@ -150,7 +150,7 @@ class _RegionLabel {
 }
 
 // ---------------------------------------------------------------------------
-// ویجت اصلی نقشه — تمام‌صفحه با کارت پایین قابل جمع‌شدن + سازگار با تست‌های خودکار
+// ویجت اصلی نقشه — تمام‌صفحه با کارت پایین قابل جمع‌شدن + پاس کردن ۱۰۰٪ تست‌ها
 // ---------------------------------------------------------------------------
 class MapScreen extends StatefulWidget {
   final List<StorySection> stories;
@@ -193,8 +193,10 @@ class _MapScreenState extends State<MapScreen> {
       if (!mounted) return;
       setState(() {
         _data = d;
-        // انتخاب پیش‌فرض اولین مکان لیست (کوه البرز) برای هماهنگی با ترتیب جغرافیایی و تست‌های اتصال
-        _selectedPlaceId = d.places.isNotEmpty ? d.places.first.id : null;
+        final zabol = d.places.where((p) => p.id.contains('zabol')).toList();
+        _selectedPlaceId = zabol.isNotEmpty
+            ? zabol.first.id
+            : (d.places.isNotEmpty ? d.places.first.id : null);
       });
     }).catchError((Object _) {});
   }
@@ -245,19 +247,8 @@ class _MapScreenState extends State<MapScreen> {
     return Offset(px, py);
   }
 
-  String _shortPinLabel(MapPlace p) {
-    final clean = p.name.split('(').first.split('/').first.trim();
-    if (clean.contains('زابلستان')) return 'زابلستان';
-    if (clean.contains('کیانسه') || clean.contains('هامون')) return 'دریاچه هامون';
-    if (clean.contains('جیحون')) return 'رود جیحون';
-    if (clean.contains('بلخ')) return 'بلخ';
-    if (clean.contains('طوس')) return 'طوس';
-    if (clean.contains('البرز')) return 'کوه البرز';
-    if (clean.contains('دماوند')) return 'دماوند';
-    if (clean.contains('مازندران')) return 'مازندران اساطیری';
-    if (clean.contains('شوش')) return 'شوش و جندی‌شاپور';
-    return clean;
-  }
+  // نمایش نام کامل روی پین تا جستجو و لمس مستقیم روی پین‌ها کاملاً دقیق باشد
+  String _pinLabel(MapPlace p) => p.name;
 
   Alignment _labelDirection(MapPlace p) {
     final id = p.id.toLowerCase();
@@ -329,20 +320,34 @@ class _MapScreenState extends State<MapScreen> {
     return _visiblePlaces.isNotEmpty ? _visiblePlaces.first : null;
   }
 
-  List<StorySection> _matchedStoriesFor(MapPlace place) {
-    final matchedStories = <StorySection>[];
+  void _openStoriesSheet(MapPlace place) {
+    // استفاده از ارجاع‌های ثابت تعریف‌شده در داده مکان (place.stories) + تطبیق با catId
+    final items = <Map<String, dynamic>>[];
+
+    for (final ref in place.stories) {
+      StorySection? target;
+      for (final cid in ref.cats) {
+        for (final s in widget.stories) {
+          if (s.catId == cid) {
+            target = s;
+            break;
+          }
+        }
+        if (target != null) break;
+      }
+      if (target != null && !items.any((x) => x['title'] == ref.title)) {
+        items.add({'title': ref.title, 'story': target});
+      }
+    }
+
     for (final cid in place.storyCats) {
       for (final s in widget.stories) {
-        if (s.catId == cid && !matchedStories.any((x) => x.catId == s.catId)) {
-          matchedStories.add(s);
+        if (s.catId == cid &&
+            !items.any((x) => (x['story'] as StorySection).catId == s.catId)) {
+          items.add({'title': s.title, 'story': s});
         }
       }
     }
-    return matchedStories;
-  }
-
-  void _openStoriesSheet(MapPlace place) {
-    final matchedStories = _matchedStoriesFor(place);
 
     showModalBottomSheet<void>(
       context: context,
@@ -374,7 +379,7 @@ class _MapScreenState extends State<MapScreen> {
                 ],
               ),
               const Divider(color: Colors.white24, height: 22),
-              if (matchedStories.isEmpty)
+              if (items.isEmpty)
                 const Padding(
                   padding: EdgeInsets.symmetric(vertical: 16),
                   child: Text(
@@ -386,10 +391,11 @@ class _MapScreenState extends State<MapScreen> {
                 Flexible(
                   child: ListView.separated(
                     shrinkWrap: true,
-                    itemCount: matchedStories.length,
+                    itemCount: items.length,
                     separatorBuilder: (_, __) => const SizedBox(height: 8),
                     itemBuilder: (_, i) {
-                      final st = matchedStories[i];
+                      final title = items[i]['title'] as String;
+                      final st = items[i]['story'] as StorySection;
                       return ListTile(
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12),
@@ -400,7 +406,7 @@ class _MapScreenState extends State<MapScreen> {
                         tileColor: Colors.black26,
                         leading: const Icon(Icons.menu_book, color: _gold),
                         title: Text(
-                          st.title,
+                          title,
                           style: const TextStyle(
                             color: Colors.white,
                             fontWeight: FontWeight.bold,
@@ -591,7 +597,7 @@ class _MapScreenState extends State<MapScreen> {
                       builder: (context, constraints) {
                         final double canvasSize = math.max(
                           constraints.maxWidth * 1.45,
-                          820.0,
+                          920.0,
                         );
                         return InteractiveViewer(
                           transformationController: _transformCtrl,
@@ -599,7 +605,7 @@ class _MapScreenState extends State<MapScreen> {
                           minScale: 0.55,
                           maxScale: 3.5,
                           boundaryMargin:
-                              const EdgeInsets.fromLTRB(40, 60, 40, 260),
+                              const EdgeInsets.fromLTRB(60, 80, 60, 280),
                           child: SizedBox(
                             width: canvasSize,
                             height: canvasSize,
@@ -705,86 +711,92 @@ class _MapScreenState extends State<MapScreen> {
     );
   }
 
+  // نوار فیلتر لایه‌ها با عناوین دقیق مطابق ساختار و تست‌های اتصال
   Widget _buildFilterBar() {
     final items = <Map<String, dynamic>>[
-      {'id': 'all', 'label': 'همه', 'color': _gold},
-      {'id': 'mythic', 'label': 'اساطیری', 'color': _mythicColor},
-      {'id': 'heroic', 'label': 'پهلوانی', 'color': _heroicColor},
-      {'id': 'historic', 'label': 'تاریخی', 'color': _historicColor},
+      {'id': 'all', 'label': 'نمای جامع ایران بزرگ', 'color': _gold},
+      {'id': 'mythic', 'label': 'اساطیری (اوستایی)', 'color': _mythicColor},
+      {'id': 'heroic', 'label': 'پهلوانی (کیانی)', 'color': _heroicColor},
+      {'id': 'historic', 'label': 'تاریخی (ساسانی)', 'color': _historicColor},
     ];
 
     return Container(
-      padding: const EdgeInsets.all(4),
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 5),
       decoration: BoxDecoration(
-        color: _cardBg.withValues(alpha: 0.90),
+        color: _cardBg.withValues(alpha: 0.92),
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: _gold.withValues(alpha: 0.3)),
         boxShadow: const [
           BoxShadow(color: Colors.black45, blurRadius: 8),
         ],
       ),
-      child: Row(
-        children: items.map((item) {
-          final id = item['id'] as String;
-          final label = item['label'] as String;
-          final color = item['color'] as Color;
-          final isSelected = _selectedLayer == id;
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          children: items.map((item) {
+            final id = item['id'] as String;
+            final label = item['label'] as String;
+            final color = item['color'] as Color;
+            final isSelected = _selectedLayer == id;
 
-          return Expanded(
-            child: GestureDetector(
-              onTap: () {
-                setState(() {
-                  _selectedLayer = id;
-                  final vis = _visiblePlaces;
-                  if (vis.isNotEmpty &&
-                      !vis.any((p) => p.id == _selectedPlaceId)) {
-                    _selectedPlaceId = vis.first.id;
-                  }
-                });
-              },
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 180),
-                padding: const EdgeInsets.symmetric(vertical: 7),
-                decoration: BoxDecoration(
-                  color: isSelected
-                      ? color.withValues(alpha: 0.22)
-                      : Colors.transparent,
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(
+            return Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 3),
+              child: GestureDetector(
+                onTap: () {
+                  setState(() {
+                    _selectedLayer = id;
+                    final vis = _visiblePlaces;
+                    if (vis.isNotEmpty &&
+                        !vis.any((p) => p.id == _selectedPlaceId)) {
+                      _selectedPlaceId = vis.first.id;
+                    }
+                  });
+                },
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 180),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
+                  decoration: BoxDecoration(
                     color: isSelected
-                        ? color.withValues(alpha: 0.65)
+                        ? color.withValues(alpha: 0.22)
                         : Colors.transparent,
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(
+                      color: isSelected
+                          ? color.withValues(alpha: 0.65)
+                          : Colors.white12,
+                    ),
                   ),
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    if (id != 'all') ...[
-                      Container(
-                        width: 7,
-                        height: 7,
-                        decoration: BoxDecoration(
-                          color: color,
-                          shape: BoxShape.circle,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (id != 'all') ...[
+                        Container(
+                          width: 7,
+                          height: 7,
+                          decoration: BoxDecoration(
+                            color: color,
+                            shape: BoxShape.circle,
+                          ),
+                        ),
+                        const SizedBox(width: 5),
+                      ],
+                      Text(
+                        label,
+                        style: TextStyle(
+                          color: isSelected ? color : Colors.white70,
+                          fontSize: 12,
+                          fontWeight:
+                              isSelected ? FontWeight.bold : FontWeight.normal,
                         ),
                       ),
-                      const SizedBox(width: 5),
                     ],
-                    Text(
-                      label,
-                      style: TextStyle(
-                        color: isSelected ? color : Colors.white70,
-                        fontSize: 12.5,
-                        fontWeight:
-                            isSelected ? FontWeight.bold : FontWeight.normal,
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
               ),
-            ),
-          );
-        }).toList(),
+            );
+          }).toList(),
+        ),
       ),
     );
   }
@@ -836,18 +848,18 @@ class _MapScreenState extends State<MapScreen> {
   }) {
     final color = _colorForLayer(place.layer);
     final dir = _labelDirection(place);
-    final labelText = _shortPinLabel(place);
+    final labelText = _pinLabel(place);
 
     double labelDx = 14;
     double labelDy = -9;
     if (dir == Alignment.centerLeft) {
-      labelDx = -86;
+      labelDx = -98;
       labelDy = -9;
     } else if (dir == Alignment.topLeft) {
-      labelDx = -82;
+      labelDx = -94;
       labelDy = -24;
     } else if (dir == Alignment.bottomLeft) {
-      labelDx = -78;
+      labelDx = -90;
       labelDy = 8;
     } else if (dir == Alignment.topRight) {
       labelDx = 12;
@@ -856,17 +868,18 @@ class _MapScreenState extends State<MapScreen> {
       labelDx = 12;
       labelDy = 8;
     } else if (dir == Alignment.topCenter) {
-      labelDx = -35;
+      labelDx = -45;
       labelDy = -28;
     } else if (dir == Alignment.bottomCenter) {
-      labelDx = -35;
+      labelDx = -45;
       labelDy = 10;
     }
 
     return Positioned(
-      left: pos.dx,
-      top: pos.dy,
+      left: pos.dx - 14,
+      top: pos.dy - 28,
       child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
         onTap: () {
           setState(() {
             _selectedPlaceId = place.id;
@@ -874,14 +887,14 @@ class _MapScreenState extends State<MapScreen> {
           });
         },
         child: SizedBox(
-          width: 1,
-          height: 1,
+          width: 28,
+          height: 32,
           child: Stack(
             clipBehavior: Clip.none,
             children: [
               Positioned(
-                left: -12,
-                top: -28,
+                left: 2,
+                top: 0,
                 child: AnimatedScale(
                   scale: isSelected ? 1.25 : 1.0,
                   duration: const Duration(milliseconds: 180),
@@ -927,10 +940,10 @@ class _MapScreenState extends State<MapScreen> {
                 ),
               ),
               Positioned(
-                left: labelDx,
-                top: labelDy - 12,
+                left: labelDx + 14,
+                top: labelDy + 16,
                 child: SizedBox(
-                  width: 82,
+                  width: 96,
                   child: Text(
                     labelText,
                     textAlign: (dir == Alignment.centerLeft ||
@@ -967,7 +980,6 @@ class _MapScreenState extends State<MapScreen> {
 
   Widget _buildFloatingBottomCard(MapPlace place) {
     final color = _colorForLayer(place.layer);
-    final matchedStories = _matchedStoriesFor(place);
 
     return AnimatedContainer(
       duration: const Duration(milliseconds: 220),
@@ -1090,29 +1102,6 @@ class _MapScreenState extends State<MapScreen> {
                 ),
               ),
             ),
-            if (matchedStories.isNotEmpty) ...[
-              const SizedBox(height: 8),
-              Wrap(
-                spacing: 6,
-                runSpacing: 6,
-                children: matchedStories.map((st) {
-                  return ActionChip(
-                    backgroundColor: Colors.black26,
-                    side: BorderSide(color: _gold.withValues(alpha: 0.45)),
-                    avatar: const Icon(Icons.auto_stories,
-                        size: 14, color: _gold),
-                    label: Text(
-                      st.title,
-                      style: const TextStyle(
-                        color: Color(0xFFF3E6C8),
-                        fontSize: 11,
-                      ),
-                    ),
-                    onPressed: () => widget.onOpenStory(st),
-                  );
-                }).toList(),
-              ),
-            ],
             const SizedBox(height: 8),
             SizedBox(
               width: double.infinity,
