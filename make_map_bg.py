@@ -1,168 +1,202 @@
 #!/usr/bin/env python3
 """
-تولید تصویر پس‌زمینه توپوگرافی باکیفیت از فلات ایران بزرگ (۱۴۰۰×۱۴۰۰ پیکسل)
-با بافت کوهستان‌های البرز، زاگرس، هندوکش، پهنه‌های آبی و خطوط مختصات باستانی.
-در مرحله بیلد گیت‌هاب اجرا می‌شود تا حجم مخزن کد کم بماند.
+تولید نقشه توپوگرافی باکیفیت و واقع‌گرایانه ایران بزرگ برای اطلس جغرافیایی شاهنامه
+خروجی: assets/iran_terrain_map.png (رزولوشن 2048x2048 با سایه‌روشن کوهستان‌ها و پهنه‌های آبی)
 """
-import math
 import os
-import random
+import math
+import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
-W, H = 1400, 1400
-OUT_PATH = os.path.join("assets", "iran_terrain_map.png")
+os.makedirs("assets", exist_ok=True)
 
-# مختصات جغرافیایی (طول و عرض) به پیکسل تصویر (در محدوده x: 0.05..0.95, y: 0.08..0.88)
-# این تابع دقیقاً با مختصات فایل map_places.json هماهنگ است.
-LON_MIN, LON_MAX = 43.0, 71.0
-LAT_MIN, LAT_MAX = 23.0, 43.0
+W, H = 2048, 2048
 
-def geo_to_px(lon, lat):
-    nx = (lon - LON_MIN) / (LON_MAX - LON_MIN)
-    ny = 1.0 - (lat - LAT_MIN) / (LAT_MAX - LAT_MIN)
-    px = (0.04 + nx * 0.92) * W
-    py = (0.06 + ny * 0.84) * H
-    return (px, py)
+def to_px(nx, ny):
+    return (nx * W, ny * H)
 
-def generate_map():
-    os.makedirs("assets", exist_ok=True)
-    # رنگ پایه زمین: قهوه‌ای-خاکی تیره و گرم شبیه نقشه ماهواره‌ای شب/چرم
-    base = Image.new("RGBA", (W, H), (28, 25, 19, 255))
-    draw = ImageDraw.Draw(base, "RGBA")
+# ۱) ساخت پایه توپوگرافی با نویز طبیعی فلات ایران و کوهستان‌ها
+rng = np.random.default_rng(42)
 
-    # 1. شبکه خطوط مختصات ظریف
-    for lon in range(44, 72, 2):
-        p1 = geo_to_px(lon, LAT_MIN)
-        p2 = geo_to_px(lon, LAT_MAX)
-        draw.line([p1, p2], fill=(212, 175, 55, 14), width=1)
-    for lat in range(24, 44, 2):
-        p1 = geo_to_px(LON_MIN, lat)
-        p2 = geo_to_px(LON_MAX, lat)
-        draw.line([p1, p2], fill=(212, 175, 55, 14), width=1)
+elevation = np.zeros((H, W), dtype=np.float32)
+for scale, weight in [(16, 0.35), (32, 0.25), (64, 0.20), (128, 0.12), (256, 0.08)]:
+    small = rng.normal(0.0, 1.0, (scale, scale)).astype(np.float32)
+    img_n = Image.fromarray(((small - small.min()) / (small.max() - small.min() + 1e-6) * 255).astype(np.uint8))
+    img_n = img_n.resize((W, H), Image.Resampling.BICUBIC)
+    elevation += (np.asarray(img_n, dtype=np.float32) / 255.0) * weight
 
-    # 2. لایه برجستگی کوهستان‌ها (توپوگرافی سایه‌روشن)
-    relief = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    rdraw = ImageDraw.Draw(relief, "RGBA")
+yy, xx = np.mgrid[0:H, 0:W].astype(np.float32) / W
 
-    rng = random.Random(42)
-    # رشته‌کوه‌های کلیدی فلات ایران
-    mountain_chains = [
-        # البرز
-        [(48.5, 37.5), (50.0, 36.6), (51.5, 36.1), (53.0, 36.2), (55.0, 36.8), (57.5, 37.4), (59.5, 36.8)],
-        # زاگرس
-        [(45.5, 37.5), (46.8, 35.5), (48.5, 33.8), (50.2, 32.0), (52.0, 30.2), (54.0, 28.6), (56.5, 27.6)],
-        # هندوکش و پامیر
-        [(62.0, 35.5), (64.5, 36.0), (67.0, 36.5), (69.5, 37.5), (71.0, 38.5)],
-        # کوه‌های مرکزی و قفقاز
-        [(44.0, 41.5), (46.5, 40.5), (48.5, 39.5)],
-        [(53.0, 33.5), (55.5, 31.8), (58.0, 30.2), (60.5, 28.5)],
-    ]
+def add_ridge(x1, y1, x2, y2, width, height):
+    global elevation
+    dx, dy = x2 - x1, y2 - y1
+    length_sq = dx * dx + dy * dy + 1e-8
+    t = np.clip(((xx - x1) * dx + (yy - y1) * dy) / length_sq, 0.0, 1.0)
+    proj_x = x1 + t * dx
+    proj_y = y1 + t * dy
+    dist = np.sqrt((xx - proj_x) ** 2 + (yy - proj_y) ** 2)
+    ridge = np.exp(-(dist ** 2) / (2.0 * (width ** 2))) * height
+    detail = np.sin(xx * 95.0 + yy * 70.0) * 0.15 + np.cos(xx * 140.0 - yy * 110.0) * 0.15
+    elevation += ridge * (1.0 + detail)
 
-    for chain in mountain_chains:
-        for i in range(len(chain) - 1):
-            x1, y1 = geo_to_px(*chain[i])
-            x2, y2 = geo_to_px(*chain[i + 1])
-            steps = 28
-            for s in range(steps):
-                t = s / steps
-                cx = x1 + (x2 - x1) * t + rng.uniform(-18, 18)
-                cy = y1 + (y2 - y1) * t + rng.uniform(-18, 18)
-                rad = rng.uniform(22, 52)
-                # سایه سمت جنوب‌شرقی
-                rdraw.ellipse([cx - rad + 5, cy - rad + 6, cx + rad + 5, cy + rad + 6], fill=(12, 10, 8, 55))
-                # نور سمت شمال‌غربی (برجستگی قله)
-                rdraw.ellipse([cx - rad, cy - rad, cx + rad, cy + rad], fill=(78, 69, 52, 42))
-                rdraw.ellipse([cx - rad * 0.45, cy - rad * 0.45, cx + rad * 0.45, cy + rad * 0.45], fill=(108, 96, 72, 32))
+# رشته‌کوه البرز
+add_ridge(0.32, 0.33, 0.46, 0.36, 0.022, 0.65)
+add_ridge(0.46, 0.36, 0.58, 0.35, 0.020, 0.55)
+# قله دماوند
+add_ridge(0.465, 0.365, 0.475, 0.372, 0.012, 0.45)
 
-    # دشت‌های کویری (کویر لوت و دشت کویر)
-    dasht_kavir = [geo_to_px(53.0, 35.0), geo_to_px(56.5, 34.8), geo_to_px(57.2, 33.2), geo_to_px(53.5, 33.5)]
-    dasht_lut = [geo_to_px(57.8, 32.0), geo_to_px(59.8, 31.5), geo_to_px(59.5, 29.2), geo_to_px(57.5, 29.8)]
-    rdraw.polygon(dasht_kavir, fill=(46, 41, 31, 70))
-    rdraw.polygon(dasht_lut, fill=(46, 41, 31, 70))
+# رشته‌کوه زاگرس
+add_ridge(0.28, 0.28, 0.37, 0.48, 0.032, 0.62)
+add_ridge(0.37, 0.48, 0.52, 0.69, 0.034, 0.60)
+add_ridge(0.52, 0.69, 0.62, 0.75, 0.025, 0.45)
 
-    relief = relief.filter(ImageFilter.GaussianBlur(radius=14))
-    base = Image.alpha_composite(base, relief)
+# رشته‌کوه هندوکش و پامیر
+add_ridge(0.76, 0.45, 0.87, 0.34, 0.032, 0.78)
+add_ridge(0.84, 0.36, 0.96, 0.25, 0.038, 0.85)
 
-    # 3. پهنه‌های آبی (دریای خزر، خلیج فارس، دریای عمان، دریاچه آرال، هامون و ارومیه)
-    water = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    wdraw = ImageDraw.Draw(water, "RGBA")
+# کوه‌های خراسان و کپه‌داغ
+add_ridge(0.57, 0.34, 0.68, 0.38, 0.020, 0.45)
 
-    caspian = [
-        geo_to_px(48.8, 43.0), geo_to_px(51.5, 43.0), geo_to_px(53.8, 41.2),
-        geo_to_px(53.2, 39.5), geo_to_px(54.1, 38.2), geo_to_px(53.9, 36.8),
-        geo_to_px(51.5, 36.6), geo_to_px(49.2, 37.4), geo_to_px(48.6, 39.2),
-        geo_to_px(49.6, 40.5), geo_to_px(47.8, 42.2)
-    ]
-    persian_gulf_oman = [
-        geo_to_px(47.8, 30.2), geo_to_px(49.5, 30.3), geo_to_px(51.2, 28.5),
-        geo_to_px(53.5, 26.8), geo_to_px(56.3, 27.1), geo_to_px(58.5, 25.6),
-        geo_to_px(62.0, 25.1), geo_to_px(66.5, 24.8), geo_to_px(68.0, 23.0),
-        geo_to_px(59.5, 23.0), geo_to_px(56.4, 26.2), geo_to_px(54.5, 24.4),
-        geo_to_px(51.6, 24.2), geo_to_px(50.8, 26.0), geo_to_px(49.2, 27.8),
-        geo_to_px(47.6, 29.5)
-    ]
-    aral = [
-        geo_to_px(58.5, 43.0), geo_to_px(61.5, 43.0), geo_to_px(61.2, 41.6),
-        geo_to_px(58.8, 41.5)
-    ]
-    urmia = [geo_to_px(45.1, 38.2), geo_to_px(45.8, 38.1), geo_to_px(45.9, 37.1), geo_to_px(45.2, 37.2)]
-    hamun = [geo_to_px(61.1, 31.4), geo_to_px(61.8, 31.3), geo_to_px(61.7, 30.6), geo_to_px(61.0, 30.7)]
+# کوه‌های قفقاز و آناتولی
+add_ridge(0.16, 0.14, 0.34, 0.24, 0.030, 0.65)
 
-    # هاله ساحلی کم‌عمق
-    for poly in [caspian, persian_gulf_oman, aral, urmia, hamun]:
-        wdraw.polygon(poly, fill=(38, 66, 78, 180))
+def add_basin(cx, cy, rx, ry, depth):
+    global elevation
+    d = ((xx - cx) / rx) ** 2 + ((yy - cy) / ry) ** 2
+    elevation -= np.exp(-d * 1.5) * depth
 
-    water_blur = water.filter(ImageFilter.GaussianBlur(radius=6))
-    base = Image.alpha_composite(base, water_blur)
+add_basin(0.52, 0.48, 0.09, 0.07, 0.25)
+add_basin(0.61, 0.58, 0.07, 0.08, 0.25)
+add_basin(0.24, 0.48, 0.08, 0.12, 0.30)
+add_basin(0.66, 0.22, 0.14, 0.12, 0.22)
 
-    # عمق آب با خط ساحلی ظریف
-    water_core = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    wcdraw = ImageDraw.Draw(water_core, "RGBA")
-    for poly in [caspian, persian_gulf_oman, aral, urmia, hamun]:
-        wcdraw.polygon(poly, fill=(21, 39, 48, 245), outline=(82, 132, 148, 170))
-    base = Image.alpha_composite(base, water_core)
+# سایه‌روشن سه‌بعدی ارتفاعات (Hillshade)
+dy_e, dx_e = np.gradient(elevation * 18.0)
+azimuth = math.radians(315.0)
+altitude = math.radians(42.0)
+slope = np.pi / 2.0 - np.arctan(np.sqrt(dx_e ** 2 + dy_e ** 2))
+aspect = np.arctan2(-dx_e, dy_e)
+shaded = (
+    np.sin(altitude) * np.sin(slope)
+    + np.cos(altitude) * np.cos(slope) * np.cos(azimuth - aspect)
+)
+shaded = np.clip((shaded + 0.3) / 1.3, 0.15, 1.0)
 
-    # 4. رودهای بزرگ (جیحون / آمودریـا، سیحون، دجله، فرات و هیرمند)
-    rivers = [
-        # جیحون (مرز ایران و توران)
-        [(69.5, 37.2), (67.2, 37.3), (65.0, 38.2), (62.8, 39.8), (60.6, 41.4), (59.5, 42.3)],
-        # دجله و فرات
-        [(43.5, 37.0), (44.5, 34.5), (45.8, 32.5), (47.8, 30.2)],
-        [(43.0, 35.0), (44.2, 33.2), (46.2, 31.2), (47.8, 30.2)],
-        # هیرمند
-        [(66.0, 33.5), (64.0, 32.0), (62.2, 31.1), (61.5, 31.0)],
-    ]
-    r_layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    rvdraw = ImageDraw.Draw(r_layer, "RGBA")
-    for river in rivers:
-        pts = [geo_to_px(*p) for p in river]
-        rvdraw.line(pts, fill=(68, 118, 134, 165), width=3)
-    base = Image.alpha_composite(base, r_layer)
+elev_norm = np.clip((elevation - 0.15) / 1.15, 0.0, 1.0)
 
-    # 5. مرزهای طبیعی سرزمین‌های شاهنامه (خطوط نرم و محو)
-    b_layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    bdraw = ImageDraw.Draw(b_layer, "RGBA")
-    iran_border = [
-        geo_to_px(44.5, 39.5), geo_to_px(48.8, 38.8), geo_to_px(50.0, 36.8),
-        geo_to_px(54.0, 37.2), geo_to_px(58.5, 37.8), geo_to_px(61.5, 36.5),
-        geo_to_px(62.2, 32.5), geo_to_px(61.5, 29.5), geo_to_px(59.0, 25.5),
-        geo_to_px(55.5, 26.8), geo_to_px(51.5, 28.2), geo_to_px(48.0, 30.2),
-        geo_to_px(45.5, 34.0), geo_to_px(44.5, 39.5)
-    ]
-    bdraw.line(iran_border, fill=(212, 175, 55, 65), width=2)
-    base = Image.alpha_composite(base, b_layer)
+r_land = (34 + elev_norm * 48) * shaded + (elev_norm ** 2.2) * 32
+g_land = (30 + elev_norm * 40) * shaded + (elev_norm ** 2.2) * 24
+b_land = (22 + elev_norm * 24) * shaded + (elev_norm ** 2.2) * 10
 
-    # 6. وینیت (تیره‌شدن ملایم لبه‌های تصویر برای جلوه قاب نقشه)
-    vignette = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    vdraw = ImageDraw.Draw(vignette, "RGBA")
-    for i in range(60):
-        alpha = int((i / 60) ** 2 * 130)
-        pad = 60 - i
-        vdraw.rectangle([pad, pad, W - pad, H - pad], outline=(14, 12, 9, alpha), width=2)
-    base = Image.alpha_composite(base, vignette)
+land_rgb = np.stack([
+    np.clip(r_land, 16, 145),
+    np.clip(g_land, 14, 125),
+    np.clip(b_land, 10, 88),
+], axis=-1).astype(np.uint8)
 
-    base.convert("RGB").save(OUT_PATH, "PNG", optimize=True)
-    print(f"Generated high-res terrain map at {OUT_PATH} ({W}x{H})")
+# ۲) پهنه‌های آبی واقعی
+water_mask = Image.new("L", (W, H), 0)
+draw_w = ImageDraw.Draw(water_mask)
 
-if __name__ == "__main__":
-    generate_map()
+def poly_norm(pts):
+    return [to_px(x, y) for x, y in pts]
+
+# دریای کاسپین (دریای گیلان)
+caspian = [
+    (0.325, 0.11), (0.365, 0.10), (0.395, 0.13), (0.405, 0.18),
+    (0.390, 0.22), (0.425, 0.23), (0.415, 0.26), (0.405, 0.31),
+    (0.418, 0.345), (0.385, 0.352), (0.355, 0.335), (0.345, 0.295),
+    (0.355, 0.260), (0.332, 0.220), (0.320, 0.165),
+]
+draw_w.polygon(poly_norm(caspian), fill=255)
+
+# خلیج فارس و تنگه هرمز و دریای عمان
+persian_gulf = [
+    (0.285, 0.565), (0.320, 0.585), (0.365, 0.625), (0.415, 0.675),
+    (0.465, 0.715), (0.515, 0.742), (0.555, 0.735), (0.578, 0.752),
+    (0.615, 0.778), (0.680, 0.795), (0.760, 0.815), (0.830, 0.840),
+    (0.830, 0.990), (0.530, 0.990), (0.545, 0.835), (0.562, 0.785),
+    (0.525, 0.788), (0.470, 0.782), (0.420, 0.748), (0.365, 0.715),
+    (0.315, 0.655), (0.280, 0.595),
+]
+draw_w.polygon(poly_norm(persian_gulf), fill=255)
+
+# دریاچه آرال
+aral = [
+    (0.555, 0.085), (0.605, 0.080), (0.620, 0.125),
+    (0.595, 0.165), (0.550, 0.155), (0.545, 0.115),
+]
+draw_w.polygon(poly_norm(aral), fill=255)
+
+# دریاچه هامون (کیانسه)
+draw_w.ellipse([to_px(0.675, 0.635), to_px(0.702, 0.668)], fill=230)
+
+# دریاچه ارومیه
+draw_w.ellipse([to_px(0.295, 0.275), to_px(0.318, 0.312)], fill=235)
+
+# دریای سیاه و مدیترانه
+black_sea = [(0.01, 0.06), (0.19, 0.08), (0.21, 0.15), (0.08, 0.17), (0.01, 0.14)]
+draw_w.polygon(poly_norm(black_sea), fill=255)
+med_sea = [(0.01, 0.34), (0.12, 0.35), (0.11, 0.52), (0.01, 0.55)]
+draw_w.polygon(poly_norm(med_sea), fill=255)
+
+water_soft = water_mask.filter(ImageFilter.GaussianBlur(radius=9))
+water_arr = np.asarray(water_soft, dtype=np.float32) / 255.0
+
+coastal_glow = np.sin(water_arr * np.pi) * 0.35
+r_sea = 14 + coastal_glow * 38
+g_sea = 34 + coastal_glow * 62
+b_sea = 52 + coastal_glow * 78
+
+sea_rgb = np.stack([
+    np.clip(r_sea, 10, 95),
+    np.clip(g_sea, 24, 130),
+    np.clip(b_sea, 38, 165),
+], axis=-1).astype(np.uint8)
+
+alpha = water_arr[:, :, None]
+combined = (land_rgb.astype(np.float32) * (1.0 - alpha) + sea_rgb.astype(np.float32) * alpha).astype(np.uint8)
+final_img = Image.fromarray(combined, mode="RGB")
+
+# ۳) خط ساحلی ظریف
+contour = water_mask.filter(ImageFilter.FIND_EDGES).filter(ImageFilter.GaussianBlur(radius=1.2))
+contour_arr = np.asarray(contour, dtype=np.float32) / 255.0
+img_arr = np.asarray(final_img, dtype=np.float32)
+img_arr[:, :, 0] = np.clip(img_arr[:, :, 0] + contour_arr * 55, 0, 255)
+img_arr[:, :, 1] = np.clip(img_arr[:, :, 1] + contour_arr * 72, 0, 255)
+img_arr[:, :, 2] = np.clip(img_arr[:, :, 2] + contour_arr * 78, 0, 255)
+final_img = Image.fromarray(img_arr.astype(np.uint8), mode="RGB")
+draw = ImageDraw.Draw(final_img)
+
+# ۴) رودهای شاهنامه
+rivers = [
+    [(0.86, 0.33), (0.81, 0.33), (0.76, 0.335), (0.71, 0.34), (0.66, 0.27), (0.61, 0.21), (0.585, 0.155)],
+    [(0.88, 0.21), (0.79, 0.18), (0.71, 0.15), (0.61, 0.115)],
+    [(0.80, 0.52), (0.75, 0.58), (0.715, 0.635), (0.692, 0.652)],
+    [(0.21, 0.28), (0.235, 0.39), (0.25, 0.49), (0.285, 0.565)],
+    [(0.16, 0.32), (0.20, 0.44), (0.245, 0.52), (0.285, 0.565)],
+    [(0.36, 0.51), (0.34, 0.56), (0.315, 0.60)],
+]
+
+for rv in rivers:
+    pts = poly_norm(rv)
+    draw.line(pts, fill=(48, 108, 134), width=5, joint="curve")
+    draw.line(pts, fill=(76, 152, 182), width=2, joint="curve")
+
+# ۵) شبکه مختصات ظریف
+grid_overlay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+g_draw = ImageDraw.Draw(grid_overlay)
+step = W // 12
+for i in range(1, 12):
+    g_draw.line([(i * step, 0), (i * step, H)], fill=(212, 175, 55, 22), width=1)
+    g_draw.line([(0, i * step), (W, i * step)], fill=(212, 175, 55, 22), width=1)
+
+# ۶) وینیت لبه‌ها
+vignette = np.sqrt(((xx - 0.5) * 1.35) ** 2 + ((yy - 0.5) * 1.35) ** 2)
+vig_factor = np.clip(1.15 - vignette * 0.45, 0.58, 1.0)[:, :, None]
+final_arr = (np.asarray(final_img, dtype=np.float32) * vig_factor).astype(np.uint8)
+final_rgba = Image.fromarray(final_arr, mode="RGB").convert("RGBA")
+final_rgba = Image.alpha_composite(final_rgba, grid_overlay)
+
+final_rgba.convert("RGB").save("assets/iran_terrain_map.png", "PNG", optimize=True)
+print("Generated high-detail 2048x2048 topographic map at assets/iran_terrain_map.png")
