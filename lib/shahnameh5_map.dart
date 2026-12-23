@@ -193,7 +193,9 @@ class _MapScreenState extends State<MapScreen> {
   bool _cardExpanded = true;
   String _searchQuery = '';
   double _currentScale = 1.0;
-  final TransformationController _transformCtrl = TransformationController();
+  final TransformationController _transformCtrl = TransformationController(
+    Matrix4.identity()..setTranslationRaw(-80.0, -210.0, 0.0),
+  );
 
   static const Color _bgDark = Color(0xFF15130E);
   static const Color _cardBg = Color(0xFF1E1B14);
@@ -614,8 +616,8 @@ class _MapScreenState extends State<MapScreen> {
                     child: LayoutBuilder(
                       builder: (context, constraints) {
                         final double canvasSize = math.max(
-                          constraints.maxWidth * 1.85,
-                          1150.0,
+                          constraints.maxWidth * 1.32,
+                          1060.0,
                         );
                         return InteractiveViewer(
                           transformationController: _transformCtrl,
