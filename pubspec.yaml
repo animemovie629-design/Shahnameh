@@ -38,4 +38,5 @@ flutter:
     - assets/characters.json
     - assets/kids_stories.json
     - assets/map_places.json
+    - assets/iran_terrain_map.png
     - assets/fonts/
