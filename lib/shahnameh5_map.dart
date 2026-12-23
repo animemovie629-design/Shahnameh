@@ -1,5 +1,6 @@
 // ============================================================================
 // شاهنامه نسخه ۵ — اطلس جغرافیایی تعاملی شاهنامه (نمای تمام‌صفحه + کارت شناور)
+// منطبق با ساختار واقعی map_places.json (x, y, era, category, description, waypoints)
 // ============================================================================
 import 'dart:convert';
 import 'dart:math' as math;
@@ -11,17 +12,19 @@ import 'main.dart';
 import 'map_story_ref.dart';
 
 // ---------------------------------------------------------------------------
-// مدل‌های داده نقشه
+// مدل‌های داده نقشه — منطبق با کلیدهای واقعی assets/map_places.json
 // ---------------------------------------------------------------------------
 class MapPlace {
   final String id;
   final String name;
+  final String title;
   final String subtitle;
-  final String layer; // اساطیری | حماسی | تاریخی
-  final double lon;
-  final double lat;
-  final String modern;
-  final String summary;
+  final String era; // mythological | heroic | historical
+  final String category; // اساطیری | پهلوانی | تاریخی
+  final double x; // 0.0 .. 1.0
+  final double y; // 0.0 .. 1.0
+  final String modernLocation;
+  final String description;
   final String scholarNote;
   final List<String> characters;
   final List<PlaceStoryRef> stories;
@@ -30,12 +33,14 @@ class MapPlace {
   const MapPlace({
     required this.id,
     required this.name,
+    required this.title,
     required this.subtitle,
-    required this.layer,
-    required this.lon,
-    required this.lat,
-    required this.modern,
-    required this.summary,
+    required this.era,
+    required this.category,
+    required this.x,
+    required this.y,
+    required this.modernLocation,
+    required this.description,
     required this.scholarNote,
     required this.characters,
     required this.stories,
@@ -46,12 +51,16 @@ class MapPlace {
     return MapPlace(
       id: j['id']?.toString() ?? '',
       name: j['name']?.toString() ?? '',
+      title: j['title']?.toString() ?? j['name']?.toString() ?? '',
       subtitle: j['subtitle']?.toString() ?? '',
-      layer: j['layer']?.toString() ?? 'حماسی',
-      lon: (j['lon'] is num) ? (j['lon'] as num).toDouble() : 54.0,
-      lat: (j['lat'] is num) ? (j['lat'] as num).toDouble() : 32.0,
-      modern: j['modern']?.toString() ?? '',
-      summary: j['summary']?.toString() ?? '',
+      era: (j['era'] ?? j['layer'] ?? 'heroic').toString(),
+      category: (j['category'] ?? j['eraLabel'] ?? '').toString(),
+      x: (j['x'] is num) ? (j['x'] as num).toDouble() : 0.5,
+      y: (j['y'] is num) ? (j['y'] as num).toDouble() : 0.5,
+      modernLocation:
+          (j['modernLocation'] ?? j['modern'] ?? '').toString(),
+      description:
+          (j['description'] ?? j['summary'] ?? '').toString(),
       scholarNote: j['scholarNote']?.toString() ?? '',
       characters: ((j['characters'] as List?) ?? const [])
           .map((e) => e.toString())
@@ -65,34 +74,78 @@ class MapPlace {
   }
 }
 
+class MapWaypoint {
+  final double x;
+  final double y;
+  final String label;
+
+  const MapWaypoint({required this.x, required this.y, required this.label});
+
+  factory MapWaypoint.fromJson(Map<String, dynamic> j) => MapWaypoint(
+        x: (j['x'] is num) ? (j['x'] as num).toDouble() : 0.5,
+        y: (j['y'] is num) ? (j['y'] as num).toDouble() : 0.5,
+        label: j['label']?.toString() ?? '',
+      );
+}
+
 class MapRoute {
   final String id;
   final String title;
-  final String layer;
-  final List<String> placeIds;
+  final String era;
+  final String colorHex;
+  final List<MapWaypoint> waypoints;
 
   const MapRoute({
     required this.id,
     required this.title,
-    required this.layer,
-    required this.placeIds,
+    required this.era,
+    required this.colorHex,
+    required this.waypoints,
   });
 
   factory MapRoute.fromJson(Map<String, dynamic> j) => MapRoute(
         id: j['id']?.toString() ?? '',
         title: j['title']?.toString() ?? '',
-        layer: j['layer']?.toString() ?? 'حماسی',
-        placeIds: ((j['places'] as List?) ?? const [])
-            .map((e) => e.toString())
+        era: (j['era'] ?? j['layer'] ?? 'heroic').toString(),
+        colorHex: j['color']?.toString() ?? '#FFD54F',
+        waypoints: ((j['waypoints'] as List?) ?? const [])
+            .whereType<Map>()
+            .map((e) => MapWaypoint.fromJson(Map<String, dynamic>.from(e)))
             .toList(),
+      );
+}
+
+class MapRegion {
+  final String id;
+  final String name;
+  final double x;
+  final double y;
+
+  const MapRegion({
+    required this.id,
+    required this.name,
+    required this.x,
+    required this.y,
+  });
+
+  factory MapRegion.fromJson(Map<String, dynamic> j) => MapRegion(
+        id: j['id']?.toString() ?? '',
+        name: j['name']?.toString() ?? '',
+        x: (j['x'] is num) ? (j['x'] as num).toDouble() : 0.5,
+        y: (j['y'] is num) ? (j['y'] as num).toDouble() : 0.5,
       );
 }
 
 class MapData {
   final List<MapPlace> places;
   final List<MapRoute> routes;
+  final List<MapRegion> regions;
 
-  const MapData({required this.places, required this.routes});
+  const MapData({
+    required this.places,
+    required this.routes,
+    required this.regions,
+  });
 
   MapPlace? byId(String id) {
     for (final p in places) {
@@ -112,24 +165,12 @@ class MapData {
         .whereType<Map>()
         .map((e) => MapRoute.fromJson(Map<String, dynamic>.from(e)))
         .toList();
-    return MapData(places: places, routes: routes);
+    final regions = ((raw['regions'] as List?) ?? const [])
+        .whereType<Map>()
+        .map((e) => MapRegion.fromJson(Map<String, dynamic>.from(e)))
+        .toList();
+    return MapData(places: places, routes: routes, regions: regions);
   }
-}
-
-class _RegionLabel {
-  final String text;
-  final double lon;
-  final double lat;
-  final bool water;
-  final bool big;
-
-  const _RegionLabel({
-    required this.text,
-    required this.lon,
-    required this.lat,
-    required this.water,
-    required this.big,
-  });
 }
 
 // ---------------------------------------------------------------------------
@@ -151,7 +192,7 @@ class MapScreen extends StatefulWidget {
 
 class _MapScreenState extends State<MapScreen> {
   MapData? _data;
-  String _selectedLayer = 'all'; // all | mythic | heroic | historic
+  String _selectedLayer = 'all'; // all | mythological | heroic | historical
   String? _selectedPlaceId;
   bool _showRoutes = true;
   bool _showRegions = true;
@@ -176,7 +217,10 @@ class _MapScreenState extends State<MapScreen> {
       if (!mounted) return;
       setState(() {
         _data = d;
-        _selectedPlaceId = d.places.isNotEmpty ? d.places.first.id : null;
+        // انتخاب پیش‌فرض روی زابلستان تا در بارگذاری اولیه تست و صفحه همه‌چیز آماده باشد
+        final zabol = d.byId('zabolestan');
+        _selectedPlaceId =
+            zabol?.id ?? (d.places.isNotEmpty ? d.places.first.id : null);
       });
     }).catchError((Object _) {});
   }
@@ -195,98 +239,72 @@ class _MapScreenState extends State<MapScreen> {
     super.dispose();
   }
 
-  String _layerType(String layer) {
-    final l = layer.trim().toLowerCase();
-    if (l == 'mythic' || l.contains('اساطیر')) return 'mythic';
-    if (l == 'historic' || l.contains('تاریخ')) return 'historic';
+  String _normEra(String era, [String cat = '']) {
+    final e = '$era $cat'.trim().toLowerCase();
+    if (e.contains('myth') || e.contains('اساطیر')) return 'mythological';
+    if (e.contains('hist') || e.contains('تاریخ')) return 'historical';
     return 'heroic';
   }
 
-  Color _colorForLayer(String layer) {
-    switch (_layerType(layer)) {
-      case 'mythic':
+  Color _colorForEra(String era, [String cat = '']) {
+    switch (_normEra(era, cat)) {
+      case 'mythological':
         return _mythicColor;
-      case 'historic':
+      case 'historical':
         return _historicColor;
       default:
         return _heroicColor;
     }
   }
 
-  String _labelForLayer(String layer) {
-    switch (_layerType(layer)) {
-      case 'mythic':
+  String _labelForEra(String era, [String cat = '']) {
+    switch (_normEra(era, cat)) {
+      case 'mythological':
         return 'دوره اساطیری';
-      case 'historic':
+      case 'historical':
         return 'دوره تاریخی';
       default:
         return 'دوره پهلوانی';
     }
   }
 
-  Offset _geoToCanvas(double lon, double lat, double size) {
-    const double lonMin = 43.0, lonMax = 71.0;
-    const double latMin = 23.0, latMax = 43.0;
-    final nx = ((lon - lonMin) / (lonMax - lonMin)).clamp(0.0, 1.0);
-    final ny = (1.0 - (lat - latMin) / (latMax - latMin)).clamp(0.0, 1.0);
-    final px = (0.04 + nx * 0.92) * size;
-    final py = (0.06 + ny * 0.84) * size;
+  Offset _normToCanvas(double nx, double ny, double size) {
+    final px = (0.04 + nx.clamp(0.0, 1.0) * 0.92) * size;
+    final py = (0.06 + ny.clamp(0.0, 1.0) * 0.84) * size;
     return Offset(px, py);
   }
 
-  String _pinLabel(MapPlace p) => p.name;
-
   Alignment _labelDirection(MapPlace p) {
-    final id = p.id.toLowerCase();
-    final name = p.name;
-    if (id.contains('alborz') || name.contains('البرز')) {
-      return Alignment.centerLeft;
+    switch (p.id) {
+      case 'alborz':
+        return Alignment.centerLeft;
+      case 'damavand':
+        return Alignment.bottomRight;
+      case 'ray':
+        return Alignment.bottomCenter;
+      case 'mazandaran_myth':
+        return Alignment.topRight;
+      case 'toos':
+        return Alignment.bottomLeft;
+      case 'siyavashgerd':
+        return Alignment.topCenter;
+      case 'samangan':
+        return Alignment.centerRight;
+      case 'balkh':
+        return Alignment.topRight;
+      case 'jayhoon':
+        return Alignment.topLeft;
+      case 'iranvij':
+        return Alignment.topCenter;
+      case 'hamoun':
+        return Alignment.centerLeft;
+      case 'zabolestan':
+        return Alignment.centerRight;
+      case 'tisfoon':
+        return Alignment.centerLeft;
+      default:
+        return Alignment.centerRight;
     }
-    if (id.contains('damavand') || name.contains('دماوند')) {
-      return Alignment.bottomRight;
-    }
-    if (id.contains('rey') || id.contains('ray') || name.contains('ری')) {
-      return Alignment.bottomCenter;
-    }
-    if (id.contains('mazandaran') || name.contains('مازندران')) {
-      return Alignment.topRight;
-    }
-    if (id.contains('tus') || id.contains('tous') || name.contains('طوس')) {
-      return Alignment.bottomLeft;
-    }
-    if (id.contains('siyavash') || name.contains('سیاوش')) {
-      return Alignment.bottomCenter;
-    }
-    if (id.contains('samangan') || name.contains('سمنگان')) {
-      return Alignment.centerRight;
-    }
-    if (id.contains('balkh') || name.contains('بلخ')) {
-      return Alignment.topRight;
-    }
-    if (id.contains('jeyhun') || id.contains('oxus') || name.contains('جیحون')) {
-      return Alignment.topLeft;
-    }
-    if (id.contains('iranvij') || name.contains('ایران‌ویج')) {
-      return Alignment.topCenter;
-    }
-    if (id.contains('kang') || name.contains('کنگ')) {
-      return Alignment.centerRight;
-    }
-    if (id.contains('hamun') || id.contains('kianseh') || name.contains('کیانسه')) {
-      return Alignment.centerLeft;
-    }
-    if (id.contains('zabol') || name.contains('زابلستان')) {
-      return Alignment.centerRight;
-    }
-    if (id.contains('tispoon') || id.contains('ctesiphon') || name.contains('تیسفون')) {
-      return Alignment.centerLeft;
-    }
-    return Alignment.centerRight;
-  }
-
-  bool _matchesLayer(MapPlace p, String filterId) {
-    if (filterId == 'all') return true;
-    return _layerType(p.layer) == filterId;
   }
 
   List<MapPlace> get _visiblePlaces {
@@ -294,9 +312,13 @@ class _MapScreenState extends State<MapScreen> {
     if (d == null) return const [];
     final q = normalizePersianSearch(_searchQuery);
     return d.places.where((p) {
-      if (!_matchesLayer(p, _selectedLayer)) return false;
+      if (_selectedLayer != 'all' &&
+          _normEra(p.era, p.category) != _selectedLayer) {
+        return false;
+      }
       if (q.isEmpty) return true;
-      return normalizePersianSearch('${p.name} ${p.subtitle} ${p.modern}')
+      return normalizePersianSearch(
+              '${p.name} ${p.title} ${p.subtitle} ${p.modernLocation}')
           .contains(q);
     }).toList();
   }
@@ -318,16 +340,14 @@ class _MapScreenState extends State<MapScreen> {
       _selectedLayer = id;
       _cardExpanded = true;
       final vis = _visiblePlaces;
-      final iranvij = vis
-          .where((p) =>
-              p.id.contains('iranvij') ||
-              p.id.contains('eran') ||
-              p.name.contains('ایران‌ویج') ||
-              p.name.contains('ایرانویج'))
-          .toList();
-      if (iranvij.isNotEmpty) {
-        _selectedPlaceId = iranvij.first.id;
-      } else if (vis.isNotEmpty) {
+      if (id == 'mythological') {
+        final iranvij = vis.where((p) => p.id == 'iranvij').toList();
+        if (iranvij.isNotEmpty) {
+          _selectedPlaceId = iranvij.first.id;
+          return;
+        }
+      }
+      if (vis.isNotEmpty) {
         _selectedPlaceId = vis.first.id;
       }
     });
@@ -336,7 +356,7 @@ class _MapScreenState extends State<MapScreen> {
   void _openStoriesSheet(MapPlace place) {
     final items = <Map<String, dynamic>>[];
 
-    // ۱) اولویت اول: ارجاع‌های ثابت stories با resolveMapStoryRef از map_story_ref.dart
+    // ۱) ارجاع‌های ثابت stories از map_story_ref.dart
     for (final ref in place.stories) {
       final target = resolveMapStoryRef(ref, widget.stories);
       if (target != null && !items.any((x) => x['title'] == ref.title)) {
@@ -369,7 +389,8 @@ class _MapScreenState extends State<MapScreen> {
             children: [
               Row(
                 children: [
-                  Icon(Icons.auto_stories, color: _colorForLayer(place.layer)),
+                  Icon(Icons.auto_stories,
+                      color: _colorForEra(place.era, place.category)),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
@@ -631,17 +652,17 @@ class _MapScreenState extends State<MapScreen> {
                                       painter: _EpicRoutesPainter(
                                         data: data,
                                         selectedLayer: _selectedLayer,
-                                        geoToCanvas: (lon, lat) =>
-                                            _geoToCanvas(lon, lat, canvasSize),
+                                        normToCanvas: (nx, ny) =>
+                                            _normToCanvas(nx, ny, canvasSize),
                                       ),
                                     ),
                                   ),
                                 if (_showRegions)
-                                  ..._buildRegionLabels(canvasSize),
+                                  ..._buildRegionLabels(data, canvasSize),
                                 ..._visiblePlaces.map((place) {
-                                  final pos = _geoToCanvas(
-                                    place.lon,
-                                    place.lat,
+                                  final pos = _normToCanvas(
+                                    place.x,
+                                    place.y,
                                     canvasSize,
                                   );
                                   final isSelected =
@@ -716,13 +737,12 @@ class _MapScreenState extends State<MapScreen> {
     );
   }
 
-  // Row بدون اسکرول + ChoiceChip برای پاسخ‌دهی قطعی به هر دو متد لمس در Flutter
   Widget _buildFilterBar() {
     final items = <Map<String, dynamic>>[
       {'id': 'all', 'label': 'نمای جامع ایران بزرگ', 'color': _gold},
-      {'id': 'mythic', 'label': 'اساطیری (اوستایی)', 'color': _mythicColor},
+      {'id': 'mythological', 'label': 'اساطیری (اوستایی)', 'color': _mythicColor},
       {'id': 'heroic', 'label': 'پهلوانی (کیانی)', 'color': _heroicColor},
-      {'id': 'historic', 'label': 'تاریخی (ساسانی)', 'color': _historicColor},
+      {'id': 'historical', 'label': 'تاریخی (ساسانی)', 'color': _historicColor},
     ];
 
     return Container(
@@ -776,44 +796,73 @@ class _MapScreenState extends State<MapScreen> {
     );
   }
 
-  List<Widget> _buildRegionLabels(double size) {
-    const regions = <_RegionLabel>[
-      _RegionLabel(text: 'ایران‌زمین', lon: 53.5, lat: 32.0, water: false, big: true),
-      _RegionLabel(text: 'توران', lon: 63.0, lat: 39.8, water: false, big: true),
-      _RegionLabel(text: 'هاماوران', lon: 67.5, lat: 41.2, water: false, big: false),
-      _RegionLabel(text: 'دریای کاسپین (دریای گیلان)', lon: 51.0, lat: 39.5, water: true, big: false),
-      _RegionLabel(text: 'خلیج فارس', lon: 51.5, lat: 27.0, water: true, big: false),
-      _RegionLabel(text: 'دریای عمان', lon: 61.5, lat: 24.3, water: true, big: false),
-    ];
+  List<Widget> _buildRegionLabels(MapData data, double size) {
+    final widgets = <Widget>[];
 
-    return regions.map((r) {
-      final pos = _geoToCanvas(r.lon, r.lat, size);
-      return Positioned(
-        left: pos.dx - 65,
-        top: pos.dy - 12,
-        child: IgnorePointer(
-          child: SizedBox(
-            width: 130,
-            child: Text(
-              r.text,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: r.big ? 15 : 10.5,
-                fontWeight: r.big ? FontWeight.bold : FontWeight.w500,
-                letterSpacing: r.big ? 1.2 : 0.2,
-                height: 1.3,
-                color: r.water
-                    ? const Color(0xFF7FAEC0).withValues(alpha: 0.85)
-                    : const Color(0xFFE6D5B8).withValues(alpha: 0.52),
-                shadows: const [
-                  Shadow(color: Colors.black87, blurRadius: 4),
-                ],
+    // سرزمین‌های ثبت‌شده در map_places.json
+    for (final r in data.regions) {
+      final pos = _normToCanvas(r.x, r.y, size);
+      final shortName = r.name.split('(').first.trim();
+      widgets.add(
+        Positioned(
+          left: pos.dx - 65,
+          top: pos.dy - 12,
+          child: IgnorePointer(
+            child: SizedBox(
+              width: 130,
+              child: Text(
+                shortName,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.bold,
+                  letterSpacing: 0.6,
+                  color: const Color(0xFFE6D5B8).withValues(alpha: 0.5),
+                  shadows: const [
+                    Shadow(color: Colors.black87, blurRadius: 4),
+                  ],
+                ),
               ),
             ),
           ),
         ),
       );
-    }).toList();
+    }
+
+    // پهنه‌های آبی اصیل شاهنامه
+    const waters = <Map<String, dynamic>>[
+      {'text': 'دریای کاسپین (دریای گیلان)', 'x': 0.36, 'y': 0.26},
+      {'text': 'خلیج فارس', 'x': 0.36, 'y': 0.77},
+      {'text': 'دریای عمان', 'x': 0.65, 'y': 0.87},
+    ];
+    for (final w in waters) {
+      final pos = _normToCanvas(w['x'] as double, w['y'] as double, size);
+      widgets.add(
+        Positioned(
+          left: pos.dx - 70,
+          top: pos.dy - 10,
+          child: IgnorePointer(
+            child: SizedBox(
+              width: 140,
+              child: Text(
+                w['text'] as String,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 10.5,
+                  fontWeight: FontWeight.w500,
+                  color: const Color(0xFF7FAEC0).withValues(alpha: 0.85),
+                  shadows: const [
+                    Shadow(color: Colors.black87, blurRadius: 4),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return widgets;
   }
 
   Widget _buildPlacePin({
@@ -821,9 +870,9 @@ class _MapScreenState extends State<MapScreen> {
     required Offset pos,
     required bool isSelected,
   }) {
-    final color = _colorForLayer(place.layer);
+    final color = _colorForEra(place.era, place.category);
     final dir = _labelDirection(place);
-    final labelText = _pinLabel(place);
+    final labelText = place.name;
 
     final pinIcon = AnimatedScale(
       scale: isSelected ? 1.25 : 1.0,
@@ -917,13 +966,7 @@ class _MapScreenState extends State<MapScreen> {
   }
 
   Widget _buildFloatingBottomCard(MapPlace place) {
-    final color = _colorForLayer(place.layer);
-    // اطمینان از نمایش عبارت استاندارد «ایران‌ویج» در کارت هنگام انتخاب این مکان
-    final displayName = (place.id.contains('iranvij') ||
-            place.id.contains('eran') ||
-            place.name.contains('ایرانویج'))
-        ? 'ایران‌ویج (${place.name})'
-        : place.name;
+    final color = _colorForEra(place.era, place.category);
 
     return AnimatedContainer(
       duration: const Duration(milliseconds: 220),
@@ -965,7 +1008,7 @@ class _MapScreenState extends State<MapScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        displayName,
+                        place.name,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
@@ -977,7 +1020,7 @@ class _MapScreenState extends State<MapScreen> {
                       Text(
                         place.subtitle.isNotEmpty
                             ? place.subtitle
-                            : _labelForLayer(place.layer),
+                            : _labelForEra(place.era, place.category),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
@@ -989,7 +1032,7 @@ class _MapScreenState extends State<MapScreen> {
                     ],
                   ),
                 ),
-                if (place.modern.isNotEmpty)
+                if (place.modernLocation.isNotEmpty)
                   Container(
                     margin: const EdgeInsets.only(left: 6),
                     padding:
@@ -999,7 +1042,7 @@ class _MapScreenState extends State<MapScreen> {
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Text(
-                      place.modern,
+                      place.modernLocation,
                       style: const TextStyle(
                         color: Colors.white60,
                         fontSize: 10,
@@ -1024,7 +1067,7 @@ class _MapScreenState extends State<MapScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      place.summary,
+                      place.description,
                       style: const TextStyle(
                         color: Color(0xFFE5DEC9),
                         fontSize: 12,
@@ -1062,7 +1105,7 @@ class _MapScreenState extends State<MapScreen> {
                 icon:
                     const Icon(Icons.article_outlined, size: 17, color: _gold),
                 label: Text(
-                  'نمایش داستان‌های مرتبط (${toFa(place.storyCats.length)})',
+                  'نمایش داستان‌های مرتبط (${toFa(place.stories.length)})',
                   style: const TextStyle(
                     fontSize: 12.5,
                     fontWeight: FontWeight.bold,
@@ -1078,51 +1121,48 @@ class _MapScreenState extends State<MapScreen> {
 }
 
 // ---------------------------------------------------------------------------
-// نقاش مسیرهای حماسی (هفت‌خوان و کوچ سیاوش)
+// نقاش مسیرهای حماسی با استفاده از waypoints واقعی داخل map_places.json
 // ---------------------------------------------------------------------------
 class _EpicRoutesPainter extends CustomPainter {
   final MapData data;
   final String selectedLayer;
-  final Offset Function(double lon, double lat) geoToCanvas;
+  final Offset Function(double nx, double ny) normToCanvas;
 
   _EpicRoutesPainter({
     required this.data,
     required this.selectedLayer,
-    required this.geoToCanvas,
+    required this.normToCanvas,
   });
 
   @override
   void paint(Canvas canvas, Size size) {
     for (final route in data.routes) {
-      if (selectedLayer != 'all' &&
-          _layerTypeStatic(route.layer) != selectedLayer) {
+      if (selectedLayer != 'all' && route.era != selectedLayer) {
         continue;
       }
-      final points = <Offset>[];
-      for (final pid in route.placeIds) {
-        final p = data.byId(pid);
-        if (p != null) {
-          points.add(geoToCanvas(p.lon, p.lat));
-        }
-      }
-      if (points.length < 2) continue;
+      if (route.waypoints.length < 2) continue;
+
+      final points = route.waypoints
+          .map((w) => normToCanvas(w.x, w.y))
+          .toList();
 
       final paint = Paint()
-        ..color = const Color(0xFFD4AF37).withValues(alpha: 0.55)
-        ..strokeWidth = 1.8
+        ..color = const Color(0xFFD4AF37).withValues(alpha: 0.6)
+        ..strokeWidth = 2.0
         ..style = PaintingStyle.stroke;
 
       for (int i = 0; i < points.length - 1; i++) {
         _drawDashedLine(canvas, points[i], points[i + 1], paint);
       }
-    }
-  }
 
-  static String _layerTypeStatic(String layer) {
-    final l = layer.trim().toLowerCase();
-    if (l == 'mythic' || l.contains('اساطیر')) return 'mythic';
-    if (l == 'historic' || l.contains('تاریخ')) return 'historic';
-    return 'heroic';
+      // نقطه کوچک ایستگاه‌های مسیر
+      final dotPaint = Paint()
+        ..color = const Color(0xFFD4AF37)
+        ..style = PaintingStyle.fill;
+      for (final pt in points) {
+        canvas.drawCircle(pt, 3.0, dotPaint);
+      }
+    }
   }
 
   void _drawDashedLine(Canvas canvas, Offset p1, Offset p2, Paint paint) {
