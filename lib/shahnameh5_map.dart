@@ -1,5 +1,5 @@
 // ============================================================================
-// شاهنامه نسخه ۵ — اطلس جغرافیایی تعاملی شاهنامه (توپوگرافی واقع‌گرایانه + پین‌های بزرگ‌تر)
+// شاهنامه نسخه ۵ — اطلس جغرافیایی تعاملی شاهنامه (توپوگرافی واقع‌گرایانه + پین‌های کالیبره‌شده)
 // ============================================================================
 import 'dart:convert';
 import 'dart:math' as math;
@@ -260,7 +260,7 @@ class _MapScreenState extends State<MapScreen> {
     }
   }
 
-  // تطبیق ۱ به ۱ با تصویر توپوگرافی 2048x2048 تولیدشده در make_map_bg.py
+  // تطبیق ۱ به ۱ با تصویر توپوگرافی iran_terrain_map.png
   Offset _normToCanvas(double nx, double ny, double size) {
     final px = nx.clamp(0.0, 1.0) * size;
     final py = ny.clamp(0.0, 1.0) * size;
@@ -272,11 +272,11 @@ class _MapScreenState extends State<MapScreen> {
       case 'alborz':
         return Alignment.centerLeft;
       case 'damavand':
-        return Alignment.bottomRight;
+        return Alignment.centerRight;
       case 'ray':
         return Alignment.bottomCenter;
       case 'mazandaran_myth':
-        return Alignment.topRight;
+        return Alignment.centerRight;
       case 'toos':
         return Alignment.bottomLeft;
       case 'siyavashgerd':
@@ -294,6 +294,10 @@ class _MapScreenState extends State<MapScreen> {
       case 'zabolestan':
         return Alignment.centerRight;
       case 'tisfoon':
+        return Alignment.centerLeft;
+      case 'jondishapur':
+        return Alignment.centerLeft;
+      case 'estakhr':
         return Alignment.centerLeft;
       default:
         return Alignment.centerRight;
@@ -612,7 +616,6 @@ class _MapScreenState extends State<MapScreen> {
                   Positioned.fill(
                     child: LayoutBuilder(
                       builder: (context, constraints) {
-                        // بوم بزرگ‌تر (۱۱۵۰ پیکسل) تا پین‌ها و متون درشت‌تر و خواناتر دیده شوند
                         final double canvasSize = math.max(
                           constraints.maxWidth * 1.85,
                           1150.0,
@@ -820,10 +823,11 @@ class _MapScreenState extends State<MapScreen> {
       );
     }
 
+    // برچسب پهنه‌های آبی دقیقاً درون آب‌های تصویر iran_terrain_map.png
     const waters = <Map<String, dynamic>>[
-      {'text': 'دریای کاسپین (دریای گیلان)', 'x': 0.37, 'y': 0.24},
-      {'text': 'خلیج فارس', 'x': 0.41, 'y': 0.72},
-      {'text': 'دریای عمان', 'x': 0.67, 'y': 0.86},
+      {'text': 'دریای کاسپین (دریای گیلان)', 'x': 0.315, 'y': 0.275},
+      {'text': 'خلیج فارس', 'x': 0.395, 'y': 0.625},
+      {'text': 'دریای عمان', 'x': 0.625, 'y': 0.695},
     ];
     for (final w in waters) {
       final pos = _normToCanvas(w['x'] as double, w['y'] as double, size);
@@ -840,7 +844,7 @@ class _MapScreenState extends State<MapScreen> {
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
-                  color: const Color(0xFF8CC5DB).withValues(alpha: 0.85),
+                  color: const Color(0xFF8CC5DB).withValues(alpha: 0.9),
                   shadows: const [
                     Shadow(color: Colors.black87, blurRadius: 5),
                   ],
