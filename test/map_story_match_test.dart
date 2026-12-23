@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shahnameh_app/main.dart';
-import 'package:shahnameh_app/shahnameh5_map.dart';
+import 'package:shahnameh_app/map_story_ref.dart';
 
 /// تست تطبیق داستان‌های نقشه: هر ارجاع داستان هر مکان باید با شناسهٔ ثابت
 /// گنجور (catId) دقیقاً به یک داستان واقعی شاهنامه گره بخورد —
@@ -60,7 +60,7 @@ void main() {
         final resolved = resolveMapStoryRef(ref, stories);
         expect(resolved, isNotNull,
             reason: '«${ref.title}» در «${place['id']}» به هیچ داستانی وصل نشد');
-        expect(resolved!.catId, anyOf(ref.catIds),
+        expect(ref.catIds, contains(resolved!.catId),
             reason: '«${ref.title}» در «${place['id']}» به دستهٔ نادرستی وصل شد');
       }
     }

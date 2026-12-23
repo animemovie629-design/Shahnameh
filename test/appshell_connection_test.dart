@@ -31,6 +31,12 @@ void main() {
     if (!dataAvailable) return;
     SharedPreferences.setMockInitialValues(<String, Object>{});
 
+    // پین‌های اطلس پایین بوم قرار می‌گیرند؛ ویوی پیش‌فرض تست (۸۰۰×۶۰۰)
+    // کوتاه است و تپِ پین به‌خاطر بیرون‌زدن از کادر جا می‌خورد.
+    tester.view.physicalSize = const Size(800, 2000);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
     // ---------- ۱) راه‌اندازی اپ واقعی ----------
     // بارخوانی فایل‌های حجیم گنجور (۱۳MB شاهنامه + ۶MB واژه‌نامه) به زمان
     // واقعی نیاز دارد؛ با runAsync polling تا ظاهر شدن داشبورد منتظر می‌مانیم.
@@ -93,6 +99,14 @@ void main() {
     final placePin = find.text('زابلستان و نیمروز');
     expect(placePin, findsWidgets,
         reason: 'در نمای جامع، پین زابلستان روی اطلس هست');
+    // بوم اطلس بزرگ‌تر از کادر دید است (InteractiveViewer با constrained:false)
+    // و پین ممکن است بیرون از کادر اولیه باشد؛ مثل کاربر واقعی، اطلس را
+    // طوری جابه‌جا می‌کنیم که پین به مرکز دید بیاید، بعد ضربه می‌زنیم.
+    final viewer = find.byType(InteractiveViewer);
+    final viewCenter = tester.getCenter(viewer.first);
+    final pinCenter = tester.getCenter(placePin.first);
+    await tester.drag(viewer.first, viewCenter - pinCenter);
+    await tester.pumpAndSettle(const Duration(milliseconds: 300));
     // تپ روی پین: خودِ GestureDetector پین هدف واقعی ضربه است
     // (RenderParagraph متنی hit-test نمی‌شود؛ هشدار warnIfMissed بی‌اثر است).
     await tester.tap(placePin, warnIfMissed: false);
