@@ -88,6 +88,7 @@ class MapPlace {
     required this.modern,
     required this.summary,
     required this.scholarNote,
+    required this.characters,
     required this.stories,
     required this.storyCats,
   });
