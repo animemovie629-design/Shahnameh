@@ -99,16 +99,16 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
 
     // ---------- ۵) گشودن داستانِ گره‌خورده با شناسهٔ ثابت گنجور ----------
-    // چیپ داستان‌ها در انتهای پنل است؛ پنل ListView است و باید اسکرول شود.
+    // کارت پایین اطلس: دکمهٔ «نمایش داستان‌های مرتبط» → شیت → تیتر ثابت داده
+    final storiesButton = find.textContaining('نمایش داستان‌های مرتبط');
+    expect(storiesButton, findsOneWidget,
+        reason: 'دکمهٔ داستان‌های مرتبط باید در کارت پایین اطلس باشد');
+    await tester.tap(storiesButton);
+    await tester.pumpAndSettle(const Duration(milliseconds: 400));
+
     final storyChip = find.text('داستان رستم و شغاد');
-    if (storyChip.evaluate().isEmpty) {
-      await tester.scrollUntilVisible(
-        storyChip,
-        120,
-        scrollable: find.byType(Scrollable).last,
-        maxScrolls: 40,
-      );
-    }
+    expect(storyChip, findsOneWidget,
+        reason: 'تیتر داستان باید از ارجاع ثابت دادهٔ نقشه بیاید');
     await tester.tap(storyChip);
     await tester.pump(const Duration(milliseconds: 700));
     await tester.pump(const Duration(seconds: 1));
