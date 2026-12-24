@@ -11,6 +11,19 @@ import 'package:flutter/services.dart' show rootBundle;
 // ---------------------------------------------------------------------------
 // شاهنامه برای کودکان — مدل دادهٔ assets/kids_stories.json
 // ---------------------------------------------------------------------------
+/// یک بیت پایانی از شاهنامه (منبع: گنجور) که پایان قصه را نتیجه‌گیری می‌کند.
+class KidVerse {
+  final String m1;
+  final String m2;
+
+  const KidVerse({required this.m1, required this.m2});
+
+  factory KidVerse.fromJson(Map<String, dynamic> j) => KidVerse(
+        m1: (j['m1'] ?? j['v1'] ?? '').toString(),
+        m2: (j['m2'] ?? j['v2'] ?? '').toString(),
+      );
+}
+
 class KidStory {
   final String id;
   final String title;
@@ -19,6 +32,12 @@ class KidStory {
   final String age;
   final String moral;
   final List<String> paragraphs;
+  /// شناسهٔ دسته‌های گنجور برای گشایش متن کامل قصه در خود برنامه.
+  final List<int> cats;
+  /// بیت‌های پایانی واقعی از شاهنامه فردوسی.
+  final List<KidVerse> verses;
+  /// رنگ اختصاصی قصه برای آیکون و شاخص‌های بصری.
+  final int colorValue;
 
   const KidStory({
     required this.id,
@@ -28,9 +47,28 @@ class KidStory {
     this.age = '',
     required this.moral,
     required this.paragraphs,
+    this.cats = const [],
+    this.verses = const [],
+    this.colorValue = 0xFFC2447A,
   });
 
+  Color get color => Color(colorValue);
+
   factory KidStory.fromJson(Map<String, dynamic> j) {
+    int colorOf() {
+      final raw = j['color'];
+      int? v;
+      if (raw is int) {
+        v = raw;
+      } else if (raw != null) {
+        final s = raw.toString().replaceAll('#', '').trim();
+        v = int.tryParse(s, radix: 16);
+      }
+      if (v == null) return 0xFFC2447A;
+      if (v <= 0xFFFFFF) v = 0xFF000000 | v;
+      return v;
+    }
+
     return KidStory(
       id: j['id']?.toString() ?? '',
       title: j['title']?.toString() ?? '',
@@ -43,6 +81,15 @@ class KidStory {
       paragraphs: ((j['paragraphs'] as List?) ?? const [])
           .map((e) => e.toString())
           .toList(),
+      cats: ((j['cats'] as List?) ?? (j['catIds'] as List?) ?? const [])
+          .map((e) => int.tryParse('$e') ?? -1)
+          .where((e) => e > 0)
+          .toList(),
+      verses: ((j['verses'] as List?) ?? const [])
+          .whereType<Map>()
+          .map((e) => KidVerse.fromJson(Map<String, dynamic>.from(e)))
+          .toList(),
+      colorValue: colorOf(),
     );
   }
 
@@ -62,6 +109,28 @@ class KidStory {
       'lightbulb': Icons.lightbulb,
       'bedtime': Icons.bedtime,
       'auto_stories': Icons.auto_stories,
+      'trending_down': Icons.trending_down,
+      'fitness_center': Icons.fitness_center,
+      'terrain': Icons.terrain,
+      'visibility': Icons.visibility,
+      'security': Icons.security,
+      'location_city': Icons.location_city,
+      'extension': Icons.extension,
+      'handshake': Icons.handshake,
+      'volunteer_activism': Icons.volunteer_activism,
+      'vpn_key': Icons.vpn_key,
+      'balance': Icons.balance,
+      'waves': Icons.waves,
+      'water_drop': Icons.water_drop,
+      'groups': Icons.groups,
+      'castle': Icons.castle,
+      'architecture': Icons.architecture,
+      'child_care': Icons.child_care,
+      'track_changes': Icons.track_changes,
+      'school': Icons.school,
+      'menu_book': Icons.menu_book,
+      'music_note': Icons.music_note,
+      'auto_awesome': Icons.auto_awesome,
     };
     return map[icon] ?? Icons.auto_stories;
   }
