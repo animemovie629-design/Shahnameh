@@ -416,4 +416,130 @@ void main() {
       expect(find.text('کتابخانهٔ من'), findsOneWidget);
     });
   });
+
+  group('برگهٔ تنظیمات مطالعه — نمایش و اعمال زنده', () {
+    testWidgets('انتخاب حالت شب، هم برگه و هم میزبان را به‌روز می‌کند',
+        (tester) async {
+      ReaderSettings host0 = const ReaderSettings();
+      void set(ReaderSettings s) => host0 = s;
+      await tester.pumpWidget(MaterialApp(
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: const Center(child: Text('میزبان')),
+            floatingActionButton: FloatingActionButton(
+              onPressed: () =>
+                  showReaderSettingsSheet(context, host0, (s) => set(s)),
+            ),
+          ),
+        ),
+      ));
+      await tester.tap(find.byType(FloatingActionButton));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('شب'));
+      await tester.pumpAndSettle();
+
+      final seg = tester.widget<SegmentedButton<ReadingMode>>(
+          find.byType(SegmentedButton<ReadingMode>).first);
+      expect(seg.selected, {ReadingMode.dark},
+          reason: 'برگه باید انتخاب تازه را نشان دهد (رفع باگ نمایش)');
+      expect(host0.mode, ReadingMode.dark,
+          reason: 'میزبان هم باید تنظیم تازه را بگیرد');
+    });
+
+    testWidgets('سوییچ معنی بیت‌ها در برگه واقعاً تغییر می‌کند',
+        (tester) async {
+      ReaderSettings host0 = const ReaderSettings();
+      void set(ReaderSettings s) => host0 = s;
+      await tester.pumpWidget(MaterialApp(
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: const Center(child: Text('میزبان')),
+            floatingActionButton: FloatingActionButton(
+              onPressed: () =>
+                  showReaderSettingsSheet(context, host0, (s) => set(s)),
+            ),
+          ),
+        ),
+      ));
+      await tester.tap(find.byType(FloatingActionButton));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('نمایش معنی بیت‌ها'));
+      await tester.pumpAndSettle();
+
+      expect(host0.showMeaning, false, reason: 'میزبان باید تغییر را بگیرد');
+      final tile =
+          tester.widget<SwitchListTile>(find.byType(SwitchListTile).first);
+      expect(tile.value, false, reason: 'برگه باید وضعیت تازه را نشان دهد');
+    });
+
+    testWidgets(
+        'تغییر اندازه قلم در صفحهٔ مطالعه بلافاصله روی ابیات اعمال می‌شود',
+        (tester) async {
+      tester.view.physicalSize = const Size(900, 2000);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
+      final story = StorySection(
+        catId: 35,
+        title: 'کیومرث',
+        era: 'اساطیری',
+        intro: '',
+        scholarEnd: '',
+        ganjoorUrl: 'https://ganjoor.net',
+        episodes: [
+          StoryEpisode(
+            id: 1,
+            title: 'بخش ۱ — پادشاهی کیومرث',
+            intro: '',
+            ganjoorUrl: 'https://ganjoor.net',
+            audio: const [],
+            verses: [
+              Verse(
+                coupletIndex: 1,
+                firstHemistich: 'برفت و جهان مردری ماند ازوی',
+                secondHemistich: 'نگر تا که را نزد او آبروی',
+                summary: 'جهان فسانه است؛ بد و نیک نمی‌ماند',
+              ),
+            ],
+          ),
+        ],
+      );
+      ReaderSettings host0 = const ReaderSettings();
+      await tester.pumpWidget(MaterialApp(
+        home: EpisodeDetailScreen(
+          story: story,
+          initialIndex: 0,
+          dictionary: const {},
+          settings: host0,
+          onSettingsChanged: (s) => host0 = s,
+          onEpisodeOpened: (_, __) {},
+          onEpisodeVisited: (_) {},
+        ),
+      ));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byTooltip('تنظیمات مطالعه'));
+      await tester.pumpAndSettle();
+      await tester.drag(find.byType(Slider).first, const Offset(70, 0));
+      await tester.pumpAndSettle();
+
+      expect(host0.fontSize, greaterThan(18.0),
+          reason: 'اسلایدر باید اندازهٔ قلم را تغییر دهد');
+      final card = tester.widget<VerseCard>(find.byType(VerseCard).first);
+      expect(card.fontSize, host0.fontSize,
+          reason: 'ابیات باید همان لحظه با اندازهٔ تازه رندر شوند '
+              '(رفع باگ کهنه‌ماندن settings در مسیر push)');
+
+      // بستن و بازکردن برگه: مقدار نباید به کهنه برگردد
+      await tester.tapAt(const Offset(20, 20));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('تنظیمات مطالعه'));
+      await tester.pumpAndSettle();
+      final slider = tester.widget<Slider>(find.byType(Slider).first);
+      expect(slider.value, host0.fontSize,
+          reason: 'برگهٔ دوباره‌بازشده باید مقدار ذخیره‌شده را نشان دهد');
+    });
+  });
 }
