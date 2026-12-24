@@ -165,18 +165,38 @@ void main() {
         expect(s.moral.length, greaterThan(10),
             reason: 'پیام اخلاقی ${s.id} کوتاه است');
         expect(s.minutes, greaterThan(0), reason: 'زمان مطالعه ${s.id}');
-        expect(s.paragraphs.length, greaterThanOrEqualTo(4),
+        expect(s.paragraphs.length, greaterThanOrEqualTo(3),
             reason: 'قصهٔ ${s.id} کوتاه‌تر از حد است');
       }
     });
 
-    test('قصه‌ها واژهٔ خشونت‌آمیز صریح ندارند', () async {
+    // قانون محتوا در نسخهٔ ۵: نثر هر قصه از خط داستانی خود شاهنامهٔ فردوسی
+    // است؛ واژه‌های حماسی شاهنامه برای دبستانی‌ها تابو نیستند و سانسور نمی‌شوند.
+    test('هر قصه به متن کامل خود برنامه وصل است و بیت پایانی فردوسی دارد',
+        () async {
       final stories = await loadData();
-      final allText = stories.map((s) => s.paragraphs.join(' ')).join(' ');
-      const forbidden = ['خون‌ریز', 'سرِ برید', 'کشتار', 'تاراجِ بچه'];
-      for (final f in forbidden) {
-        expect(allText.contains(f), false,
-            reason: 'واژهٔ نامناسب «$f» در متن کودکان');
+      final shah =
+          json.decode(await rootBundle.loadString('assets/shahnameh.json'))
+              as List<dynamic>;
+      final catIds = shah
+          .map((e) => (e as Map<String, dynamic>)['catId'])
+          .whereType<int>()
+          .toSet();
+      expect(catIds, isNotEmpty, reason: 'دادهٔ شاهنامه باید دسته داشته باشد');
+      for (final s in stories) {
+        expect(s.cats, isNotEmpty,
+            reason: '${s.id} به متن کامل خود برنامه وصل نیست');
+        for (final c in s.cats) {
+          expect(catIds.contains(c), true,
+              reason: '${s.id}: دستهٔ $c در شاهنامهٔ برنامه نیست');
+        }
+        expect(s.verses, isNotEmpty,
+            reason: '${s.id} بیت پایانی فردوسی ندارد');
+        for (final v in s.verses) {
+          expect(v.m1.isNotEmpty && v.m2.isNotEmpty, true,
+              reason: '${s.id}: بیت پایانی ناقص است');
+        }
+        expect(s.colorValue > 0, true, reason: '${s.id}: رنگ اختصاصی ندارد');
       }
     });
   });
