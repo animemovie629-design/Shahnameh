@@ -11,7 +11,12 @@ import 'shahnameh5_data.dart';
 // شاهنامه برای کودکان — فهرست قصه‌ها
 // ---------------------------------------------------------------------------
 class KidsScreen extends StatefulWidget {
-  const KidsScreen({super.key});
+  /// متن کامل شاهنامهٔ برنامه؛ اگر فراهم شود، دکمهٔ «متن کامل این داستان»
+  /// هر قصه را مستقیم به بخش مربوطهٔ خود برنامه وصل می‌کند (بدون گنجور).
+  final List<StorySection>? appStories;
+  final void Function(StorySection story)? onOpenStory;
+
+  const KidsScreen({super.key, this.appStories, this.onOpenStory});
 
   @override
   State<KidsScreen> createState() => _KidsScreenState();
@@ -168,12 +173,12 @@ class _KidsScreenState extends State<KidsScreen> {
                           width: 46,
                           height: 46,
                           decoration: BoxDecoration(
-                            color: const Color(0xFFC2447A)
-                                .withValues(alpha: 0.12),
+                            color: story.color
+                                .withValues(alpha: 0.13),
                             borderRadius: BorderRadius.circular(12),
                           ),
                           child: Icon(story.iconData,
-                              color: const Color(0xFFC2447A), size: 24),
+                              color: story.color, size: 24),
                         ),
                         title: Text(story.title,
                             style: const TextStyle(
@@ -181,39 +186,14 @@ class _KidsScreenState extends State<KidsScreen> {
                                 fontSize: 15)),
                         subtitle: Padding(
                           padding: const EdgeInsets.only(top: 4),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
-                                children: [
-                                  const Icon(Icons.schedule,
-                                      size: 13, color: Colors.grey),
-                                  const SizedBox(width: 3),
-                                  Text('${toFa(story.minutes)} دقیقه',
-                                      style: const TextStyle(
-                                          fontSize: 11,
-                                          color: Colors.grey)),
-                                  if (story.age.isNotEmpty) ...[
-                                    const SizedBox(width: 10),
-                                    Text(story.age,
-                                        style: const TextStyle(
-                                            fontSize: 11,
-                                            color: Colors.grey)),
-                                  ],
-                                ],
-                              ),
-                              const SizedBox(height: 3),
-                              Text('پیام: ${story.moral}',
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                      fontSize: 11.5,
-                                      color: Colors.grey.shade600)),
-                            ],
+                          child: Text(
+                            '${toFa(story.minutes)} دقیقه مطالعه • ${story.age}',
+                            style: TextStyle(
+                                fontSize: 12,
+                                color: theme.colorScheme.onSurface
+                                    .withValues(alpha: 0.6)),
                           ),
                         ),
-                        trailing: const Icon(Icons.arrow_forward_ios,
-                            size: 14, color: Colors.grey),
                         onTap: () {
                           Navigator.push(
                             context,
@@ -223,6 +203,8 @@ class _KidsScreenState extends State<KidsScreen> {
                                 initialIndex: stories.indexOf(story),
                                 fontSize: _fontSize,
                                 onFontSizeChanged: _setFontSize,
+                                appStories: widget.appStories,
+                                onOpenStory: widget.onOpenStory,
                               ),
                             ),
                           );
@@ -244,6 +226,8 @@ class KidStoryScreen extends StatefulWidget {
   final int initialIndex;
   final double fontSize;
   final ValueChanged<double> onFontSizeChanged;
+  final List<StorySection>? appStories;
+  final void Function(StorySection story)? onOpenStory;
 
   const KidStoryScreen({
     super.key,
@@ -251,6 +235,8 @@ class KidStoryScreen extends StatefulWidget {
     required this.initialIndex,
     required this.fontSize,
     required this.onFontSizeChanged,
+    this.appStories,
+    this.onOpenStory,
   });
 
   @override
@@ -264,6 +250,18 @@ class _KidStoryScreenState extends State<KidStoryScreen> {
   KidStory get _story => widget.stories[_index];
 
   bool get _hasNext => _index + 1 < widget.stories.length;
+
+  /// بخش کامل این قصه در شاهنامهٔ خود برنامه (بر پایهٔ شناسهٔ گنجور).
+  StorySection? get _fullSection {
+    final app = widget.appStories;
+    if (app == null || _story.cats.isEmpty) return null;
+    for (final catId in _story.cats) {
+      for (final s in app) {
+        if (s.catId == catId) return s;
+      }
+    }
+    return null;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -296,11 +294,11 @@ class _KidStoryScreenState extends State<KidStoryScreen> {
               width: 64,
               height: 64,
               decoration: BoxDecoration(
-                color: const Color(0xFFC2447A).withValues(alpha: 0.12),
+                color: story.color.withValues(alpha: 0.13),
                 borderRadius: BorderRadius.circular(18),
               ),
               child: Icon(story.iconData,
-                  color: const Color(0xFFC2447A), size: 34),
+                  color: story.color, size: 34),
             ),
           ),
           const SizedBox(height: 10),
@@ -328,6 +326,64 @@ class _KidStoryScreenState extends State<KidStoryScreen> {
             const SizedBox(height: 12),
           ],
           const SizedBox(height: 6),
+          if (story.verses.isNotEmpty)
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: story.color.withValues(alpha: 0.07),
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(
+                    color: story.color.withValues(alpha: 0.35)),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.auto_awesome,
+                          size: 16, color: story.color),
+                      const SizedBox(width: 6),
+                      Text('بیت پایانی از شاهنامه فردوسی',
+                          style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 13,
+                              color: story.color)),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  for (final v in story.verses) ...[
+                    Text(v.m1,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                            fontSize: _fontSize * 0.85,
+                            height: 1.7,
+                            fontWeight: FontWeight.w600,
+                            color: Theme.of(context)
+                                .colorScheme
+                                .onSurface)),
+                    Text(v.m2,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                            fontSize: _fontSize * 0.85,
+                            height: 1.7,
+                            color: Theme.of(context)
+                                .colorScheme
+                                .onSurface
+                                .withValues(alpha: 0.85))),
+                    if (v != story.verses.last)
+                      Padding(
+                        padding:
+                            const EdgeInsets.symmetric(vertical: 4),
+                        child: Icon(Icons.more_horiz,
+                            size: 14, color: story.color),
+                      ),
+                  ],
+                ],
+              ),
+            ),
+          if (story.verses.isNotEmpty) const SizedBox(height: 12),
           if (story.moral.isNotEmpty)
             Container(
               width: double.infinity,
@@ -362,6 +418,18 @@ class _KidStoryScreenState extends State<KidStoryScreen> {
               ),
             ),
           const SizedBox(height: 18),
+          if (_fullSection != null && widget.onOpenStory != null)
+            Center(
+              child: OutlinedButton.icon(
+                onPressed: () =>
+                    widget.onOpenStory!(_fullSection!),
+                icon: const Icon(Icons.menu_book),
+                label: const Text(
+                    'متن کامل این داستان در خود برنامه'),
+              ),
+            ),
+          if (_fullSection != null && widget.onOpenStory != null)
+            const SizedBox(height: 14),
           if (_hasNext)
             Center(
               child: FilledButton.icon(
