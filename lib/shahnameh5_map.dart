@@ -823,9 +823,9 @@ class _MapScreenState extends State<MapScreen> {
     }
 
     const waters = <Map<String, dynamic>>[
-      {'text': 'دریای کاسپین (دریای گیلان)', 'x': 0.315, 'y': 0.275},
-      {'text': 'خلیج فارس', 'x': 0.395, 'y': 0.625},
-      {'text': 'دریای عمان', 'x': 0.625, 'y': 0.695},
+      {'text': 'دریای کاسپین (دریای گیلان)', 'x': 0.336, 'y': 0.324},
+      {'text': 'خلیج فارس', 'x': 0.405, 'y': 0.760},
+      {'text': 'دریای عمان', 'x': 0.666, 'y': 0.894},
     ];
     for (final w in waters) {
       final pos = _normToCanvas(w['x'] as double, w['y'] as double, size);
