@@ -186,14 +186,39 @@ class _KidsScreenState extends State<KidsScreen> {
                                 fontSize: 15)),
                         subtitle: Padding(
                           padding: const EdgeInsets.only(top: 4),
-                          child: Text(
-                            '${toFa(story.minutes)} دقیقه مطالعه • ${story.age}',
-                            style: TextStyle(
-                                fontSize: 12,
-                                color: theme.colorScheme.onSurface
-                                    .withValues(alpha: 0.6)),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                children: [
+                                  const Icon(Icons.schedule,
+                                      size: 13, color: Colors.grey),
+                                  const SizedBox(width: 3),
+                                  Text('${toFa(story.minutes)} دقیقه',
+                                      style: const TextStyle(
+                                          fontSize: 11,
+                                          color: Colors.grey)),
+                                  if (story.age.isNotEmpty) ...[
+                                    const SizedBox(width: 10),
+                                    Text(story.age,
+                                        style: const TextStyle(
+                                            fontSize: 11,
+                                            color: Colors.grey)),
+                                  ],
+                                ],
+                              ),
+                              const SizedBox(height: 3),
+                              Text('پیام: ${story.moral}',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                      fontSize: 11.5,
+                                      color: Colors.grey.shade600)),
+                            ],
                           ),
                         ),
+                        trailing: const Icon(Icons.arrow_forward_ios,
+                            size: 14, color: Colors.grey),
                         onTap: () {
                           Navigator.push(
                             context,

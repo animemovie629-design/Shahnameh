@@ -19,8 +19,8 @@ class KidVerse {
   const KidVerse({required this.m1, required this.m2});
 
   factory KidVerse.fromJson(Map<String, dynamic> j) => KidVerse(
-        m1: (j['m1'] ?? j['v1'] ?? '').toString(),
-        m2: (j['m2'] ?? j['v2'] ?? '').toString(),
+        m1: (j['m1'] ?? j['v1'] ?? '')?.toString() ?? '',
+        m2: (j['m2'] ?? j['v2'] ?? '')?.toString() ?? '',
       );
 }
 
