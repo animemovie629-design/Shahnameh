@@ -1611,9 +1611,13 @@ Future<void> showReaderSettingsSheet(
     shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
     builder: (context) {
+      // نسخهٔ زندهٔ برگه — باید بیرون StatefulBuilder باشد تا بین بازسازی‌ها
+      // صفر نشود و برگه روی همان شیء کهنهٔ لحظهٔ باز‌شدن نماند.
+      ReaderSettings local = settings;
       return StatefulBuilder(
         builder: (context, setModalState) {
           void apply(ReaderSettings s) {
+            local = s;
             onChanged(s);
             setModalState(() {});
           }
@@ -1647,41 +1651,41 @@ Future<void> showReaderSettingsSheet(
                           label: Text('شب'),
                           icon: Icon(Icons.dark_mode)),
                     ],
-                    selected: {settings.mode},
+                    selected: {local.mode},
                     onSelectionChanged: (selection) =>
-                        apply(settings.copyWith(mode: selection.first)),
+                        apply(local.copyWith(mode: selection.first)),
                   ),
                   const SizedBox(height: 18),
                   _sheetSliderRow(
                     icon: Icons.format_size,
                     label: 'اندازه قلم ابیات',
-                    value: settings.fontSize,
+                    value: local.fontSize,
                     min: 14,
                     max: 28,
                     divisions: 14,
-                    display: toFa(settings.fontSize.round()),
-                    onChanged: (v) => apply(settings.copyWith(fontSize: v)),
+                    display: toFa(local.fontSize.round()),
+                    onChanged: (v) => apply(local.copyWith(fontSize: v)),
                   ),
                   _sheetSliderRow(
                     icon: Icons.format_line_spacing,
                     label: 'ارتفاع خط',
-                    value: settings.lineHeight,
+                    value: local.lineHeight,
                     min: 1.4,
                     max: 2.2,
                     divisions: 8,
-                    display: toFa(settings.lineHeight.toStringAsFixed(1)),
-                    onChanged: (v) => apply(settings.copyWith(lineHeight: v)),
+                    display: toFa(local.lineHeight.toStringAsFixed(1)),
+                    onChanged: (v) => apply(local.copyWith(lineHeight: v)),
                   ),
                   _sheetSliderRow(
                     icon: Icons.vertical_align_center,
                     label: 'فاصله دو مصراع',
-                    value: settings.mesraSpacing,
+                    value: local.mesraSpacing,
                     min: 2,
                     max: 24,
                     divisions: 11,
-                    display: toFa(settings.mesraSpacing.round()),
+                    display: toFa(local.mesraSpacing.round()),
                     onChanged: (v) =>
-                        apply(settings.copyWith(mesraSpacing: v)),
+                        apply(local.copyWith(mesraSpacing: v)),
                   ),
                   const SizedBox(height: 10),
                   const Text('ضخامت قلم:',
@@ -1702,9 +1706,9 @@ Future<void> showReaderSettingsSheet(
                           label: Text('ضخیم',
                               style: TextStyle(fontWeight: FontWeight.w700))),
                     ],
-                    selected: {settings.fontWeightIndex},
+                    selected: {local.fontWeightIndex},
                     onSelectionChanged: (selection) => apply(
-                        settings.copyWith(fontWeightIndex: selection.first)),
+                        local.copyWith(fontWeightIndex: selection.first)),
                   ),
                   const Divider(height: 24),
                   SwitchListTile(
@@ -1712,24 +1716,24 @@ Future<void> showReaderSettingsSheet(
                     title: const Text('نمایش معنی بیت‌ها'),
                     subtitle: const Text(
                         'مثل راهنمای واژگان می‌توانید معنی خود بیت را هم مخفی کنید'),
-                    value: settings.showMeaning,
-                    onChanged: (v) => apply(settings.copyWith(showMeaning: v)),
+                    value: local.showMeaning,
+                    onChanged: (v) => apply(local.copyWith(showMeaning: v)),
                   ),
                   SwitchListTile(
                     contentPadding: EdgeInsets.zero,
                     title: const Text('نمایش راهنمای واژگان'),
                     subtitle: const Text(
                         'زیرخط واژه‌های فرهنگ‌پذیر و فهرست معانی زیر هر بیت'),
-                    value: settings.showHints,
-                    onChanged: (v) => apply(settings.copyWith(showHints: v)),
+                    value: local.showHints,
+                    onChanged: (v) => apply(local.copyWith(showHints: v)),
                   ),
                   SwitchListTile(
                     contentPadding: EdgeInsets.zero,
                     title: const Text('حالت تمام‌صفحهٔ مطالعه'),
                     subtitle: const Text(
                         'مخفی‌شدن نوارها برای مطالعهٔ بی‌شلوغی؛ با ضربه، نوارها ظاهر می‌شوند'),
-                    value: settings.immersive,
-                    onChanged: (v) => apply(settings.copyWith(immersive: v)),
+                    value: local.immersive,
+                    onChanged: (v) => apply(local.copyWith(immersive: v)),
                   ),
                 ],
               ),
@@ -2250,6 +2254,17 @@ class _EpisodeDetailScreenState extends State<EpisodeDetailScreen> {
   bool _chromeVisible = true;
   Timer? _chromeTimer;
 
+  /// تنظیمات زندهٔ همین صفحه: مسیر (route) بعد از push دیگر با والد بازسازی
+  /// نمی‌شود؛ بدون این state، هیچ تغییری از برگهٔ تنظیمات به متن اعمال نمی‌شد.
+  late ReaderSettings _settings = widget.settings;
+
+  /// اعمال تنظیمات: به‌روزرسانی همین صفحه + اطلاع‌رسانی و ذخیره در پوسته.
+  void _applySettings(ReaderSettings s) {
+    setState(() => _settings = s);
+    widget.onSettingsChanged(s);
+    _applySystemUi();
+  }
+
   Map<int, int> _highlightIdx = {}; // coupletIndex → شمارهٔ رنگ
   Set<int> _bookmarkedCi = {}; // بیت‌های نشان‌گذاری‌شدهٔ این بخش
   Map<int, String> _notes = {}; // یادداشت‌های این بخش
@@ -2276,7 +2291,7 @@ class _EpisodeDetailScreenState extends State<EpisodeDetailScreen> {
     widget.onEpisodeVisited(_episode.id);
     _scrollController.addListener(_onScroll);
     _applySystemUi();
-    if (widget.settings.immersive) {
+    if (_settings.immersive) {
       _scheduleChromeHide();
     }
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -2298,9 +2313,10 @@ class _EpisodeDetailScreenState extends State<EpisodeDetailScreen> {
   @override
   void didUpdateWidget(EpisodeDetailScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.settings.immersive != widget.settings.immersive) {
+    if (oldWidget.settings != widget.settings) _settings = widget.settings;
+    if (oldWidget.settings.immersive != _settings.immersive) {
       _applySystemUi();
-      if (widget.settings.immersive) {
+      if (_settings.immersive) {
         setState(() => _chromeVisible = true);
         _scheduleChromeHide();
       } else {
@@ -2320,7 +2336,7 @@ class _EpisodeDetailScreenState extends State<EpisodeDetailScreen> {
   }
 
   void _applySystemUi() {
-    if (widget.settings.immersive) {
+    if (_settings.immersive) {
       SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
     } else {
       SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
@@ -2591,7 +2607,7 @@ class _EpisodeDetailScreenState extends State<EpisodeDetailScreen> {
       _scrollController.jumpTo(0);
     }
     unawaited(_loadEpisodeState());
-    if (widget.settings.immersive) {
+    if (_settings.immersive) {
       setState(() => _chromeVisible = true);
       _scheduleChromeHide();
     }
@@ -2868,7 +2884,7 @@ class _EpisodeDetailScreenState extends State<EpisodeDetailScreen> {
     final bool hasAudio = episode.audio.isNotEmpty;
     final int headerCount = 2 + (hasAudio ? 1 : 0);
     final int itemCount = headerCount + episode.verses.length + 1;
-    final bool immersive = widget.settings.immersive;
+    final bool immersive = _settings.immersive;
 
     Widget list = ListView.builder(
       controller: _scrollController,
@@ -2923,7 +2939,7 @@ class _EpisodeDetailScreenState extends State<EpisodeDetailScreen> {
         if (verseIndex < episode.verses.length) {
           final verse = episode.verses[verseIndex];
           final ci = verse.coupletIndex;
-          final hints = widget.settings.showHints
+          final hints = _settings.showHints
               ? _hintsFor(episodeKey, verse)
               : const <String>[];
           final hlIdx = _highlightIdx[ci];
@@ -2933,15 +2949,15 @@ class _EpisodeDetailScreenState extends State<EpisodeDetailScreen> {
               verse: verse,
               number: _verseOffset + verseIndex + 1,
               hints: hints,
-              fontSize: widget.settings.fontSize,
+              fontSize: _settings.fontSize,
               lookupWord: _lookupWord,
               onWordTap: _showWordDefinition,
               onCopy: () => _copyVerse(verse, _verseOffset + verseIndex + 1),
               onShare: () => _shareVerse(verse, _verseOffset + verseIndex + 1),
-              mesraSpacing: widget.settings.mesraSpacing,
-              lineHeight: widget.settings.lineHeight,
-              fontWeightIndex: widget.settings.fontWeightIndex,
-              showMeaning: widget.settings.showMeaning,
+              mesraSpacing: _settings.mesraSpacing,
+              lineHeight: _settings.lineHeight,
+              fontWeightIndex: _settings.fontWeightIndex,
+              showMeaning: _settings.showMeaning,
               highlightColor:
                   hlIdx == null ? null : kHighlightColors[hlIdx],
               isBookmarked: _bookmarkedCi.contains(ci),
@@ -3004,14 +3020,13 @@ class _EpisodeDetailScreenState extends State<EpisodeDetailScreen> {
                 IconButton(
                   tooltip: 'حالت تمام‌صفحه',
                   icon: const Icon(Icons.fullscreen),
-                  onPressed: () => widget.onSettingsChanged(
-                      widget.settings.copyWith(immersive: true)),
+                  onPressed: () => _applySettings(_settings.copyWith(immersive: true)),
                 ),
                 IconButton(
                   tooltip: 'تنظیمات مطالعه',
                   icon: const Icon(Icons.tune),
                   onPressed: () => showReaderSettingsSheet(
-                      context, widget.settings, widget.onSettingsChanged),
+                      context, _settings, _applySettings),
                 ),
               ],
             ),
@@ -3056,30 +3071,28 @@ class _EpisodeDetailScreenState extends State<EpisodeDetailScreen> {
                     ),
                   ),
                   IconButton(
-                    tooltip: widget.settings.showMeaning
+                    tooltip: _settings.showMeaning
                         ? 'مخفی‌کردن معنی بیت‌ها'
                         : 'نمایش معنی بیت‌ها',
-                    icon: Icon(widget.settings.showMeaning
+                    icon: Icon(_settings.showMeaning
                         ? Icons.visibility
                         : Icons.visibility_off),
                     color: onAccent,
-                    onPressed: () => widget.onSettingsChanged(
-                        widget.settings.copyWith(
-                            showMeaning: !widget.settings.showMeaning)),
+                    onPressed: () => _applySettings(_settings.copyWith(
+                            showMeaning: !_settings.showMeaning)),
                   ),
                   IconButton(
                     tooltip: 'خروج از حالت تمام‌صفحه',
                     icon: const Icon(Icons.fullscreen_exit),
                     color: onAccent,
-                    onPressed: () => widget.onSettingsChanged(
-                        widget.settings.copyWith(immersive: false)),
+                    onPressed: () => _applySettings(_settings.copyWith(immersive: false)),
                   ),
                   IconButton(
                     tooltip: 'تنظیمات مطالعه',
                     icon: const Icon(Icons.tune),
                     color: onAccent,
                     onPressed: () => showReaderSettingsSheet(
-                        context, widget.settings, widget.onSettingsChanged),
+                        context, _settings, _applySettings),
                   ),
                 ],
               ),
