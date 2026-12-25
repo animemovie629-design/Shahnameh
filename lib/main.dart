@@ -954,6 +954,8 @@ class _StoryLineScreenState extends State<StoryLineScreen> {
   bool showOnlyBookmarks = false;
   String searchQuery = '';
   Timer? _debounce;
+  // این صفحه با Navigator.push باز می‌شود؛ تنظیماتش باید state محلی داشته باشد.
+  late ReaderSettings _settings;
 
   String? updateVersionName;
   String? updateVersionUrl;
@@ -966,7 +968,21 @@ class _StoryLineScreenState extends State<StoryLineScreen> {
   @override
   void initState() {
     super.initState();
+    _settings = widget.settings;
     _initData();
+  }
+
+  @override
+  void didUpdateWidget(covariant StoryLineScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!identical(oldWidget.settings, widget.settings)) {
+      _settings = widget.settings;
+    }
+  }
+
+  void _applySettings(ReaderSettings next) {
+    setState(() => _settings = next);
+    widget.onSettingsChanged(next);
   }
 
   @override
@@ -1194,8 +1210,8 @@ class _StoryLineScreenState extends State<StoryLineScreen> {
           initialIndex: episodeIndex,
           initialVerseIndex: initialVerseIndex,
           dictionary: dictionary,
-          settings: widget.settings,
-          onSettingsChanged: widget.onSettingsChanged,
+          settings: _settings,
+          onSettingsChanged: _applySettings,
           onEpisodeOpened: (story, episode) => _saveLastRead(story, episode),
           onEpisodeVisited: _markVisited,
         ),
@@ -1313,7 +1329,7 @@ class _StoryLineScreenState extends State<StoryLineScreen> {
             tooltip: 'تنظیمات',
             icon: const Icon(Icons.settings),
             onPressed: () => showReaderSettingsSheet(
-                context, widget.settings, widget.onSettingsChanged),
+                context, _settings, _applySettings),
           ),
         ],
       ),
