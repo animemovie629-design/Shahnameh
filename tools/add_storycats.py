@@ -13,12 +13,13 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "assets", "map_places.json")
 
 # \u0646\u06af\u0627\u0634\u062a: \u0634\u0646\u0627\u0633\u0647\u0654 \u0645\u06a9\u0627\u0646 \u2192 [catId \u0628\u0631\u0627\u06cc \u0647\u0631 \u0639\u0646\u0648\u0627\u0646 \u0628\u0647 \u062a\u0631\u062a\u06cc\u0628 \u0645\u0648\u062c\u0648\u062f \u062f\u0631 \u0641\u0627\u06cc\u0644]
+# 45=کیقباد، 46=کیکاووس/مازندران (هفت‌خوان)، 41=منوچهر (ولادت رستم)
 MAPPING = {
     "iranvij": [35, 36, 38],
-    "alborz": [41, 41],
+    "alborz": [41, 41, 45],
     "damavand": [40, 40],
-    "mazandaran_myth": [46, 48],
-    "zabolestan": [48, 41, 62],
+    "mazandaran_myth": [46, 46],
+    "zabolestan": [41, 41, 62],
     "kabolestan": [41, 62],
     "samangan": [48, 48],
     "jayhoon": [41, 49, 50],
