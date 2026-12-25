@@ -17,6 +17,10 @@ dependencies:
   url_launcher: ^6.3.0
   share_plus: ^13.3.1
   just_audio: ^0.10.6
+  # اطلس تعاملی شاهنامه: موتور نقشهٔ کاشی‌باز (معادل Leaflet در فلاتر) —
+  # کاشی‌های بی‌مرز Esri + مختصات WGS84 + خط‌کش مقیاس
+  flutter_map: ^8.4.0
+  latlong2: ^0.9.1
 
 dev_dependencies:
   flutter_test:
