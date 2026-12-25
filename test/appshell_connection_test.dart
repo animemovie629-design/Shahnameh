@@ -16,6 +16,9 @@ void main() {
 
   setUpAll(() async {
     SharedPreferences.setMockInitialValues(<String, Object>{});
+    // کاشی‌های شبکه فقط در محیط واقعی؛ در تست کاشی شفاف جایگزین می‌شود
+    // تا اجرای تست قطعی و بدون اینترنت باشد.
+    MapScreen.tilesForcedOffline = true;
     try {
       await rootBundle.loadString('assets/shahnameh.json');
     } catch (_) {
@@ -99,14 +102,9 @@ void main() {
     final placePin = find.text('زابلستان و نیمروز');
     expect(placePin, findsWidgets,
         reason: 'در نمای جامع، پین زابلستان روی اطلس هست');
-    // بوم اطلس بزرگ‌تر از کادر دید است (InteractiveViewer با constrained:false)
-    // و پین ممکن است بیرون از کادر اولیه باشد؛ مثل کاربر واقعی، اطلس را
-    // طوری جابه‌جا می‌کنیم که پین به مرکز دید بیاید، بعد ضربه می‌زنیم.
-    final viewer = find.byType(InteractiveViewer);
-    final viewCenter = tester.getCenter(viewer.first);
-    final pinCenter = tester.getCenter(placePin.first);
-    await tester.drag(viewer.first, viewCenter - pinCenter);
-    await tester.pumpAndSettle(const Duration(milliseconds: 300));
+    // کادر اولیهٔ اطلس با CameraFit.bounds همهٔ پین‌ها را در دید نگه می‌دارد؛
+    // پین مثل کاربر واقعی مستقیم ضربه می‌خورد.
+    await tester.pump(const Duration(milliseconds: 300));
     // تپ روی پین: خودِ GestureDetector پین هدف واقعی ضربه است
     // (RenderParagraph متنی hit-test نمی‌شود؛ هشدار warnIfMissed بی‌اثر است).
     await tester.tap(placePin, warnIfMissed: false);

@@ -86,4 +86,65 @@ void main() {
           reason: 'مکان «${place['id']}»: storyCats با ارجاع‌ها یکی نیست');
     }
   });
+
+  test('هر مکان، سرزمین و نقطهٔ مسیر، مختصات واقعی زمین (WGS84) دارد',
+      () async {
+    final str = await rootBundle.loadString('assets/map_places.json');
+    final raw = json.decode(str) as Map<String, dynamic>;
+
+    double latOf(Map<String, dynamic> j, String who) {
+      final v = j['lat'];
+      expect(v, isA<num>(), reason: '$who: کلید lat ندارند');
+      return (v as num).toDouble();
+    }
+
+    double lngOf(Map<String, dynamic> j, String who) {
+      final v = j['lng'];
+      expect(v, isA<num>(), reason: '$who: کلید lng ندارند');
+      return (v as num).toDouble();
+    }
+
+    void expectInIranRegion(double lat, double lng, String who) {
+      // پهنهٔ ایران بزرگ و همسایه‌ها: آناتولی تا هند، خوارزم تا خلیج فارس
+      expect(lat, greaterThan(10.0), reason: '$who: lat نادرست');
+      expect(lat, lessThan(55.0), reason: '$who: lat نادرست');
+      expect(lng, greaterThan(30.0), reason: '$who: lng نادرست');
+      expect(lng, lessThan(85.0), reason: '$who: lng نادرست');
+    }
+
+    for (final p in (raw['places'] as List?) ?? const []) {
+      final place = Map<String, dynamic>.from(p as Map);
+      final lat = latOf(place, 'مکان ${place['id']}');
+      final lng = lngOf(place, 'مکان ${place['id']}');
+      expectInIranRegion(lat, lng, 'مکان ${place['id']}');
+    }
+
+    for (final r in (raw['regions'] as List?) ?? const []) {
+      final region = Map<String, dynamic>.from(r as Map);
+      final lat = latOf(region, 'سرزمین ${region['id']}');
+      final lng = lngOf(region, 'سرزمین ${region['id']}');
+      expectInIranRegion(lat, lng, 'سرزمین ${region['id']}');
+    }
+
+    for (final r in (raw['routes'] as List?) ?? const []) {
+      final route = Map<String, dynamic>.from(r as Map);
+      final waypoints = ((route['waypoints'] as List?) ?? const [])
+          .whereType<Map>()
+          .map((e) => Map<String, dynamic>.from(e))
+          .toList();
+      expect(waypoints.length, greaterThanOrEqualTo(2),
+          reason: 'مسیر ${route['id']} کمتر از دو نقطه دارد');
+      for (final w in waypoints) {
+        final who = 'مسیر ${route['id']} نقطهٔ «${w['label']}»';
+        expectInIranRegion(latOf(w, who), lngOf(w, who), who);
+      }
+      // دو نقطهٔ متوالی نباید دقیقاً روی هم باشند (مسیر بی‌معنا می‌شود)
+      for (int i = 1; i < waypoints.length; i++) {
+        final same = waypoints[i]['lat'] == waypoints[i - 1]['lat'] &&
+            waypoints[i]['lng'] == waypoints[i - 1]['lng'];
+        expect(same, isFalse,
+            reason: 'مسیر ${route['id']}: نقاط $i و ${i - 1} روی هم‌اند');
+      }
+    }
+  });
 }
