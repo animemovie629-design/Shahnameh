@@ -27,7 +27,7 @@ void main() {
   runApp(const ShahnamehApp());
 }
 
-const String kAppVersion = '5.0.0';
+const String kAppVersion = '5.0.1';
 const String kUpdatesUrl =
     'https://raw.githubusercontent.com/animemovie629-design/Shahnameh/main/updates.json';
 const String kReleasesUrl =
@@ -495,6 +495,18 @@ String modeToString(ReadingMode m) {
 }
 
 // ---------------------------------------------------------------------------
+// فونت ابیات — وزیرمتن (پیش‌فرض) یا ایران‌نستعلیق (OFL، همراه بستهٔ برنامه)
+// ---------------------------------------------------------------------------
+const String kFontVazirmatn = 'Vazirmatn';
+const String kFontNastaliq = 'IranNastaliq';
+
+const List<String> kReaderFonts = [kFontVazirmatn, kFontNastaliq];
+
+/// مقدار ذخیره‌شدهٔ فونت را پاکیزه می‌کند؛ مقدار ناشناخته → وزیرمتن.
+String fontFamilyFromString(String? s) =>
+    kReaderFonts.contains(s) ? s! : kFontVazirmatn;
+
+// ---------------------------------------------------------------------------
 // تنظیمات مطالعه — همه‌چیز پایدار (shared_preferences)
 // ---------------------------------------------------------------------------
 class ReaderSettings {
@@ -506,6 +518,7 @@ class ReaderSettings {
   final bool showMeaning; // نمایش معنی بیت‌ها
   final bool showHints; // نمایش راهنمای واژگان
   final bool immersive; // حالت تمام‌صفحهٔ بی‌شلوغی
+  final String fontFamily; // فونت نمایش ابیات (وزیرمتن یا ایران‌نستعلیق)
 
   const ReaderSettings({
     this.mode = ReadingMode.light,
@@ -516,7 +529,27 @@ class ReaderSettings {
     this.showMeaning = true,
     this.showHints = true,
     this.immersive = false,
+    this.fontFamily = kFontVazirmatn,
   });
+
+  bool get isNastaliq => fontFamily == kFontNastaliq;
+
+  /// اندازهٔ مؤثر قلم ابیات — نستعلیق کشیده است و کمی بزرگ‌تر خواناتر می‌شود.
+  double get verseFontSize => isNastaliq ? fontSize + 6 : fontSize;
+
+  /// ارتفاع مؤثر خط ابیات — نستعلیق دست‌کم ۲.۲ می‌خواهد تا کشیدگی حروف
+  /// بالا و پایین بریده نشود و خط‌ها روی هم نیفتند.
+  double get verseLineHeight =>
+      isNastaliq ? (lineHeight < 2.2 ? 2.2 : lineHeight) : lineHeight;
+
+  /// وزن مؤثر — نستعلیق فقط وزن معمولی دارد؛ بولدِ ساختگی زشت می‌شود.
+  FontWeight get verseFontWeight => isNastaliq
+      ? FontWeight.w400
+      : const [
+          FontWeight.w400,
+          FontWeight.w600,
+          FontWeight.w700,
+        ][fontWeightIndex.clamp(0, 2)];
 
   ReaderSettings copyWith({
     ReadingMode? mode,
@@ -527,6 +560,7 @@ class ReaderSettings {
     bool? showMeaning,
     bool? showHints,
     bool? immersive,
+    String? fontFamily,
   }) {
     return ReaderSettings(
       mode: mode ?? this.mode,
@@ -537,6 +571,7 @@ class ReaderSettings {
       showMeaning: showMeaning ?? this.showMeaning,
       showHints: showHints ?? this.showHints,
       immersive: immersive ?? this.immersive,
+      fontFamily: fontFamily ?? this.fontFamily,
     );
   }
 
@@ -551,6 +586,7 @@ class ReaderSettings {
       showMeaning: prefs.getBool('showMeaning') ?? true,
       showHints: prefs.getBool('showHints') ?? true,
       immersive: prefs.getBool('immersive') ?? false,
+      fontFamily: fontFamilyFromString(prefs.getString('fontFamily')),
     );
   }
 
@@ -564,6 +600,7 @@ class ReaderSettings {
     await prefs.setBool('showMeaning', showMeaning);
     await prefs.setBool('showHints', showHints);
     await prefs.setBool('immersive', immersive);
+    await prefs.setString('fontFamily', fontFamily);
   }
 }
 
@@ -1621,15 +1658,19 @@ Future<void> showReaderSettingsSheet(
   ReaderSettings settings,
   ValueChanged<ReaderSettings> onChanged,
 ) {
+  // نسخهٔ زندهٔ برگه؛ عمداً بیرون از builder نگه داشته می‌شود. با هر تغییر
+  // تنظیمات، پوستهٔ برنامه بالای Navigator دوباره build می‌شود و همهٔ مسیرها
+  // — از جمله همین برگهٔ مودال — از نو ساخته می‌شوند. اگر این متغیر داخل
+  // builder تعریف می‌شد، با هر بازسازی به کپیِ کهنهٔ لحظهٔ بازشدن ریست می‌شد؛
+  // همان باگی که باعث می‌شد تیک حالت مطالعه و اعداد اسلایدرها «زنده» جابه‌جا
+  // نشوند و تغییر دوم، تغییر اول را بازنویسی کند.
+  ReaderSettings local = settings;
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
     shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
     builder: (context) {
-      // نسخهٔ زندهٔ برگه — باید بیرون StatefulBuilder باشد تا بین بازسازی‌ها
-      // صفر نشود و برگه روی همان شیء کهنهٔ لحظهٔ باز‌شدن نماند.
-      ReaderSettings local = settings;
       return StatefulBuilder(
         builder: (context, setModalState) {
           void apply(ReaderSettings s) {
@@ -1649,6 +1690,7 @@ Future<void> showReaderSettingsSheet(
                       style:
                           TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
                   const Divider(height: 24),
+                  _settingsPreview(local, context),
                   const Text('حالت مطالعه:',
                       style: TextStyle(fontWeight: FontWeight.bold)),
                   const SizedBox(height: 8),
@@ -1687,8 +1729,8 @@ Future<void> showReaderSettingsSheet(
                     label: 'ارتفاع خط',
                     value: local.lineHeight,
                     min: 1.4,
-                    max: 2.2,
-                    divisions: 8,
+                    max: 2.4,
+                    divisions: 10,
                     display: toFa(local.lineHeight.toStringAsFixed(1)),
                     onChanged: (v) => apply(local.copyWith(lineHeight: v)),
                   ),
@@ -1697,13 +1739,40 @@ Future<void> showReaderSettingsSheet(
                     label: 'فاصله دو مصراع',
                     value: local.mesraSpacing,
                     min: 2,
-                    max: 24,
-                    divisions: 11,
+                    max: 28,
+                    divisions: 13,
                     display: toFa(local.mesraSpacing.round()),
                     onChanged: (v) =>
                         apply(local.copyWith(mesraSpacing: v)),
                   ),
                   const SizedBox(height: 10),
+                  const Text('فونت ابیات:',
+                      style: TextStyle(fontWeight: FontWeight.bold)),
+                  const SizedBox(height: 8),
+                  SegmentedButton<String>(
+                    segments: const [
+                      ButtonSegment(
+                          value: kFontVazirmatn,
+                          label: Text('وزیرمتن'),
+                          icon: Icon(Icons.text_fields)),
+                      ButtonSegment(
+                          value: kFontNastaliq,
+                          label: Text('ایران‌نستعلیق'),
+                          icon: Icon(Icons.history_edu)),
+                    ],
+                    selected: {local.fontFamily},
+                    onSelectionChanged: (selection) =>
+                        apply(local.copyWith(fontFamily: selection.first)),
+                  ),
+                  if (local.fontFamily == kFontNastaliq)
+                    const Padding(
+                      padding: EdgeInsets.only(top: 6),
+                      child: Text(
+                        'نستعلیق: قلم کمی بزرگ‌تر و فاصلهٔ خط دست‌کم ۲.۲ اعمال می‌شود',
+                        style: TextStyle(fontSize: 11.5, height: 1.5),
+                      ),
+                    ),
+                  const SizedBox(height: 18),
                   const Text('ضخامت قلم:',
                       style: TextStyle(fontWeight: FontWeight.bold)),
                   const SizedBox(height: 8),
@@ -1758,6 +1827,68 @@ Future<void> showReaderSettingsSheet(
         },
       );
     },
+  );
+}
+
+/// پیش‌نمایش زندهٔ بیت آغازین شاهنامه با تنظیمات لحظه‌ای — تا کاربر بدون
+/// بستن برگه، اثر اندازهٔ قلم، ارتفاع خط، فاصلهٔ مصراع‌ها، فونت و رنگ تم را
+/// روی یک بیت واقعی ببیند.
+Widget _settingsPreview(ReaderSettings s, BuildContext context) {
+  final accent = Theme.of(context).colorScheme.primary;
+  Color bg;
+  Color fg;
+  switch (s.mode) {
+    case ReadingMode.sepia:
+      bg = const Color(0xFFF6ECD9);
+      fg = const Color(0xFF3E2F1C);
+      break;
+    case ReadingMode.dark:
+      bg = const Color(0xFF12151C);
+      fg = const Color(0xFFE8E3D5);
+      break;
+    case ReadingMode.light:
+      bg = const Color(0xFFFBF8F1);
+      fg = const Color(0xFF212121);
+      break;
+  }
+  final style = TextStyle(
+    fontFamily: s.fontFamily,
+    fontSize: s.verseFontSize,
+    height: s.verseLineHeight,
+    fontWeight: s.verseFontWeight,
+    color: fg,
+  );
+  return Container(
+    width: double.infinity,
+    padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 12),
+    margin: const EdgeInsets.only(bottom: 16),
+    decoration: BoxDecoration(
+      color: bg,
+      borderRadius: BorderRadius.circular(12),
+      border: Border.all(color: accent.withValues(alpha: 0.5)),
+    ),
+    child: Column(
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(Icons.visibility, size: 13, color: accent),
+            const SizedBox(width: 4),
+            Text('پیش‌نمایش زنده',
+                style: TextStyle(
+                    fontSize: 11,
+                    color: accent,
+                    fontWeight: FontWeight.bold)),
+          ],
+        ),
+        const SizedBox(height: 6),
+        Text('به نام خداوند جان و خرد',
+            textAlign: TextAlign.center, style: style),
+        SizedBox(height: s.mesraSpacing),
+        Text('کزین برتر اندیشه برنگذرد',
+            textAlign: TextAlign.center, style: style),
+      ],
+    ),
   );
 }
 
@@ -2973,6 +3104,7 @@ class _EpisodeDetailScreenState extends State<EpisodeDetailScreen> {
               mesraSpacing: _settings.mesraSpacing,
               lineHeight: _settings.lineHeight,
               fontWeightIndex: _settings.fontWeightIndex,
+              fontFamily: _settings.fontFamily,
               showMeaning: _settings.showMeaning,
               highlightColor:
                   hlIdx == null ? null : kHighlightColors[hlIdx],
@@ -3136,6 +3268,7 @@ class VerseCard extends StatelessWidget {
   final double mesraSpacing;
   final double lineHeight;
   final int fontWeightIndex;
+  final String fontFamily; // فونت ابیات (وزیرمتن یا ایران‌نستعلیق)
   final bool showMeaning;
   final Color? highlightColor;
   final bool isBookmarked;
@@ -3156,6 +3289,7 @@ class VerseCard extends StatelessWidget {
     this.mesraSpacing = 8.0,
     this.lineHeight = 1.7,
     this.fontWeightIndex = 1,
+    this.fontFamily = kFontVazirmatn,
     this.showMeaning = true,
     this.highlightColor,
     this.isBookmarked = false,
@@ -3167,15 +3301,23 @@ class VerseCard extends StatelessWidget {
   Widget _hemistich(String text, BuildContext context) {
     final accent = Theme.of(context).colorScheme.primary;
     final words = text.split(' ');
-    final fw = const [
-      FontWeight.w400,
-      FontWeight.w600,
-      FontWeight.w700,
-    ][fontWeightIndex.clamp(0, 2)];
+    // نستعلیق: قلم کمی بزرگ‌تر، ارتفاع خط دست‌کم ۲.۲ و وزن معمولی
+    // (ایران‌نستعلیق نسخهٔ ضخیم ندارد و بولدِ ساختگی زشت می‌شود).
+    final bool isNastaliq = fontFamily == kFontNastaliq;
+    final double effSize = isNastaliq ? fontSize + 6 : fontSize;
+    final double effHeight =
+        isNastaliq ? (lineHeight < 2.2 ? 2.2 : lineHeight) : lineHeight;
+    final FontWeight effFw = isNastaliq
+        ? FontWeight.w400
+        : const [
+            FontWeight.w400,
+            FontWeight.w600,
+            FontWeight.w700,
+          ][fontWeightIndex.clamp(0, 2)];
     return Wrap(
       alignment: WrapAlignment.center,
       spacing: 6,
-      runSpacing: 4,
+      runSpacing: isNastaliq ? 8 : 4,
       children: words.map((word) {
         final hasDef = lookupWord(word) != null;
         return GestureDetector(
@@ -3195,9 +3337,10 @@ class VerseCard extends StatelessWidget {
             child: Text(
               word,
               style: TextStyle(
-                fontSize: fontSize,
-                fontWeight: fw,
-                height: lineHeight,
+                fontFamily: fontFamily,
+                fontSize: effSize,
+                fontWeight: effFw,
+                height: effHeight,
               ),
             ),
           ),
