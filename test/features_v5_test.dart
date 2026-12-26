@@ -465,6 +465,10 @@ void main() {
       await tester.tap(find.byType(FloatingActionButton));
       await tester.pumpAndSettle();
 
+      // برگه با پیش‌نمایش زنده بلندتر شده؛ سوییچ باید پیش از ضربه اسکرول شود
+      await tester.ensureVisible(find.text('نمایش معنی بیت‌ها'));
+      await tester.pumpAndSettle();
+
       await tester.tap(find.text('نمایش معنی بیت‌ها'));
       await tester.pumpAndSettle();
 
