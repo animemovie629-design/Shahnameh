@@ -830,20 +830,32 @@ class PeriodPickerScreen extends StatelessWidget {
 // ---------------------------------------------------------------------------
 const String kAllCategoriesLabel = 'همه';
 
+/// مقادیر فیلتر دسته: «همه» + کلیدهای لاتین چهار دسته (heroes/gods/demons/beasts).
+/// هشدار مهم: مقدار چیپ باید «کلید» باشد تا با categoryKeyِ شخصیت‌ها مقایسه شود؛
+/// برچسب فارسی فقط برای نمایش است. باگ پیشین همین بود: چیپ برچسب فارسی
+/// («پهلوانان و شهریاران») را به فیلتر می‌فرستاد و مقایسه با «heroes» هرگز
+/// برابر نمی‌شد → به‌محض انتخاب دسته، لیست خالی می‌شد.
 List<String> get categoryFilterValues =>
-    [kAllCategoriesLabel, ...kCharacterCategories.values];
+    [kAllCategoriesLabel, ...kCharacterCategories.keys];
 
 List<Widget> categoryFilterChips({
   required BuildContext context,
   required String selected,
   required void Function(String) onSelect,
 }) {
-  IconData iconFor(String label) {
-    if (label == kCharacterCategories['heroes']) return Icons.shield;
-    if (label == kCharacterCategories['gods']) return Icons.auto_awesome;
-    if (label == kCharacterCategories['demons']) return Icons.whatshot;
-    if (label == kCharacterCategories['beasts']) return Icons.pets;
-    return Icons.category;
+  IconData iconFor(String key) {
+    switch (key) {
+      case 'heroes':
+        return Icons.shield;
+      case 'gods':
+        return Icons.auto_awesome;
+      case 'demons':
+        return Icons.whatshot;
+      case 'beasts':
+        return Icons.pets;
+      default:
+        return Icons.category;
+    }
   }
 
   // چیپ انتخاب‌شده: پس‌زمینهٔ کم‌رنگِ هم‌خانوادهٔ رنگ اصلی + متنِ رنگ اصلی
@@ -864,7 +876,8 @@ List<Widget> categoryFilterChips({
                     color: isSelected ? accent : onSurface.withValues(alpha: 0.55),
                   ),
             label: Text(
-              r,
+              // برچسب نمایشی فارسی؛ مقدار منطقی r کلید لاتین می‌ماند.
+              kCharacterCategories[r] ?? r,
               style: TextStyle(
                 fontSize: 12.5,
                 fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,

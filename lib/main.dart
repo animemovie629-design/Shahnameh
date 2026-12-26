@@ -27,7 +27,7 @@ void main() {
   runApp(const ShahnamehApp());
 }
 
-const String kAppVersion = '5.0.1';
+const String kAppVersion = '5.0.2';
 const String kUpdatesUrl =
     'https://raw.githubusercontent.com/animemovie629-design/Shahnameh/main/updates.json';
 const String kReleasesUrl =
@@ -2137,6 +2137,10 @@ class _MyLibraryScreenState extends State<MyLibraryScreen>
         bottom: TabBar(
           controller: _tabs,
           isScrollable: true,
+          // همان خوانایی تب‌های دانشنامه: متن روشن طلایی روی نوار تیره
+          labelColor: Colors.amberAccent,
+          unselectedLabelColor: Colors.white70,
+          indicatorColor: Colors.amberAccent,
           tabs: const [
             Tab(text: 'نشان‌ها'),
             Tab(text: 'یادداشت‌ها'),
@@ -3887,11 +3891,18 @@ class EncyclopediaScreen extends StatefulWidget {
   final void Function(StorySection story, int episodeIndex, int verseIndex)
       onOpenVerse;
 
+  /// دادهٔ ازپیش‌بارخوردهٔ اختیاری (الگوی initialStories در StoryLineScreen):
+  /// اگر داده شود، صفحه بدون هیچ I/O بالامی‌آید — هم سریع‌تر است و هم
+  /// تست‌پذیری ویجت را ممکن می‌کند (در محیط flutter test آیندهٔ بارگذاری
+  /// دارایی‌ها هرگز کامل نمی‌شود و اسپینر بی‌پایان می‌ماند).
+  final EncyclopediaData? initialData;
+
   const EncyclopediaScreen({
     super.key,
     required this.stories,
     required this.onOpenStory,
     required this.onOpenVerse,
+    this.initialData,
   });
 
   @override
@@ -3902,6 +3913,7 @@ class _EncyclopediaScreenState extends State<EncyclopediaScreen>
     with SingleTickerProviderStateMixin {
   late final TabController _tabs = TabController(length: 4, vsync: this);
   EncyclopediaData? _data;
+  bool _loadFailed = false;
   String _query = '';
   String _roleFilter = 'همه';
   String _catFilter = kAllCategoriesLabel; // دستهٔ فعال دانشنامه
@@ -3914,10 +3926,22 @@ class _EncyclopediaScreenState extends State<EncyclopediaScreen>
   @override
   void initState() {
     super.initState();
+    if (widget.initialData != null) {
+      _data = widget.initialData;
+    } else {
+      _load();
+    }
+  }
+
+  void _load() {
+    setState(() {
+      _loadFailed = false;
+    });
     EncyclopediaData.load().then((d) {
       if (mounted) setState(() => _data = d);
     }).catchError((Object _) {
-      // داده نبود؟ تب‌ها خالی با پیام راهنما نشان داده می‌شوند.
+      // داده نبود یا خراب بود؟ اسپینر بی‌پایان نه — پیام تلاش مجدد.
+      if (mounted) setState(() => _loadFailed = true);
     });
   }
 
@@ -3975,6 +3999,11 @@ class _EncyclopediaScreenState extends State<EncyclopediaScreen>
         bottom: TabBar(
           controller: _tabs,
           isScrollable: true,
+          // نوار بالا تیره است (سرمه‌ای/قهوه‌ای/مشکی در سه تم)؛ بدون این رنگ‌ها
+          // عنوان تب‌ها با رنگ متن تیره روی زمینهٔ تیره می‌افتد و خوانده نمی‌شود.
+          labelColor: Colors.amberAccent,
+          unselectedLabelColor: Colors.white70,
+          indicatorColor: Colors.amberAccent,
           tabs: const [
             Tab(text: 'شخصیت‌ها'),
             Tab(text: 'شجره‌نامه'),
@@ -3984,7 +4013,23 @@ class _EncyclopediaScreenState extends State<EncyclopediaScreen>
         ),
       ),
       body: _data == null
-          ? const Center(child: CircularProgressIndicator())
+          ? Center(
+              child: _loadFailed
+                  ? Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Text('بارگذاری دانشنامه ناموفق بود',
+                            style: TextStyle(color: Colors.grey)),
+                        const SizedBox(height: 10),
+                        TextButton.icon(
+                          onPressed: _load,
+                          icon: const Icon(Icons.refresh),
+                          label: const Text('تلاش مجدد'),
+                        ),
+                      ],
+                    )
+                  : const CircularProgressIndicator(color: Colors.amberAccent),
+            )
           : TabBarView(
               controller: _tabs,
               children: [
