@@ -1,7 +1,7 @@
 name: shahnameh_app
 description: اپلیکیشن جامع و آفلاین شاهنامه فردوسی با داشبورد چهاربخشی، سه دورهٔ اساطیری/پهلوانی/تاریخی، دانشنامهٔ ۴ دسته، شاهنامه برای کودکان، نقشهٔ جغرافیایی، معنی بیت‌به‌بیت گنجور، خوانش صوتی و واژه‌نامه جامع
 publish_to: 'none'
-version: 5.0.0+5
+version: 5.0.1+6
 
 environment:
   sdk: '>=3.0.0 <4.0.0'
@@ -44,3 +44,14 @@ flutter:
     - assets/map_places.json
     - assets/iran_terrain_map.png
     - assets/fonts/
+  # ثبت خانوادهٔ فونت‌ها: بدون این بخش، TTFهای پوشهٔ assets/fonts فقط به‌عنوان
+  # داده بسته می‌شوند و fontFamily: 'Vazirmatn' عملاً بی‌اثر بود.
+  fonts:
+    - family: Vazirmatn
+      fonts:
+        - asset: assets/fonts/Vazirmatn-Regular.ttf
+        - asset: assets/fonts/Vazirmatn-Bold.ttf
+          weight: 700
+    - family: IranNastaliq
+      fonts:
+        - asset: assets/fonts/IranNastaliq.ttf
