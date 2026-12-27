@@ -27,7 +27,7 @@ void main() {
   runApp(const ShahnamehApp());
 }
 
-const String kAppVersion = '5.0.2';
+const String kAppVersion = '5.0.3';
 const String kUpdatesUrl =
     'https://raw.githubusercontent.com/animemovie629-design/Shahnameh/main/updates.json';
 const String kReleasesUrl =
@@ -518,6 +518,9 @@ class ReaderSettings {
   final bool showMeaning; // نمایش معنی بیت‌ها
   final bool showHints; // نمایش راهنمای واژگان
   final bool immersive; // حالت تمام‌صفحهٔ بی‌شلوغی
+  final bool bookMode; // حالت کتاب: ابیات پیوسته بدون قاب + شماره بیت در راست
+  final bool showVerseNumbers; // شمارهٔ بیت در حالت کتاب
+  final bool showWordMeaning; // معنی واژه با ضربه روی واژه
   final String fontFamily; // فونت نمایش ابیات (وزیرمتن یا ایران‌نستعلیق)
 
   const ReaderSettings({
@@ -529,6 +532,9 @@ class ReaderSettings {
     this.showMeaning = true,
     this.showHints = true,
     this.immersive = false,
+    this.bookMode = false,
+    this.showVerseNumbers = true,
+    this.showWordMeaning = false,
     this.fontFamily = kFontVazirmatn,
   });
 
@@ -560,6 +566,9 @@ class ReaderSettings {
     bool? showMeaning,
     bool? showHints,
     bool? immersive,
+    bool? bookMode,
+    bool? showVerseNumbers,
+    bool? showWordMeaning,
     String? fontFamily,
   }) {
     return ReaderSettings(
@@ -571,6 +580,9 @@ class ReaderSettings {
       showMeaning: showMeaning ?? this.showMeaning,
       showHints: showHints ?? this.showHints,
       immersive: immersive ?? this.immersive,
+      bookMode: bookMode ?? this.bookMode,
+      showVerseNumbers: showVerseNumbers ?? this.showVerseNumbers,
+      showWordMeaning: showWordMeaning ?? this.showWordMeaning,
       fontFamily: fontFamily ?? this.fontFamily,
     );
   }
@@ -583,9 +595,13 @@ class ReaderSettings {
       fontWeightIndex: (prefs.getInt('fontWeightIndex') ?? 1).clamp(0, 2),
       lineHeight: (prefs.getDouble('lineHeight') ?? 1.7).clamp(1.4, 2.4),
       mesraSpacing: (prefs.getDouble('mesraSpacing') ?? 8.0).clamp(2.0, 28.0),
-      showMeaning: prefs.getBool('showMeaning') ?? true,
+      // پیش‌فرض‌های کاربر تازه: معنی بیت و معنی واژه خاموش — شعر خالص مثل کتاب
+      showMeaning: prefs.getBool('showMeaning') ?? false,
       showHints: prefs.getBool('showHints') ?? true,
       immersive: prefs.getBool('immersive') ?? false,
+      bookMode: prefs.getBool('bookMode') ?? false,
+      showVerseNumbers: prefs.getBool('verseNumbers') ?? true,
+      showWordMeaning: prefs.getBool('wordMeaning') ?? false,
       fontFamily: fontFamilyFromString(prefs.getString('fontFamily')),
     );
   }
@@ -600,6 +616,9 @@ class ReaderSettings {
     await prefs.setBool('showMeaning', showMeaning);
     await prefs.setBool('showHints', showHints);
     await prefs.setBool('immersive', immersive);
+    await prefs.setBool('bookMode', bookMode);
+    await prefs.setBool('verseNumbers', showVerseNumbers);
+    await prefs.setBool('wordMeaning', showWordMeaning);
     await prefs.setString('fontFamily', fontFamily);
   }
 }
@@ -1803,6 +1822,32 @@ Future<void> showReaderSettingsSheet(
                         'مثل راهنمای واژگان می‌توانید معنی خود بیت را هم مخفی کنید'),
                     value: local.showMeaning,
                     onChanged: (v) => apply(local.copyWith(showMeaning: v)),
+                  ),
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: const Text('حالت کتاب (مطالعهٔ پیوسته)'),
+                    subtitle: const Text(
+                        'ابیات بدون قاب پشت‌سرهم می‌آیند، مثل خواندن کتاب'),
+                    value: local.bookMode,
+                    onChanged: (v) => apply(local.copyWith(bookMode: v)),
+                  ),
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: const Text('شمارهٔ بیت‌ها'),
+                    subtitle: const Text(
+                        'در حالت کتاب، شمارهٔ هر بیت در سمت راست نمایش داده می‌شود'),
+                    value: local.showVerseNumbers,
+                    onChanged: (v) =>
+                        apply(local.copyWith(showVerseNumbers: v)),
+                  ),
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: const Text('معنی واژه‌ها'),
+                    subtitle: const Text(
+                        'با ضربه روی هر واژه، معنی واژه‌نامه نمایش داده می‌شود'),
+                    value: local.showWordMeaning,
+                    onChanged: (v) =>
+                        apply(local.copyWith(showWordMeaning: v)),
                   ),
                   SwitchListTile(
                     contentPadding: EdgeInsets.zero,
@@ -3075,12 +3120,15 @@ class _EpisodeDetailScreenState extends State<EpisodeDetailScreen> {
               key: ValueKey(episode.id), tracks: episode.audio);
         }
         if (index == (hasAudio ? 2 : 1)) {
-          return const Padding(
-            padding: EdgeInsets.only(bottom: 10),
+          return Padding(
+            padding: const EdgeInsets.only(bottom: 10),
             child: Text(
-              'روی هر واژه ضربه بزنید تا معنی آن نمایش داده شود؛ با نگه‌داشتن انگشت روی بیت، نشان‌گذاری و یادداشت در دسترس است',
+              // وقتی معنی واژه خاموش است، راهنمای «ضربه روی واژه» بی‌معناست
+              _settings.showWordMeaning
+                  ? 'روی هر واژه ضربه بزنید تا معنی آن نمایش داده شود؛ با نگه‌داشتن انگشت روی بیت، نشان‌گذاری و یادداشت در دسترس است'
+                  : 'با نگه‌داشتن انگشت روی بیت، نشان‌گذاری و یادداشت در دسترس است',
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 12, color: Colors.grey),
+              style: const TextStyle(fontSize: 12, color: Colors.grey),
             ),
           );
         }
@@ -3110,6 +3158,9 @@ class _EpisodeDetailScreenState extends State<EpisodeDetailScreen> {
               fontWeightIndex: _settings.fontWeightIndex,
               fontFamily: _settings.fontFamily,
               showMeaning: _settings.showMeaning,
+              bookMode: _settings.bookMode,
+              showVerseNumber: _settings.showVerseNumbers,
+              showWordMeaning: _settings.showWordMeaning,
               highlightColor:
                   hlIdx == null ? null : kHighlightColors[hlIdx],
               isBookmarked: _bookmarkedCi.contains(ci),
@@ -3169,6 +3220,17 @@ class _EpisodeDetailScreenState extends State<EpisodeDetailScreen> {
                   style: const TextStyle(
                       fontSize: 15, fontWeight: FontWeight.bold)),
               actions: [
+                IconButton(
+                  tooltip: _settings.bookMode
+                      ? 'خروج از حالت کتاب'
+                      : 'حالت کتاب (مطالعهٔ پیوسته)',
+                  icon: Icon(
+                    Icons.menu_book,
+                    color: _settings.bookMode ? accent : null,
+                  ),
+                  onPressed: () => _applySettings(
+                      _settings.copyWith(bookMode: !_settings.bookMode)),
+                ),
                 IconButton(
                   tooltip: 'حالت تمام‌صفحه',
                   icon: const Icon(Icons.fullscreen),
@@ -3274,6 +3336,9 @@ class VerseCard extends StatelessWidget {
   final int fontWeightIndex;
   final String fontFamily; // فونت ابیات (وزیرمتن یا ایران‌نستعلیق)
   final bool showMeaning;
+  final bool bookMode; // حالت کتاب: بدون قاب، ابیات پیوسته با شماره در راست
+  final bool showVerseNumber; // نمایش شمارهٔ بیت (فقط در حالت کتاب)
+  final bool showWordMeaning; // فعال‌بودن ضربه روی واژه‌ها و زیرخط واژه‌نامه‌ای
   final Color? highlightColor;
   final bool isBookmarked;
   final String? noteText;
@@ -3295,6 +3360,9 @@ class VerseCard extends StatelessWidget {
     this.fontWeightIndex = 1,
     this.fontFamily = kFontVazirmatn,
     this.showMeaning = true,
+    this.bookMode = false,
+    this.showVerseNumber = true,
+    this.showWordMeaning = false,
     this.highlightColor,
     this.isBookmarked = false,
     this.noteText,
@@ -3323,9 +3391,10 @@ class VerseCard extends StatelessWidget {
       spacing: 6,
       runSpacing: isNastaliq ? 8 : 4,
       children: words.map((word) {
-        final hasDef = lookupWord(word) != null;
+        // حالت واژهٔ خاموش: نه زیرخط، نه ضربه — فقط شعرِ خالص
+        final hasDef = showWordMeaning && lookupWord(word) != null;
         return GestureDetector(
-          onTap: () => onWordTap(word),
+          onTap: showWordMeaning ? () => onWordTap(word) : null,
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 2),
             decoration: BoxDecoration(
@@ -3353,11 +3422,186 @@ class VerseCard extends StatelessWidget {
     );
   }
 
+  /// بدنهٔ مشترک بیت: مصراع‌ها + یادداشت + معنی + راهنما (بدون قاب بیرونی).
+  /// در حالت کتاب معنی بدون جعبه و با رنگ ملایم می‌آید تا جریان کتاب نشکند.
+  Widget _verseContent(BuildContext context, {required bool framed}) {
+    final theme = Theme.of(context);
+    final accent = theme.colorScheme.primary;
+    final hasMeaning = verse.summary.isNotEmpty;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _hemistich(verse.firstHemistich, context),
+        SizedBox(height: mesraSpacing.clamp(2.0, 28.0)),
+        if (verse.secondHemistich.isNotEmpty)
+          _hemistich(verse.secondHemistich, context),
+        if (noteText != null && noteText!.isNotEmpty) ...[
+          const SizedBox(height: 8),
+          InkWell(
+            onTap: onNoteTap,
+            borderRadius: BorderRadius.circular(10),
+            child: Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: Colors.amber.withValues(alpha: 0.10),
+                borderRadius: BorderRadius.circular(10),
+                border:
+                    Border.all(color: Colors.amber.withValues(alpha: 0.4)),
+              ),
+              child: Row(
+                children: [
+                  Icon(Icons.sticky_note_2,
+                      size: 16, color: Colors.amber[800]),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      'یادداشت: ${noteText!}',
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                          fontSize: 12.5,
+                          height: 1.6,
+                          color: theme.brightness == Brightness.dark
+                              ? Colors.amber[200]
+                              : Colors.brown[900]),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+        if (showMeaning && hasMeaning) ...[
+          const SizedBox(height: 10),
+          if (framed)
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: accent.withValues(alpha: 0.06),
+                borderRadius: BorderRadius.circular(10),
+                border:
+                    Border.all(color: accent.withValues(alpha: 0.25)),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('معنی بیت (گنجور)',
+                      style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.bold,
+                          color: accent)),
+                  const SizedBox(height: 4),
+                  Text(verse.summary,
+                      style: const TextStyle(
+                          fontSize: 13.5, height: 1.7)),
+                ],
+              ),
+            )
+          else
+            Text(
+              verse.summary,
+              style: TextStyle(
+                fontSize: 13,
+                height: 1.7,
+                color: theme.textTheme.bodyMedium?.color
+                        ?.withValues(alpha: 0.72) ??
+                    theme.colorScheme.onSurface.withValues(alpha: 0.72),
+              ),
+            ),
+        ],
+        if (hints.isNotEmpty) ...[
+          const SizedBox(height: 8),
+          Text(
+            hints.join('  •  '),
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 12,
+              height: 1.6,
+              color: theme.brightness == Brightness.dark
+                  ? Colors.amber[200]
+                  : Colors.brown[800],
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+
+  /// خانهٔ شمارهٔ بیت در حالت کتاب — سمت راست هر بیت؛ زیرش نشانگر
+  /// نشان‌گذاری/برجسته‌سازی می‌آید تا این حالت‌ها در جریان کتاب گم نشوند.
+  Widget _bookNumberCell(BuildContext context) {
+    final showCell =
+        showVerseNumber || isBookmarked || highlightColor != null;
+    if (!showCell) return const SizedBox.shrink();
+    final accent = Theme.of(context).colorScheme.primary;
+    return SizedBox(
+      width: 30,
+      child: Column(
+        children: [
+          if (showVerseNumber)
+            Text(
+              toFa(number),
+              style: TextStyle(
+                fontSize: 11.5,
+                fontWeight: FontWeight.bold,
+                color: accent.withValues(alpha: 0.55),
+              ),
+            ),
+          if (isBookmarked) ...[
+            const SizedBox(height: 2),
+            Icon(Icons.bookmark, size: 12, color: Colors.amber[700]),
+          ],
+          if (highlightColor != null) ...[
+            const SizedBox(height: 2),
+            Container(
+              width: 8,
+              height: 8,
+              decoration: BoxDecoration(
+                color: highlightColor,
+                shape: BoxShape.circle,
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final accent = theme.colorScheme.primary;
-    final hasMeaning = verse.summary.isNotEmpty;
+
+    // --- حالت کتاب: بدون قاب؛ ابیات پشت‌سرهم با شمارهٔ بیت در سمت راست ---
+    if (bookMode) {
+      return GestureDetector(
+        onLongPress: onLongPress,
+        child: Container(
+          width: double.infinity,
+          margin: const EdgeInsets.only(bottom: 4),
+          padding: EdgeInsets.symmetric(
+              horizontal: 10, vertical: highlightColor != null ? 8 : 3),
+          decoration: highlightColor != null
+              ? BoxDecoration(
+                  color: highlightColor!.withValues(alpha: 0.07),
+                  borderRadius: BorderRadius.circular(8),
+                )
+              : null,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            textDirection: TextDirection.rtl,
+            children: [
+              _bookNumberCell(context),
+              const SizedBox(width: 6),
+              Expanded(child: _verseContent(context, framed: false)),
+            ],
+          ),
+        ),
+      );
+    }
+
     final Color cardColor =
         highlightColor != null ? highlightColor!.withValues(alpha: 0.08) : theme.cardColor;
     final Color borderColor = highlightColor != null
@@ -3435,88 +3679,7 @@ class VerseCard extends StatelessWidget {
                   ),
                 ],
               ),
-              _hemistich(verse.firstHemistich, context),
-              SizedBox(height: mesraSpacing.clamp(2.0, 28.0)),
-              if (verse.secondHemistich.isNotEmpty)
-                _hemistich(verse.secondHemistich, context),
-              if (noteText != null && noteText!.isNotEmpty) ...[
-                const SizedBox(height: 8),
-                InkWell(
-                  onTap: onNoteTap,
-                  borderRadius: BorderRadius.circular(10),
-                  child: Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: Colors.amber.withValues(alpha: 0.10),
-                      borderRadius: BorderRadius.circular(10),
-                      border: Border.all(
-                          color: Colors.amber.withValues(alpha: 0.4)),
-                    ),
-                    child: Row(
-                      children: [
-                        Icon(Icons.sticky_note_2,
-                            size: 16, color: Colors.amber[800]),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            'یادداشت: ${noteText!}',
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                                fontSize: 12.5,
-                                height: 1.6,
-                                color: theme.brightness == Brightness.dark
-                                    ? Colors.amber[200]
-                                    : Colors.brown[900]),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
-              if (showMeaning && hasMeaning) ...[
-                const SizedBox(height: 10),
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(
-                    color: accent.withValues(alpha: 0.06),
-                    borderRadius: BorderRadius.circular(10),
-                    border:
-                        Border.all(color: accent.withValues(alpha: 0.25)),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('معنی بیت (گنجور)',
-                          style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.bold,
-                              color: accent)),
-                      const SizedBox(height: 4),
-                      Text(verse.summary,
-                          style: const TextStyle(
-                              fontSize: 13.5, height: 1.7)),
-                    ],
-                  ),
-                ),
-              ],
-              if (hints.isNotEmpty) ...[
-                const SizedBox(height: 8),
-                Text(
-                  hints.join('  •  '),
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 12,
-                    height: 1.6,
-                    color: theme.brightness == Brightness.dark
-                        ? Colors.amber[200]
-                        : Colors.brown[800],
-                  ),
-                ),
-              ],
+              _verseContent(context, framed: true),
             ],
           ),
         ),
