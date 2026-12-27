@@ -27,7 +27,7 @@ void main() {
   runApp(const ShahnamehApp());
 }
 
-const String kAppVersion = '5.0.3';
+const String kAppVersion = '5.0.4';
 const String kUpdatesUrl =
     'https://raw.githubusercontent.com/animemovie629-design/Shahnameh/main/updates.json';
 const String kReleasesUrl =
@@ -2724,6 +2724,16 @@ class _EpisodeDetailScreenState extends State<EpisodeDetailScreen> {
   }
 
   void _showWordDefinition(String rawWord) {
+    // واژه‌نامه از 5.0.4 تنبل بار می‌شود؛ اگر هنوز نرسیده، پیام روشن بده
+    // نه «ثبت نشده» (دیکشنری واقعی هرگز خالی نیست).
+    if (widget.dictionary.isEmpty) {
+      ScaffoldMessenger.maybeOf(context)?.showSnackBar(const SnackBar(
+        content: Text(
+            'واژه‌نامه در حال بارگذاری است؛ چند لحظه بعد دوباره روی واژه ضربه بزنید'),
+        duration: Duration(seconds: 2),
+      ));
+      return;
+    }
     final cleanWord = stripDiacritics(rawWord);
     final definition = _lookupWord(rawWord);
     final accent = Theme.of(context).colorScheme.primary;

@@ -35,7 +35,12 @@ class AppShell extends StatefulWidget {
 
 class _AppShellState extends State<AppShell> {
   List<StorySection>? _stories;
+
+  /// واژه‌نامه تنبل: فقط وقتی «معنی واژه‌ها» روشن باشد بار می‌شود.
+  /// تا آن موقع null است — این یعنی کاربری که معنی واژه نمی‌خواهد،
+  /// ~۶MB دانلود بیخود ندارد (به‌ویژه در لود اولیهٔ وب).
   Map<String, String>? _dictionary;
+  bool _dictionaryLoading = false;
   Map<String, String> _onlineScholarNotes = {};
   bool _failed = false;
   int _tab = 0;
@@ -46,30 +51,62 @@ class _AppShellState extends State<AppShell> {
     _load();
   }
 
+  @override
+  void didUpdateWidget(AppShell oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // کاربر «معنی واژه‌ها» را روشن کرد → واژه‌نامه پس‌زمینه‌ای راه بیفتد
+    if (!oldWidget.settings.showWordMeaning &&
+        widget.settings.showWordMeaning) {
+      _maybeLoadDictionary();
+    }
+  }
+
   Future<void> _load() async {
     setState(() => _failed = false);
     try {
+      // در مسیر بحرانی استارتاپ فقط شاهنامه بار می‌شود؛ داشبورد با همین
+      // بالا می‌آید. واژه‌نامه (۶MB) پس‌زمینه‌ای و فقط در صورت نیاز بار
+      // می‌شود — لود اولیهٔ وب سبک می‌ماند.
       final String shahnamehStr =
           await rootBundle.loadString('assets/shahnameh.json');
       final List<dynamic> shahnamehJson = json.decode(shahnamehStr);
       final stories =
           shahnamehJson.map((e) => StorySection.fromJson(e)).toList();
 
+      if (!mounted) return;
+      setState(() {
+        _stories = stories;
+      });
+      _fetchOnlineNotes();
+      _maybeLoadDictionary();
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _failed = true);
+    }
+  }
+
+  /// بارگذاری واژه‌نامه — پس‌زمینه‌ای و بدون بلاک‌کردن رابط:
+  /// ۱) اگر «معنی واژه‌ها» روشن باشد، بعد از بالا آمدن داشبورد خودکار.
+  /// ۲) اگر خاموش باشد، لحظه‌ای که کاربر سوییچ را روشن می‌کند (didUpdateWidget).
+  Future<void> _maybeLoadDictionary() async {
+    if (_dictionary != null || _dictionaryLoading) return;
+    if (!widget.settings.showWordMeaning) return;
+    setState(() {
+      _dictionaryLoading = true;
+    });
+    try {
       final String dictStr =
           await rootBundle.loadString('assets/dictionary.json');
       final Map<String, dynamic> dictJson = json.decode(dictStr);
       final dictionary =
           dictJson.map((k, v) => MapEntry(k, v.toString()));
-
       if (!mounted) return;
-      setState(() {
-        _stories = stories;
-        _dictionary = dictionary;
-      });
-      _fetchOnlineNotes();
+      setState(() => _dictionary = dictionary);
     } catch (_) {
+      // خطا؟ با خاموش/روشن‌کردن دوبارهٔ سوییچ، تلاش مجدد می‌شود.
       if (!mounted) return;
-      setState(() => _failed = true);
+    } finally {
+      if (mounted) setState(() => _dictionaryLoading = false);
     }
   }
 
@@ -548,7 +585,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
           const SizedBox(height: 8),
           Center(
             child: Text(
-              'واژه‌نامه: ${toFa(widget.dictionary.length)} مدخل • حکیم ابوالقاسم فردوسی',
+              // واژه‌نامه تنبل است: تا «معنی واژه‌ها» روشن نشود بار نمی‌شود
+              widget.dictionary.isEmpty
+                  ? 'واژه‌نامه: با روشن‌کردن «معنی واژه‌ها» در تنظیمات مطالعه بار می‌شود'
+                  : 'واژه‌نامه: ${toFa(widget.dictionary.length)} مدخل • حکیم ابوالقاسم فردوسی',
               style: TextStyle(
                   fontSize: 11.5,
                   color: theme.colorScheme.onSurface.withValues(alpha: 0.5)),
