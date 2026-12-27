@@ -228,9 +228,9 @@ jobs:
         env:
           KEYSTORE_SEED: ${{ secrets.KEYSTORE_SEED }}
         run: |
-          pip install cryptography sympy -q
+          pip install "cryptography>=42,<46" "sympy>=1.12,<1.14" -q
           python3 - << 'EOF'
-          import datetime, hashlib, random, subprocess, os, secrets
+          import datetime, hashlib, random, subprocess, os
           from sympy import nextprime
           from cryptography import x509
           from cryptography.x509.oid import NameOID
@@ -238,11 +238,12 @@ jobs:
           from cryptography.hazmat.primitives.asymmetric import rsa
 
           seed_input = os.environ.get("KEYSTORE_SEED", "")
-          if seed_input:
-              print("Using KEYSTORE_SEED from GitHub Secrets (stable signature).")
-          else:
-              seed_input = secrets.token_hex(32)
-              print("*** WARNING: KEYSTORE_SEED secret is NOT configured. ***")
+          if not seed_input:
+              raise SystemExit(
+                  "FATAL: secret KEYSTORE_SEED تنظیم نیست — با کلید تصادفی بیلد نمی‌کنیم "
+                  "چون APK حاصل روی نسخه‌های قبلی نصب نمی‌شود (App not installed)."
+              )
+          print("Using KEYSTORE_SEED from GitHub Secrets (stable signature).")
 
           seed_bytes = hashlib.sha512(("ShahnamehKeyV4::" + seed_input).encode("utf-8")).digest()
           rng = random.Random(int.from_bytes(seed_bytes, "big"))
@@ -280,6 +281,17 @@ jobs:
               .not_valid_after(not_after)
               .sign(private_key, hashes.SHA256())
           )
+
+          # قفل امضا: اثر انگشت گواهی باید دقیقاً برابر کلید همهٔ ریلیزهای قبلی باشد
+          fp = cert.fingerprint(hashes.SHA256()).hex()
+          EXPECTED_CERT_SHA256 = "6861c238f1a5c54aaf87497cc02a5035f746dc302a367067df0e7c97e4528597"
+          print("Signing cert SHA-256:", fp)
+          if fp != EXPECTED_CERT_SHA256:
+              raise SystemExit(
+                  f"FATAL: derived key fingerprint {fp} != locked {EXPECTED_CERT_SHA256}. "
+                  "This APK would NOT install over previous releases (App not installed). "
+                  "Check KEYSTORE_SEED secret and the 'ShahnamehKeyV4::' derivation prefix."
+              )
 
           with open("key.pem", "wb") as f:
               f.write(private_key.private_bytes(
@@ -332,11 +344,29 @@ jobs:
       - name: Sanity check APK exists
         run: ls -la build/app/outputs/flutter-apk/app-release.apk
 
+      # نام فایل خروجی: به‌جای app-release.apk → شاهنامه-v5.0.2.apk
+      - name: Rename APK (شاهنامه-v<نسخه>.apk)
+        run: |
+          V="${{ steps.ver.outputs.version }}"
+          test -f build/app/outputs/flutter-apk/app-release.apk || { echo "::error::APK خروجی پیدا نشد"; exit 1; }
+          mv build/app/outputs/flutter-apk/app-release.apk "شاهنامه-v${V}.apk"
+          ls -la "شاهنامه-v${V}.apk"
+
+      # کنترل نهایی: امضای APK باید دقیقاً کلید قفل‌شده باشد
+      - name: Verify final APK signature
+        run: |
+          APK="شاهنامه-v${{ steps.ver.outputs.version }}.apk"
+          APKSIGNER="$(find "${ANDROID_HOME:-$HOME/.android}" /usr/local/lib/android -name apksigner 2>/dev/null | sort | tail -1)"
+          test -n "$APKSIGNER" || { echo "::error::apksigner پیدا نشد"; exit 1; }
+          "$APKSIGNER" verify --print-certs "$APK"
+          "$APKSIGNER" verify --print-certs "$APK" | grep -qi "6861c238f1a5c54aaf87497cc02a5035f746dc302a367067df0e7c97e4528597" \
+            || { echo "::error::APK با کلید قفل‌شده امضا نشده — انتشار ممنوع"; exit 1; }
+
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: shahnameh-release-apk
-          path: build/app/outputs/flutter-apk/app-release.apk
+          name: shahnameh-v${{ steps.ver.outputs.version }}
+          path: شاهنامه-v${{ steps.ver.outputs.version }}.apk
 
       - name: Publish GitHub Release
         if: (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')) && github.event.inputs.publish_release != 'false'
@@ -352,7 +382,11 @@ jobs:
             - شاهنامه برای کودکان: قصه‌های شب با نثر روان، زمان مطالعه و پیام اخلاقی
             - اطلس جغرافیایی ایران بزرگ: لایه‌ها، مسیرهای حماسی و اتصال دقیق داستان‌ها
             - موتور صوتی مشترک، معنی بیت‌به‌بیت و واژه‌نامه جامع
-          files: build/app/outputs/flutter-apk/app-release.apk
+
+            **نصب:** فایل `شاهنامه-v${{ steps.ver.outputs.version }}.apk` را دانلود و باز کنید.
+            اگر نسخهٔ نصب‌شدهٔ روی گوشی مربوط به قبل از ۲۱ دسامبر است، یک بار حذفش کنید و بعد نصب کنید؛
+            بعد از آن همهٔ آپدیت‌ها مستقیم روی نسخهٔ قبلی نصب می‌شوند.
+          files: شاهنامه-v${{ steps.ver.outputs.version }}.apk
           make_latest: true
 
       # ---------- ساخت نسخهٔ وب (PWA) فقط هنگام انتشار تأییدشده ----------
