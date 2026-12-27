@@ -45,6 +45,15 @@
     {{flutter_js}}
     {{flutter_build_config}}
 
+    // سرویس‌ورکر: کشِ نسخه‌محور برای بازدیدهای بعدی فوری (assetها از کش،
+    // صفحهٔ اصلی و updates.json همیشه از شبکه). خطا در ثبت، بی‌صدا نادیده
+    // گرفته می‌شود تا وب بدون SW هم همان‌طور کار کند.
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('sw.js').catch(function () {});
+      });
+    }
+
     // کانواس‌کیت به‌صورت لوکال از همین سایت سرو می‌شود؛
     // در ایران CDN گوگل همیشه در دسترس نیست و PWA باید بدون آن هم بالا بیاید.
     _flutter.loader.load({
