@@ -870,7 +870,7 @@ class PeriodPickerScreen extends StatelessWidget {
 // ---------------------------------------------------------------------------
 const String kAllCategoriesLabel = 'همه';
 
-/// مقادیر فیلتر دسته: «همه» + کلیدهای لاتین چهار دسته (heroes/gods/demons/beasts).
+/// مقادیر فیلتر دسته: «همه» + کلیدهای لاتین دسته‌ها (۸ دستهٔ دانشنامه).
 /// هشدار مهم: مقدار چیپ باید «کلید» باشد تا با categoryKeyِ شخصیت‌ها مقایسه شود؛
 /// برچسب فارسی فقط برای نمایش است. باگ پیشین همین بود: چیپ برچسب فارسی
 /// («پهلوانان و شهریاران») را به فیلتر می‌فرستاد و مقایسه با «heroes» هرگز
@@ -893,6 +893,14 @@ List<Widget> categoryFilterChips({
         return Icons.whatshot;
       case 'beasts':
         return Icons.pets;
+      case 'enemies':
+        return Icons.flag;
+      case 'women':
+        return Icons.female;
+      case 'wise':
+        return Icons.psychology;
+      case 'mythical':
+        return Icons.castle;
       default:
         return Icons.category;
     }
@@ -953,6 +961,14 @@ List<CharacterInfo> sortCharactersByCategory(List<CharacterInfo> list) {
         return 2;
       case 'beasts':
         return 3;
+      case 'enemies':
+        return 4;
+      case 'women':
+        return 5;
+      case 'wise':
+        return 6;
+      case 'mythical':
+        return 7;
       default:
         return 9;
     }

@@ -4794,8 +4794,11 @@ class _EncyclopediaScreenState extends State<EncyclopediaScreen>
         .map((id) => ids[id]?.name ?? d?.byId(id)?.name)
         .whereType<String>()
         .toList();
-    final mother = m.mother != null
-        ? (ids[m.mother]?.name ?? d?.byId(m.mother)?.name)
+    // mother فیلد nullable است؛ برای promoteشدن در جریان null-safety
+    // باید در متغیر محلی گرفته شود (فیلد کلاس promote نمی‌شود).
+    final String? motherId = m.mother;
+    final mother = motherId != null
+        ? (ids[motherId]?.name ?? d?.byId(motherId)?.name)
         : null;
     final outerKids = m.children
         .where((id) => !ids.containsKey(id))
