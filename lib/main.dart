@@ -433,6 +433,121 @@ class CharacterVerseSearch {
 }
 
 // ---------------------------------------------------------------------------
+// شجره‌نامهٔ درختی — دادهٔ assets/genealogy.json (دانشنامهٔ پژوهشی v1.2)
+// ۷ دودمان، ۱۰۴ عضو با پیوند پدر/مادر/همسر/فرزند و شمار ذکرِ هر عضو.
+// همهٔ شناسه‌ها از پیش به شناسه‌های characters.json نگاشت شده‌اند.
+// ---------------------------------------------------------------------------
+class GenealogyMember {
+  final String id;
+  final String name;
+  final String roleCat; // شاه / پهلوان / بانو / دشمن / اسطوره — مبنای رنگ
+  final String roleText; // نقش دقیق پژوهشی (مثل «نخستین پادشاه جهان»)
+  final String? father;
+  final String? mother;
+  final List<String> spouses;
+  final List<String> children;
+  final String notes;
+  final int mentionCount;
+  final int poemCount;
+
+  const GenealogyMember({
+    required this.id,
+    required this.name,
+    required this.roleCat,
+    required this.roleText,
+    this.father,
+    this.mother,
+    this.spouses = const [],
+    this.children = const [],
+    this.notes = '',
+    this.mentionCount = 0,
+    this.poemCount = 0,
+  });
+
+  factory GenealogyMember.fromJson(Map<String, dynamic> j) {
+    List<String> strList(String key) =>
+        ((j[key] as List?) ?? const []).map((e) => e.toString()).toList();
+    return GenealogyMember(
+      id: j['id']?.toString() ?? '',
+      name: j['name']?.toString() ?? '',
+      roleCat: j['roleCat']?.toString() ?? 'اسطوره',
+      roleText: j['roleText']?.toString() ?? '',
+      father: j['father']?.toString(),
+      mother: j['mother']?.toString(),
+      spouses: strList('spouses'),
+      children: strList('children'),
+      notes: j['notes']?.toString() ?? '',
+      mentionCount: (j['mentionCount'] as num?)?.toInt() ?? 0,
+      poemCount: (j['poemCount'] as num?)?.toInt() ?? 0,
+    );
+  }
+}
+
+class DynastyInfo {
+  final String id;
+  final String title;
+  final String era;
+  final String description;
+  final List<GenealogyMember> members;
+
+  const DynastyInfo({
+    required this.id,
+    required this.title,
+    this.era = '',
+    this.description = '',
+    this.members = const [],
+  });
+
+  factory DynastyInfo.fromJson(Map<String, dynamic> j) =>
+      DynastyInfo(
+        id: j['id']?.toString() ?? '',
+        title: j['title']?.toString() ?? '',
+        era: j['era']?.toString() ?? '',
+        description: j['description']?.toString() ?? '',
+        members: ((j['members'] as List?) ?? const [])
+            .whereType<Map>()
+            .map((e) => GenealogyMember.fromJson(Map<String, dynamic>.from(e)))
+            .toList(),
+      );
+}
+
+class GenealogyData {
+  final List<DynastyInfo> dynasties;
+
+  const GenealogyData({required this.dynasties});
+
+  factory GenealogyData.fromJsonMap(Map<String, dynamic> raw) =>
+      GenealogyData(
+        dynasties: ((raw['dynasties'] as List?) ?? const [])
+            .whereType<Map>()
+            .map((e) => DynastyInfo.fromJson(Map<String, dynamic>.from(e)))
+            .toList(),
+      );
+
+  static Future<GenealogyData> load() async {
+    final str = await rootBundle.loadString('assets/genealogy.json');
+    final raw = json.decode(str) as Map<String, dynamic>;
+    return GenealogyData.fromJsonMap(raw);
+  }
+}
+
+/// رنگ هویتی هر نقش در شجره‌نامه — ثابت در هر سه تم تا خوانا بماند.
+Color genealogyRoleColor(String roleCat) {
+  switch (roleCat) {
+    case 'شاه':
+      return const Color(0xFFD97706); // کهربایی
+    case 'پهلوان':
+      return const Color(0xFF0E7490); // فیروزه‌ای
+    case 'بانو':
+      return const Color(0xFFDB2777); // سرخابی
+    case 'دشمن':
+      return const Color(0xFFDC2626); // سرخ
+    default:
+      return const Color(0xFF7C3AED); // بنفش — اسطوره و دیگران
+  }
+}
+
+// ---------------------------------------------------------------------------
 // ابزارها
 // ---------------------------------------------------------------------------
 const Map<String, String> _faDigits = {
@@ -4058,6 +4173,63 @@ class _AudioBarState extends State<_AudioBar>
 // ---------------------------------------------------------------------------
 // دانشنامه شخصیت‌ها و داستان‌ها
 // ---------------------------------------------------------------------------
+/// نقاش خطوط راهنمای درخت شجره (راست‌چین): خط عمودیِ نیاها + آرنجِ اتصال به والد.
+class _TreeGuidesPainter extends CustomPainter {
+  final int depth;
+  final bool last;
+  final List<bool> anc;
+  final Color color;
+
+  _TreeGuidesPainter({
+    required this.depth,
+    required this.last,
+    required this.anc,
+    required this.color,
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (depth <= 0) return;
+    final p = Paint()
+      ..color = color
+      ..strokeWidth = 1.6
+      ..strokeCap = StrokeCap.round;
+    const double elbowY = 26.0;
+    const double col = 18.0;
+    double xAt(int level) => size.width - 10.0 - level * col;
+    // خطوط تمام‌قدِ سطوح نیایی (تا وقتی آن نیا شاخهٔ بعدی دارد)
+    for (int i = 0; i <= depth - 2; i++) {
+      if (i < anc.length && anc[i]) {
+        canvas.drawLine(Offset(xAt(i), 0), Offset(xAt(i), size.height), p);
+      }
+    }
+    // آرنج: از خط والد پایین می‌آید، افقی به کارت می‌رسد و اگر آخرین
+    // فرزند نباشد، برای خواهر-برادرهای بعدی ادامه می‌یابد.
+    final px = xAt(depth - 1);
+    canvas.drawLine(Offset(px, 0), Offset(px, elbowY), p);
+    canvas.drawLine(
+        Offset(px, elbowY), Offset(size.width - depth * col + 2, elbowY), p);
+    if (!last) {
+      canvas.drawLine(Offset(px, elbowY), Offset(px, size.height), p);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _TreeGuidesPainter old) =>
+      old.depth != depth ||
+      old.last != last ||
+      old.color != color ||
+      !_listEq(old.anc, anc);
+
+  static bool _listEq(List<bool> a, List<bool> b) {
+    if (a.length != b.length) return false;
+    for (int i = 0; i < a.length; i++) {
+      if (a[i] != b[i]) return false;
+    }
+    return true;
+  }
+}
+
 class EncyclopediaScreen extends StatefulWidget {
   final List<StorySection> stories;
   final void Function(StorySection story) onOpenStory;
@@ -4087,6 +4259,10 @@ class _EncyclopediaScreenState extends State<EncyclopediaScreen>
   late final TabController _tabs = TabController(length: 4, vsync: this);
   EncyclopediaData? _data;
   bool _loadFailed = false;
+  GenealogyData? _gene;
+  bool _geneFailed = false;
+  int _dynIdx = 0; // دودمان فعال در تب شجره‌نامه
+  final Set<String> _collapsed = {}; // اعضایی که زیرشاخه‌شان بسته شده
   String _query = '';
   String _roleFilter = 'همه';
   String _catFilter = kAllCategoriesLabel; // دستهٔ فعال دانشنامه
@@ -4115,6 +4291,11 @@ class _EncyclopediaScreenState extends State<EncyclopediaScreen>
     }).catchError((Object _) {
       // داده نبود یا خراب بود؟ اسپینر بی‌پایان نه — پیام تلاش مجدد.
       if (mounted) setState(() => _loadFailed = true);
+    });
+    GenealogyData.load().then((g) {
+      if (mounted) setState(() => _gene = g);
+    }).catchError((Object _) {
+      if (mounted) setState(() => _geneFailed = true);
     });
   }
 
@@ -4341,118 +4522,449 @@ class _EncyclopediaScreenState extends State<EncyclopediaScreen>
     );
   }
 
+  // ───────────────── تب شجره‌نامه — نسخهٔ درختی پیشرفته (دانشنامهٔ v1.2) ─────────────────
+  //
+  // هر دودمان یک درخت واقعی است: خطوط راهنمای اتصال، رنگ هویتی هر نقش،
+  // نشانِ شمار ذکرِ بیت، چیپ همسر/مادر/فرزندِ دودمان دیگر، یادداشت پژوهشی
+  // و بازوبستن شاخه‌ها. ضربه روی هر نود، صفحهٔ کامل شخصیت را باز می‌کند.
+
+  static const double _kTreeCol = 18.0; // عرض هر ستون تورفتگی درخت
+
   Widget _buildFamilies() {
-    final d = _data;
-    if (d == null) return const SizedBox.shrink();
-    if (d.families.isEmpty) {
+    final g = _gene;
+    if (g == null) {
+      return Center(
+        child: _geneFailed
+            ? Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Text('بارگذاری شجره‌نامه ناموفق بود',
+                      style: TextStyle(color: Colors.grey)),
+                  const SizedBox(height: 10),
+                  TextButton.icon(
+                    onPressed: _load,
+                    icon: const Icon(Icons.refresh),
+                    label: const Text('تلاش مجدد'),
+                  ),
+                ],
+              )
+            : const CircularProgressIndicator(color: Colors.amberAccent),
+      );
+    }
+    if (g.dynasties.isEmpty) {
       return const Center(
           child: Text('شجره‌نامه‌ای ثبت نشده است',
               style: TextStyle(color: Colors.grey)));
     }
-    return ListView(
-      padding: const EdgeInsets.all(14),
-      children: d.families
-          .map((f) => Card(
-                elevation: 1.5,
-                margin: const EdgeInsets.only(bottom: 12),
-                shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12)),
-                child: Padding(
-                  padding: const EdgeInsets.all(14),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(f.name,
-                          style: const TextStyle(
-                              fontWeight: FontWeight.bold, fontSize: 15)),
-                      const SizedBox(height: 6),
-                      Text(f.desc,
-                          style: const TextStyle(
-                              fontSize: 12.5, height: 1.7,
-                              color: Colors.grey)),
-                      const Divider(height: 20),
-                      _familyTree(f, d),
-                    ],
+    final d = _data;
+    final dyn =
+        g.dynasties[_dynIdx.clamp(0, g.dynasties.length - 1).toInt()];
+    final totalMembers =
+        g.dynasties.fold<int>(0, (s, x) => s + x.members.length);
+    final totalMentions = g.dynasties.fold<int>(0,
+        (s, x) => s + x.members.fold<int>(0, (a, m) => a + m.mentionCount));
+    return Column(
+      children: [
+        SizedBox(
+          height: 46,
+          child: ListView(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+            children: [
+              for (int i = 0; i < g.dynasties.length; i++)
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  child: ChoiceChip(
+                    label: Text(
+                      g.dynasties[i].title,
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: i == _dynIdx
+                            ? FontWeight.bold
+                            : FontWeight.normal,
+                        color: i == _dynIdx
+                            ? Theme.of(context).colorScheme.primary
+                            : Theme.of(context)
+                                .colorScheme
+                                .onSurface
+                                .withValues(alpha: 0.72),
+                      ),
+                    ),
+                    selected: i == _dynIdx,
+                    showCheckmark: false,
+                    onSelected: (_) {
+                      if (mounted) {
+                        setState(() {
+                          _dynIdx = i;
+                          _collapsed.clear();
+                        });
+                      }
+                    },
                   ),
                 ),
-              ))
-          .toList(),
+            ],
+          ),
+        ),
+        Expanded(
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(14, 4, 14, 24),
+            children: [
+              _dynastyHeader(dyn),
+              ..._dynastyTree(dyn, d),
+              const SizedBox(height: 18),
+              Center(
+                child: Text(
+                  'شجره‌نامهٔ پژوهشی شاهنامه — ${toFa(totalMembers)} عضو در '
+                  '${toFa(g.dynasties.length)} دودمان • مجموع ${toFa(totalMentions)} ذکرِ بیت',
+                  style: TextStyle(
+                      fontSize: 11,
+                      color: Theme.of(context)
+                          .colorScheme
+                          .onSurface
+                          .withValues(alpha: 0.55)),
+                  textAlign: TextAlign.center,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 
-  Widget _familyTree(FamilyInfo fam, EncyclopediaData d) {
-    final members = fam.members
-        .map((id) => d.byId(id))
-        .whereType<CharacterInfo>()
-        .toList();
-    final childMap = <String, List<CharacterInfo>>{};
-    final roots = <CharacterInfo>[];
-    for (final c in members) {
-      final hasFatherInFamily =
-          c.father != null && members.any((m) => m.id == c.father);
-      if (hasFatherInFamily) {
-        childMap.putIfAbsent(c.father!, () => []).add(c);
+  Widget _dynastyHeader(DynastyInfo dyn) {
+    final idsInDyn = {for (final m in dyn.members) m.id};
+    final roots = dyn.members
+        .where((m) => m.father == null || !idsInDyn.contains(m.father))
+        .length;
+    final dynMentions =
+        dyn.members.fold<int>(0, (s, m) => s + m.mentionCount);
+    final accent = Theme.of(context).colorScheme.primary;
+    return Container(
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: accent.withValues(alpha: 0.06),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: accent.withValues(alpha: 0.2)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(dyn.title,
+                    style: const TextStyle(
+                        fontWeight: FontWeight.bold, fontSize: 16)),
+              ),
+              TextButton.icon(
+                onPressed: () {
+                  if (mounted) setState(() => _collapsed.clear());
+                },
+                icon: const Icon(Icons.unfold_more, size: 16),
+                label:
+                    const Text('بازکردن همه', style: TextStyle(fontSize: 11)),
+              ),
+              TextButton.icon(
+                onPressed: () {
+                  if (mounted) {
+                    setState(() =>
+                        _collapsed.addAll({for (final m in dyn.members) m.id}));
+                  }
+                },
+                icon: const Icon(Icons.unfold_less, size: 16),
+                label: const Text('بستن همه', style: TextStyle(fontSize: 11)),
+              ),
+            ],
+          ),
+          if (dyn.description.isNotEmpty)
+            Text(dyn.description,
+                style: TextStyle(
+                    fontSize: 12,
+                    height: 1.7,
+                    color: Theme.of(context)
+                        .colorScheme
+                        .onSurface
+                        .withValues(alpha: 0.75))),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 6,
+            runSpacing: 4,
+            children: [
+              _statPill('${toFa(dyn.members.length)} عضو'),
+              _statPill('${toFa(roots)} ریشه'),
+              _statPill('${toFa(dynMentions)} ذکر بیت'),
+              if (dyn.era.isNotEmpty) _statPill(dyn.era),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _statPill(String label) {
+    final accent = Theme.of(context).colorScheme.primary;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+      decoration: BoxDecoration(
+        color: accent.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Text(label,
+          style: TextStyle(
+              fontSize: 11, color: accent, fontWeight: FontWeight.w600)),
+    );
+  }
+
+  List<Widget> _dynastyTree(DynastyInfo dyn, EncyclopediaData? d) {
+    final ids = {for (final m in dyn.members) m.id: m};
+    final childMap = <String, List<GenealogyMember>>{};
+    final roots = <GenealogyMember>[];
+    for (final m in dyn.members) {
+      if (m.father != null && ids.containsKey(m.father)) {
+        childMap.putIfAbsent(m.father!, () => []).add(m);
       } else {
-        roots.add(c);
+        roots.add(m);
       }
     }
-
-    Widget node(CharacterInfo c, int depth) {
-      final kids = childMap[c.id] ?? const <CharacterInfo>[];
-      final spouses = c.spouses
-          .map((id) => d.byId(id)?.name)
-          .whereType<String>()
-          .toList();
-      return Padding(
-        padding: EdgeInsetsDirectional.only(start: depth * 18.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            InkWell(
-              borderRadius: BorderRadius.circular(8),
-              onTap: () => _openCharacter(c),
-              child: Padding(
-                padding:
-                    const EdgeInsets.symmetric(vertical: 4, horizontal: 4),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      depth == 0 ? Icons.account_circle : Icons.person,
-                      size: depth == 0 ? 20 : 16,
-                      color: Theme.of(context).colorScheme.primary,
-                    ),
-                    const SizedBox(width: 6),
-                    Flexible(
-                      child: Text(
-                        spouses.isEmpty
-                            ? c.name
-                            : '${c.name} (همسر: ${spouses.join('، ')})',
-                        style: TextStyle(
-                          fontSize: depth == 0 ? 14 : 13,
-                          fontWeight: depth == 0
-                              ? FontWeight.bold
-                              : FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            ...kids.map((k) => node(k, depth + 1)),
-          ],
-        ),
-      );
-    }
-
     if (roots.isEmpty) {
-      return const Text('—',
-          style: TextStyle(color: Colors.grey));
+      return [const Text('—', style: TextStyle(color: Colors.grey))];
     }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: roots.map((r) => node(r, 0)).toList(),
+    final out = <Widget>[];
+    for (int i = 0; i < roots.length; i++) {
+      _emitTreeNode(out, roots[i], 0, i == roots.length - 1, const <bool>[],
+          childMap, ids, d);
+    }
+    return out;
+  }
+
+  /// رندر بازگشتی نودها؛ anc[i] یعنی «نیای سطح i+1 شاخهٔ بعدی هم دارد»
+  /// و ستون راهنمای تمام‌قدِ همان سطح را می‌کشد.
+  void _emitTreeNode(
+      List<Widget> out,
+      GenealogyMember m,
+      int depth,
+      bool last,
+      List<bool> anc,
+      Map<String, List<GenealogyMember>> childMap,
+      Map<String, GenealogyMember> ids,
+      EncyclopediaData? d) {
+    out.add(_treeRow(m, depth, last, anc, ids, d));
+    if (_collapsed.contains(m.id)) return;
+    final kids = childMap[m.id] ?? const <GenealogyMember>[];
+    final childAnc = [...anc, !last];
+    for (int i = 0; i < kids.length; i++) {
+      _emitTreeNode(out, kids[i], depth + 1, i == kids.length - 1, childAnc,
+          childMap, ids, d);
+    }
+  }
+
+  Widget _treeRow(GenealogyMember m, int depth, bool last, List<bool> anc,
+      Map<String, GenealogyMember> ids, EncyclopediaData? d) {
+    final lineColor =
+        Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.22);
+    final card =
+        _treeNodeCard(m, ids, d, isRoot: depth == 0);
+    if (depth == 0) return card;
+    return Stack(
+      children: [
+        Positioned.fill(
+          child: CustomPaint(
+            painter: _TreeGuidesPainter(
+                depth: depth, last: last, anc: anc, color: lineColor),
+          ),
+        ),
+        Padding(
+          padding: EdgeInsetsDirectional.only(start: depth * _kTreeCol),
+          child: card,
+        ),
+      ],
+    );
+  }
+
+  Widget _treeNodeCard(GenealogyMember m, Map<String, GenealogyMember> ids,
+      EncyclopediaData? d,
+      {required bool isRoot}) {
+    final c = genealogyRoleColor(m.roleCat);
+    final hasKids = ids.values.any((x) => x.father == m.id);
+    final collapsed = _collapsed.contains(m.id);
+    final target = d?.byId(m.id);
+    final spouses = m.spouses
+        .map((id) => ids[id]?.name ?? d?.byId(id)?.name)
+        .whereType<String>()
+        .toList();
+    final mother = m.mother != null
+        ? (ids[m.mother]?.name ?? d?.byId(m.mother)?.name)
+        : null;
+    final outerKids = m.children
+        .where((id) => !ids.containsKey(id))
+        .map((id) => d?.byId(id)?.name)
+        .whereType<String>()
+        .toList();
+    final onSurface = Theme.of(context).colorScheme.onSurface;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 2),
+      child: Container(
+        decoration: BoxDecoration(
+          color: c.withValues(alpha: 0.07),
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(color: c.withValues(alpha: 0.38)),
+        ),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(10),
+          onTap: target != null ? () => _openCharacter(target) : null,
+          child: Padding(
+            padding:
+                const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                CircleAvatar(
+                  radius: 13,
+                  backgroundColor: c.withValues(alpha: 0.16),
+                  child: Text(
+                    m.name.substring(0, 1),
+                    style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                        color: c),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Flexible(
+                            child: Text(
+                              m.name,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                  fontSize: 13.5,
+                                  fontWeight: FontWeight.bold,
+                                  color: c),
+                            ),
+                          ),
+                          if (hasKids)
+                            InkWell(
+                              onTap: () {
+                                if (mounted) {
+                                  setState(() {
+                                    if (collapsed) {
+                                      _collapsed.remove(m.id);
+                                    } else {
+                                      _collapsed.add(m.id);
+                                    }
+                                  });
+                                }
+                              },
+                              child: Padding(
+                                padding: const EdgeInsets.all(2),
+                                child: Icon(
+                                  collapsed
+                                      ? Icons.expand_more
+                                      : Icons.expand_less,
+                                  size: 18,
+                                  color: onSurface.withValues(alpha: 0.6),
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                      if (m.roleText.isNotEmpty && m.roleText != m.roleCat)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 1),
+                          child: Text(
+                            m.roleText,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                                fontSize: 11,
+                                color: onSurface.withValues(alpha: 0.6)),
+                          ),
+                        ),
+                      if (m.notes.isNotEmpty)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 2),
+                          child: Text(
+                            m.notes,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                                fontSize: 10.5,
+                                height: 1.5,
+                                fontStyle: FontStyle.italic,
+                                color: onSurface.withValues(alpha: 0.5)),
+                          ),
+                        ),
+                      if (m.mentionCount > 0 ||
+                          spouses.isNotEmpty ||
+                          mother != null ||
+                          outerKids.isNotEmpty)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 4),
+                          child: Wrap(
+                            spacing: 5,
+                            runSpacing: 3,
+                            children: [
+                              if (m.mentionCount > 0)
+                                _miniPill(
+                                    '${toFa(m.mentionCount)} ذکر در ${toFa(m.poemCount)} شعر',
+                                    c,
+                                    icon: Icons.auto_stories),
+                              if (mother != null)
+                                _miniPill('مادر: $mother',
+                                    const Color(0xFF7C3AED),
+                                    icon: Icons.female),
+                              for (final sname in spouses.take(3))
+                                _miniPill('همسر: $sname',
+                                    const Color(0xFFDB2777),
+                                    icon: Icons.favorite_border),
+                              for (final kname in outerKids.take(3))
+                                _miniPill('فرزند: $kname',
+                                    const Color(0xFF0E7490),
+                                    icon: Icons.child_care),
+                              if (outerKids.length > 3)
+                                _miniPill('+${toFa(outerKids.length - 3)}',
+                                    const Color(0xFF0E7490)),
+                            ],
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _miniPill(String label, Color color, {IconData? icon}) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: color.withValues(alpha: 0.35)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (icon != null) ...[
+            Icon(icon, size: 11, color: color),
+            const SizedBox(width: 3),
+          ],
+          Text(label,
+              style: TextStyle(
+                  fontSize: 10, color: color, fontWeight: FontWeight.w600)),
+        ],
+      ),
     );
   }
 
