@@ -1,0 +1,1671 @@
+{
+  "meta": {
+    "version": "1.2.0",
+    "source": "شاهنامه — دانشنامهٔ پژوهشی",
+    "appData": "characters.json v1.2"
+  },
+  "dynasties": [
+    {
+      "id": "pishdadian",
+      "title": "دودمان پیشدادیان",
+      "era": "دوره اسطوره‌ای",
+      "description": "نخستین پادشاهان جهان در شاهنامه از کیومرث تا گرشاسپ که بنیادهای تمدن بشری را نهادند.",
+      "members": [
+        {
+          "id": "keyumars",
+          "name": "کیومرث",
+          "roleCat": "شاه",
+          "roleText": "نخستین پادشاه جهان",
+          "father": null,
+          "mother": null,
+          "spouses": [],
+          "children": [
+            "siamak"
+          ],
+          "notes": "بنیان‌گذار پادشاهی در جهان؛ سی سال پادشاهی کرد.",
+          "mentionCount": 15,
+          "poemCount": 9
+        },
+        {
+          "id": "siamak",
+          "name": "سیامک",
+          "roleCat": "اسطوره",
+          "roleText": "پسر کیومرث",
+          "father": "keyumars",
+          "mother": null,
+          "spouses": [],
+          "children": [
+            "hushang"
+          ],
+          "notes": "به دست خزروان دیو (پسر اهریمن) کشته شد.",
+          "mentionCount": 11,
+          "poemCount": 4
+        },
+        {
+          "id": "hushang",
+          "name": "هوشنگ",
+          "roleCat": "شاه",
+          "roleText": "دومین شاه پیشدادی",
+          "father": "siamak",
+          "mother": null,
+          "spouses": [],
+          "children": [
+            "tahmuras"
+          ],
+          "notes": "کاشف آتش و جشن سده و بنیان‌گذار آهنگری و کشاورزی.",
+          "mentionCount": 27,
+          "poemCount": 20
+        },
+        {
+          "id": "tahmuras",
+          "name": "تهمورث دیوبند",
+          "roleCat": "شاه",
+          "roleText": "سومین شاه پیشدادی (دیوبند)",
+          "father": "hushang",
+          "mother": null,
+          "spouses": [],
+          "children": [
+            "jamshid"
+          ],
+          "notes": "دیوان را به بند کشید و خط و نوشتن را از آنان آموخت.",
+          "mentionCount": 15,
+          "poemCount": 12
+        },
+        {
+          "id": "jamshid",
+          "name": "جمشید",
+          "roleCat": "شاه",
+          "roleText": "چهارمین شاه پیشدادی",
+          "father": "tahmuras",
+          "mother": null,
+          "spouses": [],
+          "children": [
+            "shahrnaz",
+            "arnavaz"
+          ],
+          "notes": "بنیان‌گذار نوروز و طبقات اجتماعی؛ پس از ادعای خدایی به دست ضحاک اره شد.",
+          "mentionCount": 43,
+          "poemCount": 30
+        },
+        {
+          "id": "shahrnaz",
+          "name": "شهرناز",
+          "roleCat": "بانو",
+          "roleText": "دختر جمشید",
+          "father": "jamshid",
+          "mother": null,
+          "spouses": [
+            "zahhak",
+            "fereydun"
+          ],
+          "children": [
+            "salm",
+            "tur"
+          ],
+          "notes": "همسر اسیر ضحاک و سپس همسر فریدون و مادر سلم و تور.",
+          "mentionCount": 5,
+          "poemCount": 4
+        },
+        {
+          "id": "arnavaz",
+          "name": "ارنواز",
+          "roleCat": "بانو",
+          "roleText": "دختر جمشید",
+          "father": "jamshid",
+          "mother": null,
+          "spouses": [
+            "zahhak",
+            "fereydun"
+          ],
+          "children": [
+            "iraj"
+          ],
+          "notes": "همسر فریدون و مادر ایرج.",
+          "mentionCount": 8,
+          "poemCount": 5
+        },
+        {
+          "id": "abtin",
+          "name": "آبتین",
+          "roleCat": "پهلوان",
+          "roleText": "پدر فریدون (از تخمه جمشید)",
+          "father": null,
+          "mother": null,
+          "spouses": [
+            "faranak"
+          ],
+          "children": [
+            "fereydun"
+          ],
+          "notes": "به دست ماموران ضحاک گرفتار و کشته شد.",
+          "mentionCount": 6,
+          "poemCount": 5
+        },
+        {
+          "id": "faranak",
+          "name": "فرانک",
+          "roleCat": "بانو",
+          "roleText": "مادر فریدون",
+          "father": null,
+          "mother": null,
+          "spouses": [
+            "abtin"
+          ],
+          "children": [
+            "fereydun"
+          ],
+          "notes": "فریدون را در مرغزار پرمایه و البرزکوه از گزند ضحاک پنهان کرد.",
+          "mentionCount": 5,
+          "poemCount": 5
+        },
+        {
+          "id": "fereydun",
+          "name": "فریدون",
+          "roleCat": "شاه",
+          "roleText": "ششمین شاه پیشدادی",
+          "father": "abtin",
+          "mother": "faranak",
+          "spouses": [
+            "shahrnaz",
+            "arnavaz"
+          ],
+          "children": [
+            "salm",
+            "tur",
+            "iraj"
+          ],
+          "notes": "ضحاک را در دماوند در بند کرد و جهان را میان سه پسرش بخش کرد.",
+          "mentionCount": 265,
+          "poemCount": 116
+        },
+        {
+          "id": "salm",
+          "name": "سلم",
+          "roleCat": "دشمن",
+          "roleText": "پسر بزرگ فریدون (شاه روم و خاور)",
+          "father": "fereydun",
+          "mother": "shahrnaz",
+          "spouses": [
+            "arezu_yemen"
+          ],
+          "children": [],
+          "notes": "به همراه تور، برادر کوچک‌ترشان ایرج را کشتند و سرانجام به دست منوچهر کشته شد.",
+          "mentionCount": 48,
+          "poemCount": 34
+        },
+        {
+          "id": "tur",
+          "name": "تور",
+          "roleCat": "دشمن",
+          "roleText": "پسر دوم فریدون (شاه توران و چین)",
+          "father": "fereydun",
+          "mother": "shahrnaz",
+          "spouses": [
+            "mah_azadeh"
+          ],
+          "children": [
+            "zadsham"
+          ],
+          "notes": "نیای شاهان توران؛ ایرج را کشت و به دست منوچهر کشته شد.",
+          "mentionCount": 90,
+          "poemCount": 62
+        },
+        {
+          "id": "iraj",
+          "name": "ایرج",
+          "roleCat": "اسطوره",
+          "roleText": "پسر کوچک فریدون (شاه ایران)",
+          "father": "fereydun",
+          "mother": "arnavaz",
+          "spouses": [
+            "sahi_yemen",
+            "mah_afarid"
+          ],
+          "children": [
+            "manuchehr_mother"
+          ],
+          "notes": "به دست برادرانش سلم و تور کشته شد و کین‌خواهی او آغاز جنگ‌های ایران و توران شد.",
+          "mentionCount": 63,
+          "poemCount": 34
+        },
+        {
+          "id": "mah_afarid",
+          "name": "ماه‌آفرید",
+          "roleCat": "پهلوان",
+          "roleText": "همسر ایرج",
+          "father": null,
+          "mother": null,
+          "spouses": [
+            "iraj"
+          ],
+          "children": [
+            "manuchehr_mother"
+          ],
+          "notes": "دختری که پس از مرگ ایرج از او دختری به دنیا آمد.",
+          "mentionCount": 0,
+          "poemCount": 0
+        },
+        {
+          "id": "pashang_iran",
+          "name": "پشنگ (داماد ایرج)",
+          "roleCat": "پهلوان",
+          "roleText": "نوه فریدون / پدر منوچهر",
+          "father": null,
+          "mother": null,
+          "spouses": [
+            "manuchehr_mother"
+          ],
+          "children": [
+            "manuchehr"
+          ],
+          "notes": "نوهٔ فریدون و شوهر دختر ایرج.",
+          "mentionCount": 45,
+          "poemCount": 24
+        },
+        {
+          "id": "manuchehr",
+          "name": "منوچهر",
+          "roleCat": "شاه",
+          "roleText": "هفتمین شاه پیشدادی",
+          "father": "pashang_iran",
+          "mother": "manuchehr_mother",
+          "spouses": [],
+          "children": [
+            "nozar"
+          ],
+          "notes": "کین ایرج را از سلم و تور ستاند.",
+          "mentionCount": 94,
+          "poemCount": 50
+        },
+        {
+          "id": "nozar",
+          "name": "نوذر",
+          "roleCat": "شاه",
+          "roleText": "هشتمین شاه پیشدادی",
+          "father": "manuchehr",
+          "mother": null,
+          "spouses": [],
+          "children": [
+            "tus",
+            "gostaham_nowzar"
+          ],
+          "notes": "به دست افراسیاب اسیر و کشته شد.",
+          "mentionCount": 99,
+          "poemCount": 50
+        },
+        {
+          "id": "tus",
+          "name": "طوس",
+          "roleCat": "پهلوان",
+          "roleText": "سپهسالار ایران / پسر نوذر",
+          "father": "nozar",
+          "mother": null,
+          "spouses": [],
+          "children": [
+            "zarivan"
+          ],
+          "notes": "به‌سبب تندخویی از پادشاهی کنار گذاشته شد اما سپهسالار کی‌کاووس و کیخسرو ماند.",
+          "mentionCount": 322,
+          "poemCount": 113
+        },
+        {
+          "id": "gostaham_nowzar",
+          "name": "گستهم (پسر نوذر)",
+          "roleCat": "پهلوان",
+          "roleText": "شاهزاده پیشدادی",
+          "father": "nozar",
+          "mother": null,
+          "spouses": [],
+          "children": [],
+          "notes": "برادر توس.",
+          "mentionCount": 177,
+          "poemCount": 73
+        },
+        {
+          "id": "zarivan",
+          "name": "زریوان",
+          "roleCat": "پهلوان",
+          "roleText": "پسر توس",
+          "father": "tus",
+          "mother": null,
+          "spouses": [],
+          "children": [],
+          "notes": "در نبرد با تورانیان کشته شد.",
+          "mentionCount": 0,
+          "poemCount": 0
+        },
+        {
+          "id": "zav",
+          "name": "زوطهماسپ",
+          "roleCat": "شاه",
+          "roleText": "نهمین شاه پیشدادی",
+          "father": null,
+          "mother": null,
+          "spouses": [],
+          "children": [
+            "garshasp_king"
+          ],
+          "notes": "پیرمردی از تخمه فریدون که پس از نوذر بر تخت نشست.",
+          "mentionCount": 1,
+          "poemCount": 1
+        },
+        {
+          "id": "garshasp_king",
+          "name": "گرشاسپ (شاه پیشدادی)",
+          "roleCat": "شاه",
+          "roleText": "دهمین و آخرین شاه پیشدادی",
+          "father": "zav",
+          "mother": null,
+          "spouses": [],
+          "children": [],
+          "notes": "با مرگ او دودمان پیشدادیان به پایان رسید.",
+          "mentionCount": 9,
+          "poemCount": 7
+        }
+      ]
+    },
+    {
+      "id": "zahhak_house",
+      "title": "خاندان ضحاک (تازی)",
+      "era": "دوره اسطوره‌ای",
+      "description": "دودمان تازیان و ماردوش که هزار سال بر ایران فرمان راندند.",
+      "members": [
+        {
+          "id": "mardas",
+          "name": "مرداس",
+          "roleCat": "پهلوان",
+          "roleText": "پدر ضحاک",
+          "father": null,
+          "mother": null,
+          "spouses": [],
+          "children": [
+            "zahhak"
+          ],
+          "notes": "پادشاه نیکوکار دشت نیزه‌وران که به دست پسرش ضحاک و به فریب ابلیس کشته شد.",
+          "mentionCount": 2,
+          "poemCount": 1
+        },
+        {
+          "id": "zahhak",
+          "name": "ضحاک",
+          "roleCat": "دشمن",
+          "roleText": "پنجمین شاه (غاصب)",
+          "father": "mardas",
+          "mother": null,
+          "spouses": [
+            "shahrnaz",
+            "arnavaz"
+          ],
+          "children": [],
+          "notes": "به دست کاوه و فریدون سرنگون و در کوه دماوند زندانی شد.",
+          "mentionCount": 99,
+          "poemCount": 44
+        },
+        {
+          "id": "kakuy",
+          "name": "کاکوی",
+          "roleCat": "پهلوان",
+          "roleText": "نوه ضحاک",
+          "father": null,
+          "mother": null,
+          "spouses": [],
+          "children": [],
+          "notes": "در نبرد با منوچهر به دست او کشته شد.",
+          "mentionCount": 0,
+          "poemCount": 0
+        }
+      ]
+    },
+    {
+      "id": "zabol_nariman",
+      "title": "دودمان زابل و خاندان نریمان (رستم)",
+      "era": "دوره پهلوانی",
+      "description": "جهان‌پهلوانان سیستان و زابلستان و پشتیبانان تاج و تخت ایران، همراه با پیوند خاندان مهراب کابلی.",
+      "members": [
+        {
+          "id": "garshasp_hero",
+          "name": "گرشاسپ پهلوان",
+          "roleCat": "پهلوان",
+          "roleText": "نیای خاندان زابل",
+          "father": null,
+          "mother": null,
+          "spouses": [],
+          "children": [
+            "nariman"
+          ],
+          "notes": "پهلوان بزرگ دوران فریدون.",
+          "mentionCount": 9,
+          "poemCount": 7
+        },
+        {
+          "id": "nariman",
+          "name": "نریمان",
+          "roleCat": "پهلوان",
+          "roleText": "پدر سام",
+          "father": "garshasp_hero",
+          "mother": null,
+          "spouses": [],
+          "children": [
+            "sam"
+          ],
+          "notes": "در نبرد دژ سپندکوه کشته شد.",
+          "mentionCount": 17,
+          "poemCount": 15
+        },
+        {
+          "id": "sam",
+          "name": "سام",
+          "roleCat": "پهلوان",
+          "roleText": "جهان‌پهلوان دوران منوچهر",
+          "father": "nariman",
+          "mother": null,
+          "spouses": [],
+          "children": [
+            "zal"
+          ],
+          "notes": "پسرش زال را به دلیل سپیدمویی در البرزکوه رها کرد و سپس پشیمان شد و او را بازگرداند.",
+          "mentionCount": 249,
+          "poemCount": 85
+        },
+        {
+          "id": "zal",
+          "name": "زال",
+          "roleCat": "پهلوان",
+          "roleText": "پهلوان بزرگ و پدر رستم",
+          "father": "sam",
+          "mother": null,
+          "spouses": [
+            "rudabeh"
+          ],
+          "children": [
+            "rostam",
+            "zavareh",
+            "shaghad"
+          ],
+          "notes": "پروردهٔ سیمرغ؛ با راهنمایی سیمرغ در زایمان رستم به کمک رودابه آمد.",
+          "mentionCount": 501,
+          "poemCount": 184
+        },
+        {
+          "id": "mehrab",
+          "name": "مهراب کابلی",
+          "roleCat": "شاه",
+          "roleText": "پادشاه کابل (از نژاد ضحاک)",
+          "father": null,
+          "mother": null,
+          "spouses": [
+            "sindokht"
+          ],
+          "children": [
+            "rudabeh"
+          ],
+          "notes": "پدر رودابه و پدربزرگ مادری رستم.",
+          "mentionCount": 64,
+          "poemCount": 22
+        },
+        {
+          "id": "sindokht",
+          "name": "سیندخت",
+          "roleCat": "بانو",
+          "roleText": "همسر مهراب و مادر رودابه",
+          "father": null,
+          "mother": null,
+          "spouses": [
+            "mehrab"
+          ],
+          "children": [
+            "rudabeh"
+          ],
+          "notes": "با درایت و خردمندی از حمله سام به کابل جلوگیری کرد.",
+          "mentionCount": 48,
+          "poemCount": 11
+        },
+        {
+          "id": "rudabeh",
+          "name": "رودابه",
+          "roleCat": "بانو",
+          "roleText": "همسر زال و مادر رستم",
+          "father": "mehrab",
+          "mother": "sindokht",
+          "spouses": [
+            "zal"
+          ],
+          "children": [
+            "rostam",
+            "zavareh"
+          ],
+          "notes": "دختر شاه کابل که دلباخته زال شد.",
+          "mentionCount": 46,
+          "poemCount": 19
+        },
+        {
+          "id": "rostam",
+          "name": "رستم",
+          "roleCat": "پهلوان",
+          "roleText": "جهان‌پهلوان ایران",
+          "father": "zal",
+          "mother": "rudabeh",
+          "spouses": [
+            "tahmineh"
+          ],
+          "children": [
+            "sohrab",
+            "faramarz",
+            "jahangir_rostam",
+            "banu_goshasp",
+            "zarbanu"
+          ],
+          "notes": "بزرگ‌ترین پهلوان شاهنامه؛ سرانجام با نیرنگ برادرش شغاد و شاه کابل در چاه کشته شد.",
+          "mentionCount": 1149,
+          "poemCount": 267
+        },
+        {
+          "id": "tahmineh",
+          "name": "تهمینه",
+          "roleCat": "بانو",
+          "roleText": "دختر شاه سمنگان / همسر رستم",
+          "father": null,
+          "mother": null,
+          "spouses": [
+            "rostam"
+          ],
+          "children": [
+            "sohrab"
+          ],
+          "notes": "مادر سهراب.",
+          "mentionCount": 3,
+          "poemCount": 2
+        },
+        {
+          "id": "sohrab",
+          "name": "سهراب",
+          "roleCat": "پهلوان",
+          "roleText": "پسر رستم و تهمینه",
+          "father": "rostam",
+          "mother": "tahmineh",
+          "spouses": [],
+          "children": [
+            "barzu"
+          ],
+          "notes": "به دست پدرش رستم در حالی که یکدیگر را نشناختند کشته شد.",
+          "mentionCount": 83,
+          "poemCount": 21
+        },
+        {
+          "id": "barzu",
+          "name": "برزو",
+          "roleCat": "پهلوان",
+          "roleText": "پسر سهراب و نوه رستم",
+          "father": "sohrab",
+          "mother": null,
+          "spouses": [],
+          "children": [],
+          "notes": "در روایات الحاقی و حماسی فرزند سهراب است.",
+          "mentionCount": 0,
+          "poemCount": 0
+        },
+        {
+          "id": "faramarz",
+          "name": "فرامرز",
+          "roleCat": "پهلوان",
+          "roleText": "پسر رستم",
+          "father": "rostam",
+          "mother": null,
+          "spouses": [],
+          "children": [],
+          "notes": "پهلوان دلیر زابل که کین رستم را از شاه کابل ستاند و سرانجام به دست بهمن کشته شد.",
+          "mentionCount": 60,
+          "poemCount": 21
+        },
+        {
+          "id": "banu_goshasp",
+          "name": "بانوگشسب",
+          "roleCat": "بانو",
+          "roleText": "دختر رستم",
+          "father": "rostam",
+          "mother": null,
+          "spouses": [
+            "giv"
+          ],
+          "children": [
+            "bijan"
+          ],
+          "notes": "بانوی جنگاور و همسر گیو.",
+          "mentionCount": 0,
+          "poemCount": 0
+        },
+        {
+          "id": "zavareh",
+          "name": "زواره",
+          "roleCat": "پهلوان",
+          "roleText": "برادر رستم",
+          "father": "zal",
+          "mother": "rudabeh",
+          "spouses": [],
+          "children": [],
+          "notes": "همراه همیشگی رستم که همراه او در چاه شغاد افتاد و کشته شد.",
+          "mentionCount": 68,
+          "poemCount": 36
+        },
+        {
+          "id": "shaghad",
+          "name": "شغاد",
+          "roleCat": "دشمن",
+          "roleText": "برادر ناتنی رستم",
+          "father": "zal",
+          "mother": null,
+          "spouses": [],
+          "children": [],
+          "notes": "با همدستی شاه کابل چاه‌های پر از نیزه کند و رستم را کشت؛ رستم پیش از مرگ او را به درخت دوخت.",
+          "mentionCount": 20,
+          "poemCount": 5
+        }
+      ]
+    },
+    {
+      "id": "kayanian",
+      "title": "دودمان کیانیان",
+      "era": "دوره پهلوانی و آغاز دوره تاریخی",
+      "description": "پادشاهان بزرگ ایران از کیقباد تا دارای داراب که دوره اوج نبردهای ایران و توران و ظهور زرتشت است.",
+      "members": [
+        {
+          "id": "kiqobad",
+          "name": "کیقباد",
+          "roleCat": "شاه",
+          "roleText": "نخستین شاه کیانی",
+          "father": null,
+          "mother": null,
+          "spouses": [],
+          "children": [
+            "kikavus",
+            "kay_pashin"
+          ],
+          "notes": "رستم او را از البرزکوه به تخت شاهی آورد.",
+          "mentionCount": 74,
+          "poemCount": 47
+        },
+        {
+          "id": "kikavus",
+          "name": "کی‌کاووس",
+          "roleCat": "شاه",
+          "roleText": "دومین شاه کیانی",
+          "father": "kiqobad",
+          "mother": null,
+          "spouses": [
+            "sudabeh"
+          ],
+          "children": [
+            "siavash",
+            "fariborz"
+          ],
+          "notes": "پادشاه بلندپرواز و تندخو؛ صد و پنجاه سال پادشاهی کرد.",
+          "mentionCount": 274,
+          "poemCount": 81
+        },
+        {
+          "id": "sudabeh",
+          "name": "سودابه",
+          "roleCat": "بانو",
+          "roleText": "دختر شاه هاماوران / همسر کاووس",
+          "father": null,
+          "mother": null,
+          "spouses": [
+            "kikavus"
+          ],
+          "children": [],
+          "notes": "نامادری سیاوش که با تهمت به او باعث آوارگی سیاوش و مرگش شد و به دست رستم کشته شد.",
+          "mentionCount": 68,
+          "poemCount": 8
+        },
+        {
+          "id": "fariborz",
+          "name": "فریبرز",
+          "roleCat": "پهلوان",
+          "roleText": "پسر کی‌کاووس",
+          "father": "kikavus",
+          "mother": null,
+          "spouses": [
+            "farangis"
+          ],
+          "children": [],
+          "notes": "پهلوان ایرانی و برادر سیاوش.",
+          "mentionCount": 90,
+          "poemCount": 40
+        },
+        {
+          "id": "siavash",
+          "name": "سیاوش",
+          "roleCat": "اسطوره",
+          "roleText": "پسر کی‌کاووس",
+          "father": "kikavus",
+          "mother": null,
+          "spouses": [
+            "jarireh",
+            "farangis"
+          ],
+          "children": [
+            "frood",
+            "kaykhosrow"
+          ],
+          "notes": "نماد پاکی و مظلومیت در شاهنامه؛ به توران پناه برد و به تحریک گرسیوز و دستور افراسیاب کشته شد.",
+          "mentionCount": 444,
+          "poemCount": 105
+        },
+        {
+          "id": "jarireh",
+          "name": "جریره",
+          "roleCat": "بانو",
+          "roleText": "دختر پیران ویسه / همسر اول سیاوش",
+          "father": "piran",
+          "mother": "golshahr",
+          "spouses": [
+            "siavash"
+          ],
+          "children": [
+            "frood"
+          ],
+          "notes": "مادر فرود؛ پس از کشته شدن فرود در دژ کلات خودکشی کرد.",
+          "mentionCount": 9,
+          "poemCount": 5
+        },
+        {
+          "id": "frood",
+          "name": "فرود",
+          "roleCat": "پهلوان",
+          "roleText": "پسر سیاوش و جریره",
+          "father": "siavash",
+          "mother": "jarireh",
+          "spouses": [],
+          "children": [],
+          "notes": "به دست سپاه ایران (توس و بیژن و رهام) در دژ کلات به اشتباه و لجاجت توس کشته شد.",
+          "mentionCount": 309,
+          "poemCount": 192
+        },
+        {
+          "id": "farangis",
+          "name": "فرنگیس",
+          "roleCat": "بانو",
+          "roleText": "دختر افراسیاب / همسر دوم سیاوش",
+          "father": "afrasiyab",
+          "mother": null,
+          "spouses": [
+            "siavash",
+            "fariborz"
+          ],
+          "children": [
+            "kaykhosrow"
+          ],
+          "notes": "مادر کیخسرو که با کمک پیران ویسه جان کیخسرو را نجات داد.",
+          "mentionCount": 51,
+          "poemCount": 11
+        },
+        {
+          "id": "kaykhosrow",
+          "name": "کیخسرو",
+          "roleCat": "شاه",
+          "roleText": "سومین شاه کیانی (شاه آرمانی)",
+          "father": "siavash",
+          "mother": "farangis",
+          "spouses": [],
+          "children": [],
+          "notes": "کین پدر را از افراسیاب گرفت و در پایان پادشاهی را به لهراسپ سپرد و در کوه ناپدید شد.",
+          "mentionCount": 159,
+          "poemCount": 91
+        },
+        {
+          "id": "kay_pashin",
+          "name": "کی‌پشین",
+          "roleCat": "پهلوان",
+          "roleText": "پسر کیقباد",
+          "father": "kiqobad",
+          "mother": null,
+          "spouses": [],
+          "children": [],
+          "notes": "نیای لهراسپ.",
+          "mentionCount": 0,
+          "poemCount": 0
+        },
+        {
+          "id": "lohrasp",
+          "name": "لهراسپ",
+          "roleCat": "شاه",
+          "roleText": "چهارمین شاه کیانی",
+          "father": null,
+          "mother": null,
+          "spouses": [],
+          "children": [
+            "goshtasp",
+            "zarir"
+          ],
+          "notes": "جانشین کیخسرو؛ در پیری گوشه‌نشینی گزید و به دست سپاه ارجاسب کشته شد.",
+          "mentionCount": 106,
+          "poemCount": 51
+        },
+        {
+          "id": "zarir",
+          "name": "زریر",
+          "roleCat": "پهلوان",
+          "roleText": "برادر گشتاسپ و سپهسالار ایران",
+          "father": "lohrasp",
+          "mother": null,
+          "spouses": [],
+          "children": [
+            "bastur"
+          ],
+          "notes": "در نبرد دینی با ارجاسب به دست بیدرفش کشته شد.",
+          "mentionCount": 75,
+          "poemCount": 34
+        },
+        {
+          "id": "bastur",
+          "name": "بستور (نستور)",
+          "roleCat": "پهلوان",
+          "roleText": "پسر زریر",
+          "father": "zarir",
+          "mother": null,
+          "spouses": [],
+          "children": [],
+          "notes": "نوجوانی که کین پدرش زریر را از بیدرفش گرفت.",
+          "mentionCount": 14,
+          "poemCount": 9
+        },
+        {
+          "id": "goshtasp",
+          "name": "گشتاسپ",
+          "roleCat": "شاه",
+          "roleText": "پنجمین شاه کیانی",
+          "father": "lohrasp",
+          "mother": null,
+          "spouses": [
+            "katayun"
+          ],
+          "children": [
+            "esfandiyar",
+            "pashutan",
+            "farshidvard_iran",
+            "homa_goshtasp",
+            "beh_afarid"
+          ],
+          "notes": "در زمان او زرتشت ظهور کرد؛ از ترس از دست دادن تخت، اسفندیار را به نبرد رستم فرستاد.",
+          "mentionCount": 224,
+          "poemCount": 73
+        },
+        {
+          "id": "katayun",
+          "name": "کتایون (ناهید)",
+          "roleCat": "بانو",
+          "roleText": "دختر قیصر روم / همسر گشتاسپ",
+          "father": null,
+          "mother": null,
+          "spouses": [
+            "goshtasp"
+          ],
+          "children": [
+            "esfandiyar",
+            "pashutan"
+          ],
+          "notes": "مادر اسفندیار و پشوتن.",
+          "mentionCount": 26,
+          "poemCount": 10
+        },
+        {
+          "id": "esfandiyar",
+          "name": "اسفندیار",
+          "roleCat": "پهلوان",
+          "roleText": "پسر گشتاسپ",
+          "father": "goshtasp",
+          "mother": "katayun",
+          "spouses": [],
+          "children": [
+            "bahman",
+            "mehrnush",
+            "nush_azar"
+          ],
+          "notes": "قهرمان هفت‌خان رویین‌تن که سرانجام با تیر گز رستم در چشمش کشته شد.",
+          "mentionCount": 278,
+          "poemCount": 82
+        },
+        {
+          "id": "pashutan",
+          "name": "پشوتن",
+          "roleCat": "اسطوره",
+          "roleText": "پسر گشتاسپ و برادر اسفندیار",
+          "father": "goshtasp",
+          "mother": "katayun",
+          "spouses": [],
+          "children": [],
+          "notes": "موبد و مشاور خردمند و جاودان.",
+          "mentionCount": 61,
+          "poemCount": 26
+        },
+        {
+          "id": "bahman",
+          "name": "بهمن (اردشیر)",
+          "roleCat": "شاه",
+          "roleText": "ششمین شاه کیانی",
+          "father": "esfandiyar",
+          "mother": null,
+          "spouses": [
+            "homay"
+          ],
+          "children": [
+            "darab",
+            "sasan",
+            "homay"
+          ],
+          "notes": "در نزد رستم پرورش یافت؛ پس از مرگ رستم به زابل حمله کرد و زال را زندانی و فرامرز را کشت.",
+          "mentionCount": 91,
+          "poemCount": 38
+        },
+        {
+          "id": "homay",
+          "name": "همای چهرزاد",
+          "roleCat": "بانو",
+          "roleText": "دختر و همسر بهمن / هفتمین شاه کیانی",
+          "father": "bahman",
+          "mother": null,
+          "spouses": [
+            "bahman"
+          ],
+          "children": [
+            "darab"
+          ],
+          "notes": "سی و دو سال پادشاهی کرد و پسرش داراب را در صندوقی به آب فرات سپرد.",
+          "mentionCount": 71,
+          "poemCount": 51
+        },
+        {
+          "id": "darab",
+          "name": "داراب",
+          "roleCat": "شاه",
+          "roleText": "هشتمین شاه کیانی",
+          "father": "bahman",
+          "mother": "homay",
+          "spouses": [],
+          "children": [
+            "alexander",
+            "dara"
+          ],
+          "notes": "پدر اسکندر (از ناهید دختر فیلقوس رومی) و دارا.",
+          "mentionCount": 38,
+          "poemCount": 14
+        },
+        {
+          "id": "dara",
+          "name": "دارا (دارای داراب)",
+          "roleCat": "شاه",
+          "roleText": "نهمین و آخرین شاه کیانی",
+          "father": "darab",
+          "mother": null,
+          "spouses": [],
+          "children": [
+            "rowshanak"
+          ],
+          "notes": "در جنگ با برادر ناتنی‌اش اسکندر شکست خورد و به دست دو وزیرش ماهیار و جانوسیار کشته شد.",
+          "mentionCount": 62,
+          "poemCount": 27
+        },
+        {
+          "id": "rowshanak",
+          "name": "روشنک",
+          "roleCat": "بانو",
+          "roleText": "دختر دارا",
+          "father": "dara",
+          "mother": null,
+          "spouses": [
+            "alexander"
+          ],
+          "children": [],
+          "notes": "به وصیت دارا به همسری اسکندر درآمد.",
+          "mentionCount": 0,
+          "poemCount": 0
+        }
+      ]
+    },
+    {
+      "id": "gudarzian",
+      "title": "خاندان گودرز (گودرزیان)",
+      "era": "دوره پهلوانی",
+      "description": "بزرگ‌ترین خاندان پهلوانی ایران از نسل کاوه آهنگر که هفتاد و هشت پهلوان آن‌ها در جنگ‌های ایران و توران جنگیدند.",
+      "members": [
+        {
+          "id": "kaveh",
+          "name": "کاوه آهنگر",
+          "roleCat": "پهلوان",
+          "roleText": "قیام‌کننده علیه ضحاک",
+          "father": null,
+          "mother": null,
+          "spouses": [],
+          "children": [
+            "qaren"
+          ],
+          "notes": "درفش کاویانی را برافراشت و فریدون را یاری داد.",
+          "mentionCount": 12,
+          "poemCount": 4
+        },
+        {
+          "id": "qaren",
+          "name": "قارن کاوگان",
+          "roleCat": "پهلوان",
+          "roleText": "پسر کاوه و سپهسالار منوچهر",
+          "father": "kaveh",
+          "mother": null,
+          "spouses": [],
+          "children": [
+            "keshvad"
+          ],
+          "notes": "در جنگ با سلم و تور و سپس افراسیاب دلیری‌های فراوان کرد.",
+          "mentionCount": 76,
+          "poemCount": 32
+        },
+        {
+          "id": "keshvad",
+          "name": "کشواد",
+          "roleCat": "پهلوان",
+          "roleText": "پسر قارن",
+          "father": "qaren",
+          "mother": null,
+          "spouses": [],
+          "children": [
+            "goudarz"
+          ],
+          "notes": "پدر گودرز.",
+          "mentionCount": 0,
+          "poemCount": 0
+        },
+        {
+          "id": "goudarz",
+          "name": "گودرز",
+          "roleCat": "پهلوان",
+          "roleText": "بزرگ خاندان گودرزیان",
+          "father": "keshvad",
+          "mother": null,
+          "spouses": [],
+          "children": [
+            "giv",
+            "rohham",
+            "bahram_gudarz",
+            "hojir",
+            "shidush",
+            "nastuh"
+          ],
+          "notes": "پیران ویسه را در جنگ دوازده‌رخ کشت.",
+          "mentionCount": 393,
+          "poemCount": 132
+        },
+        {
+          "id": "giv",
+          "name": "گیو",
+          "roleCat": "پهلوان",
+          "roleText": "پهلوان بزرگ ایران / پسر گودرز",
+          "father": "goudarz",
+          "mother": null,
+          "spouses": [
+            "banu_goshasp"
+          ],
+          "children": [
+            "bijan"
+          ],
+          "notes": "هفت سال در توران جستجو کرد و کیخسرو و فرنگیس را به ایران بازگرداند.",
+          "mentionCount": 454,
+          "poemCount": 121
+        },
+        {
+          "id": "bijan",
+          "name": "بیژن",
+          "roleCat": "پهلوان",
+          "roleText": "پسر گیو و بانوگشسب",
+          "father": "giv",
+          "mother": "banu_goshasp",
+          "spouses": [
+            "manijeh"
+          ],
+          "children": [],
+          "notes": "عاشق منیژه دختر افراسیاب شد و در چاه افتاد تا رستم او را نجات داد.",
+          "mentionCount": 318,
+          "poemCount": 69
+        },
+        {
+          "id": "rohham",
+          "name": "رهام",
+          "roleCat": "پهلوان",
+          "roleText": "پسر گودرز",
+          "father": "goudarz",
+          "mother": null,
+          "spouses": [],
+          "children": [],
+          "notes": "در جنگ دوازده‌رخ بارمان را کشت.",
+          "mentionCount": 85,
+          "poemCount": 43
+        },
+        {
+          "id": "bahram_gudarz",
+          "name": "بهرام (پسر گودرز)",
+          "roleCat": "پهلوان",
+          "roleText": "پهلوان ایرانی",
+          "father": "goudarz",
+          "mother": null,
+          "spouses": [],
+          "children": [],
+          "notes": "به دست تژاو در نبرد کشته شد.",
+          "mentionCount": 0,
+          "poemCount": 0
+        },
+        {
+          "id": "hojir",
+          "name": "هجیر",
+          "roleCat": "پهلوان",
+          "roleText": "پسر گودرز و دژبان دژ سپید",
+          "father": "goudarz",
+          "mother": null,
+          "spouses": [],
+          "children": [],
+          "notes": "اسیر سهراب شد و برای حفظ جان رستم، نام او را از سهراب پنهان کرد.",
+          "mentionCount": 43,
+          "poemCount": 13
+        },
+        {
+          "id": "shidush",
+          "name": "شیدوش",
+          "roleCat": "پهلوان",
+          "roleText": "پسر گودرز",
+          "father": "goudarz",
+          "mother": null,
+          "spouses": [],
+          "children": [],
+          "notes": "در جنگ دوازده‌رخ لهاک را شکست داد.",
+          "mentionCount": 0,
+          "poemCount": 0
+        },
+        {
+          "id": "nastuh",
+          "name": "نستوه",
+          "roleCat": "پهلوان",
+          "roleText": "پسر گودرز",
+          "father": "goudarz",
+          "mother": null,
+          "spouses": [],
+          "children": [],
+          "notes": "از پهلوانان نامدار سپاه کیخسرو.",
+          "mentionCount": 0,
+          "poemCount": 0
+        }
+      ]
+    },
+    {
+      "id": "turan_afrasiab",
+      "title": "دودمان توران و خاندان ویسه",
+      "era": "دوره پهلوانی",
+      "description": "پادشاهان و پهلوانان توران از نسل تور پسر فریدون که دشمنان اصلی ایران در عصر پهلوانی بودند.",
+      "members": [
+        {
+          "id": "zadsham",
+          "name": "زادشم",
+          "roleCat": "شاه",
+          "roleText": "شاه توران",
+          "father": "tur",
+          "mother": null,
+          "spouses": [],
+          "children": [
+            "pashang_turan",
+            "viseh"
+          ],
+          "notes": "پدر پشنگ و پدربزرگ افراسیاب.",
+          "mentionCount": 9,
+          "poemCount": 6
+        },
+        {
+          "id": "pashang_turan",
+          "name": "پشنگ (شاه توران)",
+          "roleCat": "پهلوان",
+          "roleText": "پدر افراسیاب",
+          "father": "zadsham",
+          "mother": null,
+          "spouses": [],
+          "children": [
+            "afrasiyab",
+            "garsivaz",
+            "aghrirath"
+          ],
+          "notes": "فرزندانش را به حمله به ایران در زمان ضعف نوذر برانگیخت.",
+          "mentionCount": 45,
+          "poemCount": 24
+        },
+        {
+          "id": "afrasiyab",
+          "name": "افراسیاب",
+          "roleCat": "دشمن",
+          "roleText": "شاه بزرگ توران",
+          "father": "pashang_turan",
+          "mother": null,
+          "spouses": [],
+          "children": [
+            "farangis",
+            "manijeh",
+            "shideh"
+          ],
+          "notes": "سیاوش را کشت و سرانجام در غار به دست هوم گرفتار و به دست کیخسرو کشته شد.",
+          "mentionCount": 439,
+          "poemCount": 150
+        },
+        {
+          "id": "garsivaz",
+          "name": "گرسویز",
+          "roleCat": "دشمن",
+          "roleText": "برادر افراسیاب",
+          "father": "pashang_turan",
+          "mother": null,
+          "spouses": [],
+          "children": [],
+          "notes": "با حسادت و سخن‌چینی باعث کشته شدن سیاوش شد.",
+          "mentionCount": 117,
+          "poemCount": 25
+        },
+        {
+          "id": "aghrirath",
+          "name": "اغریرث",
+          "roleCat": "دشمن",
+          "roleText": "برادر خردمند افراسیاب",
+          "father": "pashang_turan",
+          "mother": null,
+          "spouses": [],
+          "children": [],
+          "notes": "به اسیران ایرانی کمک کرد تا بگریزند و به دست برادرش افراسیاب کشته شد.",
+          "mentionCount": 21,
+          "poemCount": 12
+        },
+        {
+          "id": "shideh",
+          "name": "شیده (پشنگ)",
+          "roleCat": "دشمن",
+          "roleText": "پسر افراسیاب",
+          "father": "afrasiyab",
+          "mother": null,
+          "spouses": [],
+          "children": [],
+          "notes": "در نبرد تن‌به‌تن به دست کیخسرو کشته شد.",
+          "mentionCount": 176,
+          "poemCount": 106
+        },
+        {
+          "id": "manijeh",
+          "name": "منیژه",
+          "roleCat": "بانو",
+          "roleText": "دختر افراسیاب",
+          "father": "afrasiyab",
+          "mother": null,
+          "spouses": [
+            "bijan"
+          ],
+          "children": [],
+          "notes": "دلباخته بیژن شد و پس از زندانی شدن بیژن، در کنار چاه از او پرستاری کرد.",
+          "mentionCount": 28,
+          "poemCount": 9
+        },
+        {
+          "id": "viseh",
+          "name": "ویسه",
+          "roleCat": "پهلوان",
+          "roleText": "سپهسالار توران",
+          "father": "zadsham",
+          "mother": null,
+          "spouses": [],
+          "children": [
+            "piran",
+            "human",
+            "barman",
+            "lahak",
+            "farshidvard_turan",
+            "pilsam",
+            "kalbad_opponent_fariborz"
+          ],
+          "notes": "نیای خاندان پهلوانی ویسه در توران.",
+          "mentionCount": 42,
+          "poemCount": 28
+        },
+        {
+          "id": "piran",
+          "name": "پیران ویسه",
+          "roleCat": "دشمن",
+          "roleText": "سپهسالار و وزیر خردمند افراسیاب",
+          "father": "viseh",
+          "mother": null,
+          "spouses": [
+            "golshahr"
+          ],
+          "children": [
+            "jarireh"
+          ],
+          "notes": "جان فرنگیس و کیخسرو را نجات داد؛ سرانجام در جنگ دوازده‌رخ به دست گودرز کشته شد.",
+          "mentionCount": 434,
+          "poemCount": 109
+        },
+        {
+          "id": "golshahr",
+          "name": "گلشهر",
+          "roleCat": "پهلوان",
+          "roleText": "همسر پیران ویسه",
+          "father": null,
+          "mother": null,
+          "spouses": [
+            "piran"
+          ],
+          "children": [
+            "jarireh"
+          ],
+          "notes": "در نجات دادن کیخسرو خردسال نقش مهمی داشت.",
+          "mentionCount": 11,
+          "poemCount": 4
+        },
+        {
+          "id": "human",
+          "name": "هومان",
+          "roleCat": "دشمن",
+          "roleText": "برادر پیران ویسه",
+          "father": "viseh",
+          "mother": null,
+          "spouses": [],
+          "children": [],
+          "notes": "پهلوان دلیر توران که در جنگ دوازده‌رخ به دست بیژن کشته شد.",
+          "mentionCount": 148,
+          "poemCount": 43
+        },
+        {
+          "id": "barman",
+          "name": "بارمان",
+          "roleCat": "دشمن",
+          "roleText": "برادر پیران ویسه",
+          "father": "viseh",
+          "mother": null,
+          "spouses": [],
+          "children": [],
+          "notes": "قباد برادر قارن را کشت و در دوازده‌رخ به دست رهام کشته شد.",
+          "mentionCount": 25,
+          "poemCount": 13
+        },
+        {
+          "id": "lahak",
+          "name": "لهاک",
+          "roleCat": "پهلوان",
+          "roleText": "برادر پیران ویسه",
+          "father": "viseh",
+          "mother": null,
+          "spouses": [],
+          "children": [],
+          "notes": "پس از دوازده‌رخ هنگام فرار به دست گستهم نوذر کشته شد.",
+          "mentionCount": 0,
+          "poemCount": 0
+        },
+        {
+          "id": "farshidvard_turan",
+          "name": "فرشیدورد",
+          "roleCat": "پهلوان",
+          "roleText": "برادر پیران ویسه",
+          "father": "viseh",
+          "mother": null,
+          "spouses": [],
+          "children": [],
+          "notes": "همراه لهاک به دست گستهم کشته شد.",
+          "mentionCount": 59,
+          "poemCount": 26
+        },
+        {
+          "id": "pilsam",
+          "name": "پیلسم",
+          "roleCat": "دشمن",
+          "roleText": "برادر کوچک پیران ویسه",
+          "father": "viseh",
+          "mother": null,
+          "spouses": [],
+          "children": [],
+          "notes": "در نبرد کین‌خواهی سیاوش به دست رستم کشته شد.",
+          "mentionCount": 17,
+          "poemCount": 4
+        }
+      ]
+    },
+    {
+      "id": "sasanian",
+      "title": "دودمان ساسانیان",
+      "era": "دوره تاریخی",
+      "description": "پادشاهان ساسانی از اردشیر بابکان تا یزدگرد سوم که بخش تاریخی شاهنامه را تشکیل می‌دهند.",
+      "members": [
+        {
+          "id": "sasan",
+          "name": "ساسان",
+          "roleCat": "پهلوان",
+          "roleText": "نیای ساسانیان (پسر بهمن)",
+          "father": "bahman",
+          "mother": null,
+          "spouses": [],
+          "children": [],
+          "notes": "پس از جانشینی همای به هند رفت و شبانی پیشه کرد.",
+          "mentionCount": 0,
+          "poemCount": 0
+        },
+        {
+          "id": "babak",
+          "name": "بابک",
+          "roleCat": "پهلوان",
+          "roleText": "حاکم پارس",
+          "father": null,
+          "mother": null,
+          "spouses": [],
+          "children": [],
+          "notes": "دخترش را به همسری ساسان جوان درآورد.",
+          "mentionCount": 0,
+          "poemCount": 0
+        },
+        {
+          "id": "ardeshir",
+          "name": "اردشیر بابکان",
+          "roleCat": "شاه",
+          "roleText": "بنیان‌گذار شاهنشاهی ساسانی",
+          "father": null,
+          "mother": null,
+          "spouses": [
+            "golnar"
+          ],
+          "children": [
+            "shapur_1"
+          ],
+          "notes": "اردوان اشکانی و هفتواد را شکست داد و ایران را یکپارچه کرد.",
+          "mentionCount": 187,
+          "poemCount": 71
+        },
+        {
+          "id": "shapur_1",
+          "name": "شاپور یکم",
+          "roleCat": "شاه",
+          "roleText": "دومین شاه ساسانی",
+          "father": "ardeshir",
+          "mother": null,
+          "spouses": [],
+          "children": [
+            "hormozd_1"
+          ],
+          "notes": "قیصر روم را شکست داد و شهرهای بسیاری ساخت.",
+          "mentionCount": 0,
+          "poemCount": 0
+        },
+        {
+          "id": "shapur_2",
+          "name": "شاپور ذوالاکتاف (دوم)",
+          "roleCat": "شاه",
+          "roleText": "شاه مقتدر ساسانی",
+          "father": null,
+          "mother": null,
+          "spouses": [],
+          "children": [],
+          "notes": "پیش از تولد به پادشاهی رسید و مرزهای ایران را امن کرد.",
+          "mentionCount": 0,
+          "poemCount": 0
+        },
+        {
+          "id": "yazdgerd_1",
+          "name": "یزدگرد بزهکار (یکم)",
+          "roleCat": "شاه",
+          "roleText": "شاه ساسانی",
+          "father": null,
+          "mother": null,
+          "spouses": [],
+          "children": [
+            "bahram_gur"
+          ],
+          "notes": "به دست اسب آبی در چشمه سو کشته شد.",
+          "mentionCount": 52,
+          "poemCount": 36
+        },
+        {
+          "id": "bahram_gur",
+          "name": "بهرام گور (پنجم)",
+          "roleCat": "شاه",
+          "roleText": "شاه ساسانی",
+          "father": "yazdgerd_1",
+          "mother": null,
+          "spouses": [
+            "sepinud"
+          ],
+          "children": [],
+          "notes": "در یمن نزد منذر پرورش یافت؛ تاج را از میان دو شیر ربود.",
+          "mentionCount": 45,
+          "poemCount": 29
+        },
+        {
+          "id": "qobad_1",
+          "name": "قباد یکم",
+          "roleCat": "شاه",
+          "roleText": "شاه ساسانی",
+          "father": "piruz_1",
+          "mother": null,
+          "spouses": [],
+          "children": [
+            "khosrow_anushirvan"
+          ],
+          "notes": "در زمان او مزدک ظهور کرد.",
+          "mentionCount": 0,
+          "poemCount": 0
+        },
+        {
+          "id": "khosrow_anushirvan",
+          "name": "خسرو انوشیروان (دادگر)",
+          "roleCat": "شاه",
+          "roleText": "شاه دادگر ساسانی",
+          "father": "qobad_1",
+          "mother": null,
+          "spouses": [],
+          "children": [
+            "hormozd_4",
+            "nushzad"
+          ],
+          "notes": "با وزارت بزرگمهر حکیم دوران طلایی دادگری و دانش را رقم زد.",
+          "mentionCount": 0,
+          "poemCount": 0
+        },
+        {
+          "id": "hormozd_4",
+          "name": "هرمز چهارم",
+          "roleCat": "شاه",
+          "roleText": "شاه ساسانی",
+          "father": "khosrow_anushirvan",
+          "mother": null,
+          "spouses": [],
+          "children": [
+            "khosrowparviz"
+          ],
+          "notes": "در پی شورش بهرام چوبین و توطئه بندوی و گستهم کور و کشته شد.",
+          "mentionCount": 0,
+          "poemCount": 0
+        },
+        {
+          "id": "khosrowparviz",
+          "name": "خسرو پرویز",
+          "roleCat": "شاه",
+          "roleText": "شاه باشکوه ساسانی",
+          "father": "hormozd_4",
+          "mother": null,
+          "spouses": [
+            "shirin",
+            "maryam",
+            "gordiyeh"
+          ],
+          "children": [
+            "shiruyeh",
+            "purandokht",
+            "azarmidokht"
+          ],
+          "notes": "صاحب باربد، شبدیز و گنج بادآورد؛ سرانجام به دست پسرش شیرویه کشته شد.",
+          "mentionCount": 0,
+          "poemCount": 0
+        },
+        {
+          "id": "shirin",
+          "name": "شیرین",
+          "roleCat": "بانو",
+          "roleText": "همسر محبوب خسرو پرویز",
+          "father": null,
+          "mother": null,
+          "spouses": [
+            "khosrowparviz"
+          ],
+          "children": [],
+          "notes": "پس از مرگ خسرو پرویز بر سر آرامگاه او زهر نوشید و جان باخت.",
+          "mentionCount": 92,
+          "poemCount": 54
+        },
+        {
+          "id": "shiruyeh",
+          "name": "شیرویه",
+          "roleCat": "شاه",
+          "roleText": "پسر خسرو پرویز",
+          "father": "khosrowparviz",
+          "mother": "maryam",
+          "spouses": [],
+          "children": [],
+          "notes": "پدر و برادرانش را کشت و پس از هفت ماه درگذشت.",
+          "mentionCount": 0,
+          "poemCount": 0
+        },
+        {
+          "id": "purandokht",
+          "name": "پوراندخت",
+          "roleCat": "بانو",
+          "roleText": "ملکه ساسانی",
+          "father": "khosrowparviz",
+          "mother": null,
+          "spouses": [],
+          "children": [],
+          "notes": "نخستین زن پادشاه ساسانی که با دادگری حکومت کرد.",
+          "mentionCount": 1,
+          "poemCount": 1
+        },
+        {
+          "id": "azarmidokht",
+          "name": "آزرمی‌دخت",
+          "roleCat": "بانو",
+          "roleText": "ملکه ساسانی",
+          "father": "khosrowparviz",
+          "mother": null,
+          "spouses": [],
+          "children": [],
+          "notes": "دختر خسرو پرویز و جانشین اردشیر سوم.",
+          "mentionCount": 1,
+          "poemCount": 1
+        },
+        {
+          "id": "yazdgerd_3",
+          "name": "یزدگرد سوم",
+          "roleCat": "شاه",
+          "roleText": "واپسین پادشاه ساسانی",
+          "father": null,
+          "mother": null,
+          "spouses": [],
+          "children": [],
+          "notes": "در پی شکست از سپاه عرب به مرو گریخت و به تحریک ماهوی سوری در آسیابی به دست خسرو آسیابان کشته شد.",
+          "mentionCount": 52,
+          "poemCount": 36
+        }
+      ]
+    }
+  ]
+}

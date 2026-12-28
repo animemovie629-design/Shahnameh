@@ -13,7 +13,6 @@
         "کیومرث",
         "کیومرس"
       ],
-      "places": [],
       "storyCats": [
         35
       ],
@@ -30,7 +29,6 @@
       "aliases": [
         "سیامک"
       ],
-      "places": [],
       "storyCats": [
         35
       ],
@@ -50,7 +48,6 @@
       "aliases": [
         "هوشنگ"
       ],
-      "places": [],
       "storyCats": [
         36
       ],
@@ -72,7 +69,6 @@
         "تهمورث",
         "دیوبند"
       ],
-      "places": [],
       "storyCats": [
         37
       ],
@@ -95,7 +91,6 @@
       "aliases": [
         "جمشید"
       ],
-      "places": [],
       "storyCats": [
         38
       ],
@@ -147,7 +142,6 @@
         "کاوه",
         "کاوه آهنگر"
       ],
-      "places": [],
       "storyCats": [
         39,
         40
@@ -228,7 +222,6 @@
       "aliases": [
         "ایرج"
       ],
-      "places": [],
       "storyCats": [
         40
       ],
@@ -253,7 +246,6 @@
       "aliases": [
         "منوچهر"
       ],
-      "places": [],
       "storyCats": [
         41,
         42
@@ -274,7 +266,6 @@
       "aliases": [
         "نوذر"
       ],
-      "places": [],
       "storyCats": [
         42
       ],
@@ -530,7 +521,6 @@
       "aliases": [
         "فرود"
       ],
-      "places": [],
       "storyCats": [
         51
       ],
@@ -548,7 +538,6 @@
         "طوس",
         "توس"
       ],
-      "places": [],
       "storyCats": [
         50,
         51,
@@ -570,7 +559,6 @@
       "aliases": [
         "گودرز"
       ],
-      "places": [],
       "storyCats": [
         50,
         52,
@@ -596,7 +584,6 @@
       "aliases": [
         "گیو"
       ],
-      "places": [],
       "storyCats": [
         50,
         57
@@ -621,7 +608,6 @@
         "بانو گشسپ",
         "گشسپ"
       ],
-      "places": [],
       "storyCats": [
         59
       ],
@@ -692,7 +678,6 @@
       "aliases": [
         "لهراسپ"
       ],
-      "places": [],
       "storyCats": [
         58
       ],
@@ -713,7 +698,6 @@
         "گشتاسپ",
         "گشتاسپ"
       ],
-      "places": [],
       "storyCats": [
         59,
         60
@@ -996,7 +980,6 @@
         "اکوان دیو",
         "اکوان"
       ],
-      "places": [],
       "storyCats": [
         54
       ],
@@ -1063,7 +1046,6 @@
         "اردشیر بابکان",
         "اردشیر"
       ],
-      "places": [],
       "storyCats": [
         69
       ],
@@ -1079,7 +1061,6 @@
       "aliases": [
         "بهرام گور"
       ],
-      "places": [],
       "storyCats": [
         83
       ],
@@ -1098,7 +1079,6 @@
       "aliases": [
         "خسرو پرویز"
       ],
-      "places": [],
       "storyCats": [
         88
       ],
@@ -1115,7 +1095,6 @@
       "aliases": [
         "شیرویه"
       ],
-      "places": [],
       "storyCats": [
         89
       ],
@@ -1133,7 +1112,6 @@
         "انوشیروان",
         "نوشین روان"
       ],
-      "places": [],
       "storyCats": [
         86
       ],
@@ -1169,7 +1147,6 @@
       "aliases": [
         "بهرام چوبین"
       ],
-      "places": [],
       "storyCats": [
         88
       ],
@@ -1193,7 +1170,6 @@
         "سروش",
         "ایزد سروش"
       ],
-      "places": [],
       "storyCats": [
         59
       ],
@@ -1290,7 +1266,6 @@
       "aliases": [
         "گاو برمایه"
       ],
-      "places": [],
       "storyCats": [
         60
       ],
@@ -1313,7 +1288,6 @@
         "شبرنگ",
         "شبرنگ بهزاد"
       ],
-      "places": [],
       "storyCats": [
         60,
         61
@@ -1341,7 +1315,6 @@
         "اژدهای هفت‌خوان",
         "اژدهای رستم"
       ],
-      "places": [],
       "storyCats": [
         48
       ],
@@ -1365,7 +1338,6 @@
         "ورهران",
         "بهرام ایزد"
       ],
-      "places": [],
       "storyCats": [
         83
       ],
@@ -1378,90 +1350,2423 @@
       "era": "اساطیری",
       "categoryKey": "gods",
       "desc": "ایزد پیمان، دوستی و روشنایی در ایران باستان؛ واژهٔ «مهر» در زبان پارسی یادگار نام اوست و در شاهنامه نشانهٔ پیمان‌داری و جوان‌مردی است. نام ماه مهر نیز از او مانده و در فرهنگ حماسی، پای‌بندی به مهر، والاترین فضیلت پهلوانی به شمار می‌رفت.",
-      "rel": [],
       "aliases": [
         "مهر",
         "میثرا",
         "ایزد مهر"
       ],
-      "places": [],
-      "storyCats": [],
       "category": "gods"
+    },
+    {
+      "id": "gostaham_sasanian",
+      "name": "گستهم (دایی خسرو پرویز)",
+      "role": "پهلوان",
+      "era": "تاریخی",
+      "desc": "برادر بندوی و از سرداران دوره خسرو پرویز.",
+      "category": "heroes_and_kings",
+      "categoryKey": "heroes"
+    },
+    {
+      "id": "gostaham_nowzar",
+      "name": "گستهم (پسر نوذر)",
+      "role": "پهلوان",
+      "era": "اساطیری",
+      "desc": "پسر نوذر که در تعقیب پس از جنگ دوازده‌رخ، لهاک و فرشیدورد را کشت.",
+      "category": "heroes_and_kings",
+      "categoryKey": "heroes"
+    },
+    {
+      "id": "gostaham_gazhdaham",
+      "name": "گستهم (پسر گژدهم)",
+      "role": "پهلوان",
+      "era": "کیانی",
+      "desc": "برادر گردآفرید و همرزم بیژن.",
+      "category": "heroes_and_kings",
+      "categoryKey": "heroes"
+    },
+    {
+      "id": "shideh",
+      "name": "شیده (پشنگ)",
+      "role": "دشمن",
+      "era": "کیانی",
+      "desc": "پسر افراسیاب که در نبرد تن‌به‌تن به دست کیخسرو کشته شد.",
+      "category": "turan_and_enemies",
+      "categoryKey": "enemies"
+    },
+    {
+      "id": "human",
+      "name": "هومان",
+      "role": "دشمن",
+      "era": "کیانی",
+      "desc": "پهلوان دلیر توران که در جنگ دوازده‌رخ به دست بیژن کشته شد.",
+      "category": "turan_and_enemies",
+      "categoryKey": "enemies",
+      "father": "viseh"
+    },
+    {
+      "id": "gerami",
+      "name": "گرامی",
+      "role": "پهلوان",
+      "era": "کیانی",
+      "desc": "پسر جاماسپ که درفضای نبرد با ارجاسب درفش کاویانی را با دندان نگه داشت تا دستش بریده شد.",
+      "category": "heroes_and_kings",
+      "categoryKey": "heroes"
+    },
+    {
+      "id": "andriman_opponent_gorgin",
+      "name": "گرگین (در دوازده‌رخ)",
+      "role": "پهلوان",
+      "era": "کیانی",
+      "desc": "در جنگ دوازده‌رخ با اندریمان نبرد کرد و پیروز شد.",
+      "category": "heroes_and_kings",
+      "categoryKey": "heroes"
+    },
+    {
+      "id": "gorgin",
+      "name": "گرگین میلاد",
+      "role": "پهلوان",
+      "era": "کیانی",
+      "desc": "پهلوان ایرانی که از روی حسادت بیژن را به دام افراسیاب انداخت.",
+      "category": "heroes_and_kings",
+      "categoryKey": "heroes"
+    },
+    {
+      "id": "arjasb",
+      "name": "ارجاسب",
+      "role": "دشمن",
+      "era": "کیانی",
+      "desc": "شاه توران در روزگار گشتاسپ که در رویین‌دژ به دست اسفندیار کشته شد.",
+      "category": "turan_and_enemies",
+      "categoryKey": "enemies"
+    },
+    {
+      "id": "shirin",
+      "name": "شیرین",
+      "role": "بانو",
+      "era": "تاریخی",
+      "desc": "پس از مرگ خسرو پرویز بر سر آرامگاه او زهر نوشید و جان باخت.",
+      "category": "women",
+      "categoryKey": "women"
+    },
+    {
+      "id": "bahman",
+      "name": "بهمن (اردشیر)",
+      "role": "شاه",
+      "era": "کیانی",
+      "desc": "در نزد رستم پرورش یافت؛ پس از مرگ رستم به زابل حمله کرد و زال را زندانی و فرامرز را کشت.",
+      "category": "heroes_and_kings",
+      "categoryKey": "heroes",
+      "father": "esfandiyar"
+    },
+    {
+      "id": "fariborz",
+      "name": "فریبرز",
+      "role": "پهلوان",
+      "era": "کیانی",
+      "desc": "پهلوان ایرانی و برادر سیاوش.",
+      "category": "heroes_and_kings",
+      "categoryKey": "heroes",
+      "spouses": [
+        "farangis"
+      ]
+    },
+    {
+      "id": "rohham",
+      "name": "رهام",
+      "role": "پهلوان",
+      "era": "کیانی",
+      "desc": "پسر گودرز که در جنگ دوازده‌رخ بارمان را کشت.",
+      "category": "heroes_and_kings",
+      "categoryKey": "heroes"
+    },
+    {
+      "id": "qaren",
+      "name": "قارن کاوگان",
+      "role": "پهلوان",
+      "era": "اساطیری",
+      "desc": "پسر کاوه آهنگر و سپهسالار دلیر ایران در روزگار منوچهر و نوذر.",
+      "category": "heroes_and_kings",
+      "categoryKey": "heroes",
+      "father": "kaveh"
+    },
+    {
+      "id": "kamus",
+      "name": "کاموس کشانی",
+      "role": "دشمن",
+      "era": "کیانی",
+      "desc": "پهلوان بزرگ کشان که به کمند رستم گرفتار شد.",
+      "category": "turan_and_enemies",
+      "categoryKey": "enemies"
+    },
+    {
+      "id": "zarir",
+      "name": "زریر",
+      "role": "پهلوان",
+      "era": "کیانی",
+      "desc": "برادر گشتاسپ و سپهسالار ایران در جنگ با ارجاسب.",
+      "category": "heroes_and_kings",
+      "categoryKey": "heroes",
+      "father": "lohrasp"
+    },
+    {
+      "id": "homay",
+      "name": "همای چهرزاد",
+      "role": "بانو",
+      "era": "کیانی",
+      "desc": "سی و دو سال پادشاهی کرد و پسرش داراب را در صندوقی به آب فرات سپرد.",
+      "category": "women",
+      "categoryKey": "women",
+      "father": "bahman"
+    },
+    {
+      "id": "zavareh",
+      "name": "زواره",
+      "role": "پهلوان",
+      "era": "کیانی",
+      "desc": "همراه همیشگی رستم که همراه او در چاه شغاد افتاد و کشته شد.",
+      "category": "heroes_and_kings",
+      "categoryKey": "heroes",
+      "father": "zal",
+      "mother": "rudabeh"
+    },
+    {
+      "id": "bozorgmehr",
+      "name": "بزرگمهر (بوزرجمهر)",
+      "role": "اسطوره",
+      "era": "تاریخی",
+      "desc": "وزیر فرزانه انوشیروان، مفسر خواب شاه و آورنده بازی نرد.",
+      "category": "wise_and_priests",
+      "categoryKey": "wise"
+    },
+    {
+      "id": "dara",
+      "name": "دارا (دارای داراب)",
+      "role": "شاه",
+      "era": "کیانی",
+      "desc": "در جنگ با برادر ناتنی‌اش اسکندر شکست خورد و به دست دو وزیرش ماهیار و جانوسیار کشته شد.",
+      "category": "heroes_and_kings",
+      "categoryKey": "heroes",
+      "father": "darab"
+    },
+    {
+      "id": "pashutan",
+      "name": "پشوتن",
+      "role": "اسطوره",
+      "era": "کیانی",
+      "desc": "برادر خردمند اسفندیار و از جاودانان.",
+      "category": "wise_and_priests",
+      "categoryKey": "wise",
+      "father": "goshtasp",
+      "mother": "katayun"
+    },
+    {
+      "id": "faramarz",
+      "name": "فرامرز",
+      "role": "پهلوان",
+      "era": "کیانی",
+      "desc": "پهلوان دلیر زابل که کین رستم را از شاه کابل ستاند و سرانجام به دست بهمن کشته شد.",
+      "category": "heroes_and_kings",
+      "categoryKey": "heroes",
+      "father": "rostam"
+    },
+    {
+      "id": "farshidvard_turan",
+      "name": "فرشیدورد",
+      "role": "پهلوان",
+      "era": "کیانی",
+      "desc": "همراه لهاک به دست گستهم کشته شد.",
+      "category": "heroes_and_kings",
+      "categoryKey": "heroes",
+      "father": "viseh"
+    },
+    {
+      "id": "farshidvard_iran",
+      "name": "فرشیدورد (پسر گشتاسپ)",
+      "role": "پهلوان",
+      "era": "کیانی",
+      "desc": "برادر اسفندیار و زریر که در جنگ با ارجاسب به شهادت رسید.",
+      "category": "heroes_and_kings",
+      "categoryKey": "heroes"
+    },
+    {
+      "id": "yazdgerd_1",
+      "name": "یزدگرد بزهکار (یکم)",
+      "role": "شاه",
+      "era": "تاریخی",
+      "desc": "پدر بهرام گور که در چشمه سو کشته شد.",
+      "category": "heroes_and_kings",
+      "categoryKey": "heroes"
+    },
+    {
+      "id": "yazdgerd_3",
+      "name": "یزدگرد سوم",
+      "role": "شاه",
+      "era": "تاریخی",
+      "desc": "در پی شکست از سپاه عرب به مرو گریخت و به تحریک ماهوی سوری در آسیابی به دست خسرو آسیابان کشته شد.",
+      "category": "heroes_and_kings",
+      "categoryKey": "heroes"
+    },
+    {
+      "id": "jamasp",
+      "name": "جاماسپ",
+      "role": "اسطوره",
+      "era": "کیانی",
+      "desc": "وزیر دانای گشتاسپ که سرانجام نبرد با ارجاسب را پیش‌بینی کرد.",
+      "category": "wise_and_priests",
+      "categoryKey": "wise"
+    },
+    {
+      "id": "sindokht",
+      "name": "سیندخت",
+      "role": "بانو",
+      "era": "اساطیری",
+      "desc": "با درایت و خردمندی از حمله سام به کابل جلوگیری کرد.",
+      "category": "women",
+      "categoryKey": "women",
+      "children": [
+        "rudabeh"
+      ]
+    },
+    {
+      "id": "bahram_gur",
+      "name": "بهرام گور (پنجم)",
+      "role": "شاه",
+      "era": "تاریخی",
+      "desc": "در یمن نزد منذر پرورش یافت؛ تاج را از میان دو شیر ربود.",
+      "category": "heroes_and_kings",
+      "categoryKey": "heroes",
+      "father": "yazdgerd_1"
+    },
+    {
+      "id": "pashang_iran",
+      "name": "پشنگ (داماد ایرج)",
+      "role": "پهلوان",
+      "era": "کیانی",
+      "desc": "نوهٔ فریدون و شوهر دختر ایرج.",
+      "category": "heroes_and_kings",
+      "categoryKey": "heroes",
+      "children": [
+        "manuchehr"
+      ]
+    },
+    {
+      "id": "pashang_turan",
+      "name": "پشنگ (شاه توران)",
+      "role": "پهلوان",
+      "era": "کیانی",
+      "desc": "فرزندانش را به حمله به ایران در زمان ضعف نوذر برانگیخت.",
+      "category": "heroes_and_kings",
+      "categoryKey": "heroes",
+      "father": "zadsham",
+      "children": [
+        "garsivaz"
+      ]
+    },
+    {
+      "id": "hojir",
+      "name": "هجیر",
+      "role": "پهلوان",
+      "era": "کیانی",
+      "desc": "اسیر سهراب شد و برای حفظ جان رستم، نام او را از سهراب پنهان کرد.",
+      "category": "heroes_and_kings",
+      "categoryKey": "heroes"
+    },
+    {
+      "id": "viseh",
+      "name": "ویسه",
+      "role": "پهلوان",
+      "era": "کیانی",
+      "desc": "نیای خاندان پهلوانی ویسه در توران.",
+      "category": "heroes_and_kings",
+      "categoryKey": "heroes",
+      "father": "zadsham",
+      "children": [
+        "piran"
+      ]
+    },
+    {
+      "id": "tazhav",
+      "name": "تژاو",
+      "role": "دشمن",
+      "era": "کیانی",
+      "desc": "ایرانی‌تبار و داماد افراسیاب که بهرام گودرز را کشت و سرانجام به دست گیو کشته شد.",
+      "category": "turan_and_enemies",
+      "categoryKey": "enemies"
+    },
+    {
+      "id": "darab",
+      "name": "داراب",
+      "role": "شاه",
+      "era": "کیانی",
+      "desc": "پدر اسکندر (از ناهید دختر فیلقوس رومی) و دارا.",
+      "category": "heroes_and_kings",
+      "categoryKey": "heroes",
+      "father": "bahman",
+      "mother": "homay"
+    },
+    {
+      "id": "qeydafeh",
+      "name": "قیدافه",
+      "role": "بانو",
+      "era": "کیانی",
+      "desc": "ملکه خردمند اندلس که اسکندر را شناخت و پند داد.",
+      "category": "women",
+      "categoryKey": "women"
+    },
+    {
+      "id": "tokhvar",
+      "name": "تخوار",
+      "role": "پهلوان",
+      "era": "کیانی",
+      "desc": "همراه فرود در دژ کلات که پهلوانان ایران را به او می‌شناسانید.",
+      "category": "heroes_and_kings",
+      "categoryKey": "heroes"
+    },
+    {
+      "id": "kalbad_opponent_fariborz",
+      "name": "کلباد",
+      "role": "دشمن",
+      "era": "کیانی",
+      "desc": "برادر پیران ویسه که در دوازده‌رخ به دست فریبرز پسر کاووس کشته شد.",
+      "category": "turan_and_enemies",
+      "categoryKey": "enemies"
+    },
+    {
+      "id": "zangeh_shavaran",
+      "name": "زنگه شاوران",
+      "role": "پهلوان",
+      "era": "کیانی",
+      "desc": "از یاران نزدیک سیاوش و پهلوانان سپاه ایران.",
+      "category": "heroes_and_kings",
+      "categoryKey": "heroes"
+    },
+    {
+      "id": "katayun",
+      "name": "کتایون (ناهید)",
+      "role": "بانو",
+      "era": "کیانی",
+      "desc": "دختر قیصر روم، همسر گشتاسپ و مادر اسفندیار.",
+      "category": "women",
+      "categoryKey": "women",
+      "spouses": [
+        "goshtasp"
+      ],
+      "children": [
+        "esfandiyar"
+      ]
+    },
+    {
+      "id": "barman",
+      "name": "بارمان",
+      "role": "دشمن",
+      "era": "کیانی",
+      "desc": "قباد برادر قارن را کشت و در دوازده‌رخ به دست رهام کشته شد.",
+      "category": "turan_and_enemies",
+      "categoryKey": "enemies",
+      "father": "viseh"
+    },
+    {
+      "id": "bizhan_giv_cousin_gorazeh",
+      "name": "گرازه",
+      "role": "پهلوان",
+      "era": "کیانی",
+      "desc": "از پهلوانان نامدار گودرزی که در جنگ دوازده‌رخ سیامک تورانی را کشت.",
+      "category": "heroes_and_kings",
+      "categoryKey": "heroes"
+    },
+    {
+      "id": "haftvad",
+      "name": "هفتواد",
+      "role": "دشمن",
+      "era": "تاریخی",
+      "desc": "حاکم کجاران و بم که به برکت کرم افسانه‌ای قدرت گرفت و به دست اردشیر بابکان سرنگون شد.",
+      "category": "turan_and_enemies",
+      "categoryKey": "enemies"
+    },
+    {
+      "id": "aghrirath",
+      "name": "اغریرث",
+      "role": "دشمن",
+      "era": "اساطیری",
+      "desc": "به اسیران ایرانی کمک کرد تا بگریزند و به دست برادرش افراسیاب کشته شد.",
+      "category": "turan_and_enemies",
+      "categoryKey": "enemies",
+      "father": "pashang_turan"
+    },
+    {
+      "id": "milad",
+      "name": "میلاد",
+      "role": "پهلوان",
+      "era": "کیانی",
+      "desc": "از بزرگان دربار کی‌کاووس و پدر گرگین.",
+      "category": "heroes_and_kings",
+      "categoryKey": "heroes"
+    },
+    {
+      "id": "gazhdaham",
+      "name": "گژدهم",
+      "role": "پهلوان",
+      "era": "کیانی",
+      "desc": "مرزبان دژ سپید و پدر گردآفرید.",
+      "category": "heroes_and_kings",
+      "categoryKey": "heroes"
+    },
+    {
+      "id": "pilsam",
+      "name": "پیلسم",
+      "role": "دشمن",
+      "era": "کیانی",
+      "desc": "در نبرد کین‌خواهی سیاوش به دست رستم کشته شد.",
+      "category": "turan_and_enemies",
+      "categoryKey": "enemies",
+      "father": "viseh"
+    },
+    {
+      "id": "bidarafsh",
+      "name": "بیدرفش",
+      "role": "دشمن",
+      "era": "کیانی",
+      "desc": "پهلوان جادوگر توران که زریر را کشت و به دست بستور کشته شد.",
+      "category": "turan_and_enemies",
+      "categoryKey": "enemies"
+    },
+    {
+      "id": "zartosht",
+      "name": "زرتشت",
+      "role": "اسطوره",
+      "era": "کیانی",
+      "desc": "پیامبر ایران باستان که در روزگار گشتاسپ ظهور کرد.",
+      "category": "wise_and_priests",
+      "categoryKey": "wise"
+    },
+    {
+      "id": "bastur",
+      "name": "بستور (نستور)",
+      "role": "پهلوان",
+      "era": "کیانی",
+      "desc": "پسر نوجوان زریر که انتقام پدر را از بیدرفش گرفت.",
+      "category": "heroes_and_kings",
+      "categoryKey": "heroes",
+      "father": "zarir"
+    },
+    {
+      "id": "barbad",
+      "name": "باربد",
+      "role": "اسطوره",
+      "era": "تاریخی",
+      "desc": "موسیقی‌دان بزرگ دربار خسرو پرویز و آفریننده سی لحن.",
+      "category": "wise_and_priests",
+      "categoryKey": "wise"
+    },
+    {
+      "id": "arash_kamangir",
+      "name": "آرش کمانگیر",
+      "role": "پهلوان",
+      "era": "اساطیری",
+      "desc": "کماندار نامدار ایرانی که مرز ایران و توران را با تیر خود مشخص کرد.",
+      "category": "heroes_and_kings",
+      "categoryKey": "heroes"
+    },
+    {
+      "id": "golshahr",
+      "name": "گلشهر",
+      "role": "پهلوان",
+      "era": "کیانی",
+      "desc": "در نجات دادن کیخسرو خردسال نقش مهمی داشت.",
+      "category": "heroes_and_kings",
+      "categoryKey": "heroes",
+      "spouses": [
+        "piran"
+      ]
+    },
+    {
+      "id": "ashkabus",
+      "name": "اشکبوس",
+      "role": "دشمن",
+      "era": "کیانی",
+      "desc": "پهلوان کشانی در سپاه توران که با یک تیر رستم کشته شد.",
+      "category": "turan_and_enemies",
+      "categoryKey": "enemies"
+    },
+    {
+      "id": "jarireh",
+      "name": "جریره",
+      "role": "بانو",
+      "era": "کیانی",
+      "desc": "مادر فرود؛ پس از کشته شدن فرود در دژ کلات خودکشی کرد.",
+      "category": "women",
+      "categoryKey": "women",
+      "father": "piran",
+      "mother": "golshahr"
+    },
+    {
+      "id": "khazarvan_div",
+      "name": "خزروان دیو",
+      "role": "دشمن",
+      "era": "اساطیری",
+      "desc": "پسر اهریمن که سیامک را کشت و به دست هوشنگ کشته شد.",
+      "category": "mythical_and_divs",
+      "categoryKey": "mythical"
+    },
+    {
+      "id": "zadsham",
+      "name": "زادشم",
+      "role": "شاه",
+      "era": "کیانی",
+      "desc": "پدر پشنگ و پدربزرگ افراسیاب.",
+      "category": "heroes_and_kings",
+      "categoryKey": "heroes",
+      "father": "tur"
+    },
+    {
+      "id": "garshasp_king",
+      "name": "گرشاسپ (شاه پیشدادی)",
+      "role": "شاه",
+      "era": "اساطیری",
+      "desc": "با مرگ او دودمان پیشدادیان به پایان رسید.",
+      "category": "heroes_and_kings",
+      "categoryKey": "heroes",
+      "father": "zav"
+    },
+    {
+      "id": "garshasp_hero",
+      "name": "گرشاسپ پهلوان",
+      "role": "پهلوان",
+      "era": "اساطیری",
+      "desc": "نیای خاندان زابل و پهلوان بزرگ روزگار فریدون.",
+      "category": "heroes_and_kings",
+      "categoryKey": "heroes",
+      "children": [
+        "nariman"
+      ]
+    },
+    {
+      "id": "arnavaz",
+      "name": "ارنواز",
+      "role": "بانو",
+      "era": "اساطیری",
+      "desc": "همسر فریدون و مادر ایرج.",
+      "category": "women",
+      "categoryKey": "women",
+      "father": "jamshid",
+      "spouses": [
+        "zahhak",
+        "fereydun"
+      ],
+      "children": [
+        "iraj"
+      ]
+    },
+    {
+      "id": "jandal",
+      "name": "جندل",
+      "role": "اسطوره",
+      "era": "اساطیری",
+      "desc": "فرستاده خردمند فریدون به دربار شاه یمن.",
+      "category": "wise_and_priests",
+      "categoryKey": "wise"
+    },
+    {
+      "id": "abtin",
+      "name": "آبتین",
+      "role": "پهلوان",
+      "era": "اساطیری",
+      "desc": "پدر فریدون از تخمه جمشید که به دست ماموران ضحاک کشته شد.",
+      "category": "heroes_and_kings",
+      "categoryKey": "heroes",
+      "children": [
+        "fereydun"
+      ]
+    },
+    {
+      "id": "shahrnaz",
+      "name": "شهرناز",
+      "role": "بانو",
+      "era": "اساطیری",
+      "desc": "همسر اسیر ضحاک و سپس همسر فریدون و مادر سلم و تور.",
+      "category": "women",
+      "categoryKey": "women",
+      "father": "jamshid",
+      "spouses": [
+        "zahhak",
+        "fereydun"
+      ],
+      "children": [
+        "salm",
+        "tur"
+      ]
+    },
+    {
+      "id": "faranak",
+      "name": "فرانک",
+      "role": "بانو",
+      "era": "اساطیری",
+      "desc": "فریدون را در مرغزار پرمایه و البرزکوه از گزند ضحاک پنهان کرد.",
+      "category": "women",
+      "categoryKey": "women",
+      "children": [
+        "fereydun"
+      ]
+    },
+    {
+      "id": "mardas",
+      "name": "مرداس",
+      "role": "پهلوان",
+      "era": "کیانی",
+      "desc": "پادشاه نیکوکار دشت نیزه‌وران که به دست پسرش ضحاک و به فریب ابلیس کشته شد.",
+      "category": "heroes_and_kings",
+      "categoryKey": "heroes",
+      "children": [
+        "zahhak"
+      ]
+    },
+    {
+      "id": "azarmidokht",
+      "name": "آزرمی‌دخت",
+      "role": "بانو",
+      "era": "تاریخی",
+      "desc": "دختر خسرو پرویز و جانشین اردشیر سوم.",
+      "category": "women",
+      "categoryKey": "women"
+    },
+    {
+      "id": "zav",
+      "name": "زوطهماسپ",
+      "role": "شاه",
+      "era": "اساطیری",
+      "desc": "پیرمردی از نژاد فریدون که پس از نوذر بر تخت نشست و آبادانی آورد.",
+      "category": "heroes_and_kings",
+      "categoryKey": "heroes"
+    },
+    {
+      "id": "purandokht",
+      "name": "پوراندخت",
+      "role": "بانو",
+      "era": "تاریخی",
+      "desc": "نخستین زن پادشاه ساسانی که با دادگری حکومت کرد.",
+      "category": "women",
+      "categoryKey": "women"
+    },
+    {
+      "id": "arezu_yemen",
+      "name": "آرزو (همسر سلم)",
+      "role": "بانو",
+      "era": "اساطیری",
+      "desc": "دختر بزرگ شاه یمن و همسر سلم.",
+      "category": "women",
+      "categoryKey": "women"
+    },
+    {
+      "id": "azadeh",
+      "name": "آزاده",
+      "role": "بانو",
+      "era": "تاریخی",
+      "desc": "چنگ‌نواز بهرام گور در داستان شکار.",
+      "category": "women",
+      "categoryKey": "women"
+    },
+    {
+      "id": "akhvast_opponent_zangeh",
+      "name": "اخواست",
+      "role": "دشمن",
+      "era": "کیانی",
+      "desc": "پهلوان تورانی که در دوازده‌رخ به دست زنگه شاوران کشته شد.",
+      "category": "turan_and_enemies",
+      "categoryKey": "enemies"
+    },
+    {
+      "id": "ardavan",
+      "name": "اردوان",
+      "role": "شاه",
+      "era": "تاریخی",
+      "desc": "آخرین شاه اشکانی که از اردشیر بابکان شکست خورد.",
+      "category": "heroes_and_kings",
+      "categoryKey": "heroes"
+    },
+    {
+      "id": "arastalis",
+      "name": "ارسطالیس (ارسطو)",
+      "role": "اسطوره",
+      "era": "کیانی",
+      "desc": "استاد و مشاور خردمند اسکندر.",
+      "category": "wise_and_priests",
+      "categoryKey": "wise"
+    },
+    {
+      "id": "ashk",
+      "name": "اشک",
+      "role": "شاه",
+      "era": "تاریخی",
+      "desc": "بنیان‌گذار دودمان اشکانیان در شاهنامه.",
+      "category": "heroes_and_kings",
+      "categoryKey": "heroes"
+    },
+    {
+      "id": "ashkash",
+      "name": "اشکش",
+      "role": "پهلوان",
+      "era": "کیانی",
+      "desc": "از سرداران نامدار کیخسرو و مرزبان خوارزم و مکران.",
+      "category": "heroes_and_kings",
+      "categoryKey": "heroes"
+    },
+    {
+      "id": "alkus",
+      "name": "الکوس",
+      "role": "دشمن",
+      "era": "کیانی",
+      "desc": "پهلوان تورانی در جنگ هفت گردان که به دست رستم کشته شد.",
+      "category": "turan_and_enemies",
+      "categoryKey": "enemies"
+    },
+    {
+      "id": "hormozd_1",
+      "name": "اورمزد یکم",
+      "role": "شاه",
+      "era": "تاریخی",
+      "desc": "پسر شاپور یکم و نوه مهرک نوشزاد.",
+      "category": "heroes_and_kings",
+      "categoryKey": "heroes"
+    },
+    {
+      "id": "owlad",
+      "name": "اولاد",
+      "role": "اسطوره",
+      "era": "کیانی",
+      "desc": "پهلوان مازندرانی که اسیر رستم شد و راه رسیدن به دیو سپید را نشان داد.",
+      "category": "mythical_and_divs",
+      "categoryKey": "mythical"
+    },
+    {
+      "id": "babak",
+      "name": "بابک",
+      "role": "پهلوان",
+      "era": "تاریخی",
+      "desc": "دخترش را به همسری ساسان جوان درآورد.",
+      "category": "heroes_and_kings",
+      "categoryKey": "heroes"
+    },
+    {
+      "id": "banu_goshasp",
+      "name": "بانوگشسب",
+      "role": "بانو",
+      "era": "کیانی",
+      "desc": "دختر رستم، همسر گیو و مادر بیژن.",
+      "aliases": [
+        "بانو گشسپ",
+        "گشسپ"
+      ],
+      "category": "women",
+      "categoryKey": "women",
+      "aka": "بانو گشسپ",
+      "father": "rostam",
+      "spouses": [
+        "giv"
+      ]
+    },
+    {
+      "id": "kuhram_opponent_barteh",
+      "name": "برته",
+      "role": "پهلوان",
+      "era": "کیانی",
+      "desc": "پهلوان ایرانی در جنگ دوازده‌رخ که کهرم تورانی را از پای درآورد.",
+      "category": "heroes_and_kings",
+      "categoryKey": "heroes"
+    },
+    {
+      "id": "barzu",
+      "name": "برزو",
+      "role": "پهلوان",
+      "era": "کیانی",
+      "desc": "در روایات الحاقی و حماسی فرزند سهراب است.",
+      "category": "heroes_and_kings",
+      "categoryKey": "heroes",
+      "father": "sohrab"
+    },
+    {
+      "id": "borzuyeh",
+      "name": "برزویه پزشک",
+      "role": "اسطوره",
+      "era": "تاریخی",
+      "desc": "پزشک ایرانی که کلیله و دمنه را از هند به ایران آورد.",
+      "category": "wise_and_priests",
+      "categoryKey": "wise"
+    },
+    {
+      "id": "borzin_garshasp",
+      "name": "برزین",
+      "role": "پهلوان",
+      "era": "کیانی",
+      "desc": "از پهلوانان دلیر ایران در جنگ‌های کیخسرو.",
+      "category": "heroes_and_kings",
+      "categoryKey": "heroes"
+    },
+    {
+      "id": "balash",
+      "name": "بلاش",
+      "role": "شاه",
+      "era": "تاریخی",
+      "desc": "برادر پیروز که با کمک سوفرای بر تخت نشست.",
+      "category": "heroes_and_kings",
+      "categoryKey": "heroes"
+    },
+    {
+      "id": "banduy",
+      "name": "بندوی",
+      "role": "پهلوان",
+      "era": "تاریخی",
+      "desc": "دایی خسرو پرویز که جان او را در برابر سپاه بهرام چوبین نجات داد.",
+      "category": "heroes_and_kings",
+      "categoryKey": "heroes"
+    },
+    {
+      "id": "bahram_gudarz",
+      "name": "بهرام (پسر گودرز)",
+      "role": "پهلوان",
+      "era": "کیانی",
+      "desc": "پهلوان گودرزی که در نبرد با تژاو کشته شد.",
+      "category": "heroes_and_kings",
+      "categoryKey": "heroes"
+    },
+    {
+      "id": "bahram_2",
+      "name": "بهرام دوم",
+      "role": "شاه",
+      "era": "تاریخی",
+      "desc": "پادشاه ساسانی و پسر بهرام یکم.",
+      "category": "heroes_and_kings",
+      "categoryKey": "heroes"
+    },
+    {
+      "id": "bahram_3",
+      "name": "بهرام سوم (سکانشاه)",
+      "role": "شاه",
+      "era": "تاریخی",
+      "desc": "پادشاه ساسانی که تنها چهار ماه حکومت کرد.",
+      "category": "heroes_and_kings",
+      "categoryKey": "heroes"
+    },
+    {
+      "id": "bahram_1",
+      "name": "بهرام یکم",
+      "role": "شاه",
+      "era": "تاریخی",
+      "desc": "پسر اورمزد یکم که مانی در زمان او کشته شد.",
+      "category": "heroes_and_kings",
+      "categoryKey": "heroes"
+    },
+    {
+      "id": "beh_afarid",
+      "name": "به‌آفرید",
+      "role": "بانو",
+      "era": "کیانی",
+      "desc": "دختر گشتاسپ و خواهر اسفندیار.",
+      "category": "women",
+      "categoryKey": "women"
+    },
+    {
+      "id": "jahangir_rostam",
+      "name": "جهانگیر",
+      "role": "پهلوان",
+      "era": "کیانی",
+      "desc": "پسر رستم در روایات حماسی و منضمات شاهنامه.",
+      "category": "heroes_and_kings",
+      "categoryKey": "heroes"
+    },
+    {
+      "id": "khaqan_chin",
+      "name": "خاقان چین",
+      "role": "دشمن",
+      "era": "کیانی",
+      "desc": "پادشاه چین که به یاری افراسیاب آمد و اسیر رستم شد.",
+      "category": "turan_and_enemies",
+      "categoryKey": "enemies"
+    },
+    {
+      "id": "kharrad",
+      "name": "خراد",
+      "role": "پهلوان",
+      "era": "کیانی",
+      "desc": "از پهلوانان ایرانی.",
+      "category": "heroes_and_kings",
+      "categoryKey": "heroes"
+    },
+    {
+      "id": "khosrow_mill",
+      "name": "خسرو آسیابان",
+      "role": "دشمن",
+      "era": "تاریخی",
+      "desc": "آسیابانی در مرو که به فرمان ماهوی سوری یزدگرد سوم را در آسیاب کشت.",
+      "category": "turan_and_enemies",
+      "categoryKey": "enemies"
+    },
+    {
+      "id": "khosrow_anushirvan",
+      "name": "خسرو انوشیروان (دادگر)",
+      "role": "شاه",
+      "era": "تاریخی",
+      "desc": "با وزارت بزرگمهر حکیم دوران طلایی دادگری و دانش را رقم زد.",
+      "category": "heroes_and_kings",
+      "categoryKey": "heroes",
+      "father": "qobad_1"
+    },
+    {
+      "id": "daqiqi",
+      "name": "دقیقی توسی",
+      "role": "اسطوره",
+      "era": "کیانی",
+      "desc": "شاعری که هزار بیت نخست پادشاهی گشتاسپ را سرود و فردوسی آن را در شاهنامه آورد.",
+      "category": "wise_and_priests",
+      "categoryKey": "wise"
+    },
+    {
+      "id": "demur",
+      "name": "دمور",
+      "role": "دشمن",
+      "era": "کیانی",
+      "desc": "پهلوان تورانی که در نبرد کین سیاوش به دست رستم کشته شد.",
+      "category": "turan_and_enemies",
+      "categoryKey": "enemies"
+    },
+    {
+      "id": "rostam_farrokhzad",
+      "name": "رستم فرخزاد",
+      "role": "پهلوان",
+      "era": "تاریخی",
+      "desc": "سپهسالار ایران در نبرد قادسیه و نویسنده نامه مشهور به برادرش.",
+      "category": "heroes_and_kings",
+      "categoryKey": "heroes"
+    },
+    {
+      "id": "rowshanak",
+      "name": "روشنک",
+      "role": "بانو",
+      "era": "کیانی",
+      "desc": "به وصیت دارا به همسری اسکندر درآمد.",
+      "category": "women",
+      "categoryKey": "women",
+      "father": "dara"
+    },
+    {
+      "id": "ruyin_opponent_bizhan",
+      "name": "رویین (پسر پیران)",
+      "role": "دشمن",
+      "era": "کیانی",
+      "desc": "پسر پیران ویسه که در جنگ دوازده‌رخ به دست بیژن کشته شد.",
+      "category": "turan_and_enemies",
+      "categoryKey": "enemies"
+    },
+    {
+      "id": "zarbanu",
+      "name": "زربانو",
+      "role": "بانو",
+      "era": "کیانی",
+      "desc": "دختر رستم و خواهر بانوگشسب.",
+      "category": "women",
+      "categoryKey": "women"
+    },
+    {
+      "id": "zarivan",
+      "name": "زریوان",
+      "role": "پهلوان",
+      "era": "کیانی",
+      "desc": "پسر توس که در نبرد با تورانیان کشته شد.",
+      "category": "heroes_and_kings",
+      "categoryKey": "heroes",
+      "father": "tus"
+    },
+    {
+      "id": "sasan",
+      "name": "ساسان",
+      "role": "پهلوان",
+      "era": "تاریخی",
+      "desc": "پس از جانشینی همای به هند رفت و شبانی پیشه کرد.",
+      "category": "heroes_and_kings",
+      "categoryKey": "heroes",
+      "father": "bahman"
+    },
+    {
+      "id": "savah_shah",
+      "name": "ساوه شاه",
+      "role": "دشمن",
+      "era": "تاریخی",
+      "desc": "پادشاه ترک که به ایران حمله کرد و به دست بهرام چوبین کشته شد.",
+      "category": "turan_and_enemies",
+      "categoryKey": "enemies"
+    },
+    {
+      "id": "serv",
+      "name": "سرو (شاه یمن)",
+      "role": "شاه",
+      "era": "اساطیری",
+      "desc": "پادشاه خردمند یمن که سه دخترش را به همسری پسران فریدون درآورد.",
+      "category": "heroes_and_kings",
+      "categoryKey": "heroes"
+    },
+    {
+      "id": "sarkash",
+      "name": "سرکش",
+      "role": "اسطوره",
+      "era": "تاریخی",
+      "desc": "موسیقی‌دان دربار خسرو پرویز و رقیب باربد.",
+      "category": "wise_and_priests",
+      "categoryKey": "wise"
+    },
+    {
+      "id": "sahi_yemen",
+      "name": "سهی",
+      "role": "بانو",
+      "era": "اساطیری",
+      "desc": "دختر کوچک شاه یمن و همسر ایرج.",
+      "category": "women",
+      "categoryKey": "women"
+    },
+    {
+      "id": "sufrai",
+      "name": "سوفرای (سوخرا)",
+      "role": "پهلوان",
+      "era": "تاریخی",
+      "desc": "سپهسالار بزرگ ساسانی در زمان پیروز و قباد.",
+      "category": "heroes_and_kings",
+      "categoryKey": "heroes"
+    },
+    {
+      "id": "sepehram_opponent_hajir",
+      "name": "سپهرم",
+      "role": "دشمن",
+      "era": "کیانی",
+      "desc": "از خویشان افراسیاب که در دوازده‌رخ به دست هجیر کشته شد.",
+      "category": "turan_and_enemies",
+      "categoryKey": "enemies"
+    },
+    {
+      "id": "sepinud",
+      "name": "سپینود",
+      "role": "بانو",
+      "era": "تاریخی",
+      "desc": "دختر شنگل شاه هند و همسر بهرام گور.",
+      "category": "women",
+      "categoryKey": "women"
+    },
+    {
+      "id": "shapur_nastuh",
+      "name": "شاپور (پسر نستوه)",
+      "role": "پهلوان",
+      "era": "اساطیری",
+      "desc": "از پهلوانان ایران در سپاه منوچهر.",
+      "category": "heroes_and_kings",
+      "categoryKey": "heroes"
+    },
+    {
+      "id": "shapur_2",
+      "name": "شاپور ذوالاکتاف (دوم)",
+      "role": "شاه",
+      "era": "تاریخی",
+      "desc": "پیش از تولد به پادشاهی رسید و مرزهای ایران را امن کرد.",
+      "category": "heroes_and_kings",
+      "categoryKey": "heroes"
+    },
+    {
+      "id": "shapur_1",
+      "name": "شاپور یکم",
+      "role": "شاه",
+      "era": "تاریخی",
+      "desc": "قیصر روم را شکست داد و شهرهای بسیاری ساخت.",
+      "category": "heroes_and_kings",
+      "categoryKey": "heroes"
+    },
+    {
+      "id": "shabdiz",
+      "name": "شبدیز",
+      "role": "اسطوره",
+      "era": "تاریخی",
+      "desc": "اسب سیاه و محبوب خسرو پرویز.",
+      "category": "mythical_and_divs",
+      "categoryKey": "mythical"
+    },
+    {
+      "id": "shangol",
+      "name": "شنگل",
+      "role": "دشمن",
+      "era": "کیانی",
+      "desc": "نام پادشاه هند هم در عصر کاموس کشانی (هم‌پیمان افراسیاب) و هم در روزگار بهرام گور.",
+      "category": "turan_and_enemies",
+      "categoryKey": "enemies"
+    },
+    {
+      "id": "shidush",
+      "name": "شیدوش",
+      "role": "پهلوان",
+      "era": "کیانی",
+      "desc": "پسر گودرز و از پهلوانان جنگ دوازده‌رخ.",
+      "category": "heroes_and_kings",
+      "categoryKey": "heroes"
+    },
+    {
+      "id": "taliman",
+      "name": "طلیمان",
+      "role": "پهلوان",
+      "era": "اساطیری",
+      "desc": "از سرداران سپاه منوچهر در نبرد با سلم و تور.",
+      "category": "heroes_and_kings",
+      "categoryKey": "heroes"
+    },
+    {
+      "id": "tush_esfandiyar",
+      "name": "طوش",
+      "role": "پهلوان",
+      "era": "کیانی",
+      "desc": "پسر اسفندیار که در داستان رستم و اسفندیار حضور دارد.",
+      "category": "heroes_and_kings",
+      "categoryKey": "heroes"
+    },
+    {
+      "id": "farhad",
+      "name": "فرهاد",
+      "role": "پهلوان",
+      "era": "کیانی",
+      "desc": "از پهلوانان سپاه ایران در عصر کاووس و کیخسرو.",
+      "category": "heroes_and_kings",
+      "categoryKey": "heroes"
+    },
+    {
+      "id": "farhad_kuhkand",
+      "name": "فرهاد (در خسرو و شیرین)",
+      "role": "پهلوان",
+      "era": "تاریخی",
+      "desc": "سردار و عاشق شیرین در روایت‌های ساسانی.",
+      "category": "heroes_and_kings",
+      "categoryKey": "heroes"
+    },
+    {
+      "id": "zanguleh_opponent_foruhal",
+      "name": "فروهل",
+      "role": "پهلوان",
+      "era": "کیانی",
+      "desc": "از پهلوانان سپاه ایران که در جنگ دوازده‌رخ زنگوله را شکست داد.",
+      "category": "heroes_and_kings",
+      "categoryKey": "heroes"
+    },
+    {
+      "id": "for_hindi",
+      "name": "فور هندی",
+      "role": "دشمن",
+      "era": "کیانی",
+      "desc": "پادشاه هند که در نبرد با اسکندر کشته شد.",
+      "category": "turan_and_enemies",
+      "categoryKey": "enemies"
+    },
+    {
+      "id": "qobad_qaren",
+      "name": "قباد (برادر قارن)",
+      "role": "پهلوان",
+      "era": "اساطیری",
+      "desc": "برادر قارن که در نبرد با بارمان تورانی کشته شد.",
+      "category": "heroes_and_kings",
+      "categoryKey": "heroes"
+    },
+    {
+      "id": "qobad_1",
+      "name": "قباد یکم",
+      "role": "شاه",
+      "era": "تاریخی",
+      "desc": "پدر انوشیروان و معاصر مزدک.",
+      "category": "heroes_and_kings",
+      "categoryKey": "heroes"
+    },
+    {
+      "id": "qaisar_rum",
+      "name": "قیصر روم",
+      "role": "دشمن",
+      "era": "کیانی",
+      "desc": "عنوان پادشاهان روم در شاهنامه در دوره‌های گشتاسپ، شاپور، انوشیروان و خسرو پرویز.",
+      "category": "turan_and_enemies",
+      "categoryKey": "enemies"
+    },
+    {
+      "id": "lahak",
+      "name": "لهاک",
+      "role": "پهلوان",
+      "era": "کیانی",
+      "desc": "پس از دوازده‌رخ هنگام فرار به دست گستهم نوذر کشته شد.",
+      "category": "heroes_and_kings",
+      "categoryKey": "heroes",
+      "father": "viseh"
+    },
+    {
+      "id": "manuchehr_mother",
+      "name": "مادر منوچهر (دختر ایرج)",
+      "role": "بانو",
+      "era": "اساطیری",
+      "desc": "دختر ایرج و همسر پشنگ؛ مادر منوچهر. این پیوندِ ازدواج، آشتی میان تبار ایران (ایرج) و توران را نمایانگر می‌کند و منوچهر از او زاده شد.",
+      "aliases": [
+        "دختر ایرج"
+      ],
+      "category": "women",
+      "categoryKey": "women",
+      "aka": "دختر ایرج"
+    },
+    {
+      "id": "mani",
+      "name": "مانی",
+      "role": "اسطوره",
+      "era": "تاریخی",
+      "desc": "مدعی پیامبری و نقاش چیره‌دست در عصر شاپور.",
+      "category": "wise_and_priests",
+      "categoryKey": "wise"
+    },
+    {
+      "id": "mahuy_suri",
+      "name": "ماهوی سوری",
+      "role": "دشمن",
+      "era": "تاریخی",
+      "desc": "مرزبان مرو که فرمان قتل یزدگرد سوم را داد.",
+      "category": "turan_and_enemies",
+      "categoryKey": "enemies"
+    },
+    {
+      "id": "mahyar_janusiyar",
+      "name": "ماهیار و جانوسیار",
+      "role": "دشمن",
+      "era": "کیانی",
+      "desc": "دو وزیر خائن دارا که او را در نبرد با اسکندر زخمی کردند و به دست اسکندر به دار آویخته شدند.",
+      "category": "turan_and_enemies",
+      "categoryKey": "enemies"
+    },
+    {
+      "id": "mah_azadeh",
+      "name": "ماه‌آزاده",
+      "role": "بانو",
+      "era": "اساطیری",
+      "desc": "دختر میانی شاه یمن و همسر تور.",
+      "category": "women",
+      "categoryKey": "women"
+    },
+    {
+      "id": "mah_afarid",
+      "name": "ماه‌آفرید",
+      "role": "پهلوان",
+      "era": "کیانی",
+      "desc": "دختری که پس از مرگ ایرج از او دختری به دنیا آمد.",
+      "category": "heroes_and_kings",
+      "categoryKey": "heroes",
+      "spouses": [
+        "iraj"
+      ]
+    },
+    {
+      "id": "maryam",
+      "name": "مریم",
+      "role": "بانو",
+      "era": "تاریخی",
+      "desc": "دختر قیصر روم، همسر خسرو پرویز و مادر شیرویه.",
+      "category": "women",
+      "categoryKey": "women"
+    },
+    {
+      "id": "mazdak",
+      "name": "مزدک",
+      "role": "اسطوره",
+      "era": "تاریخی",
+      "desc": "موبد اصلاح‌گر در روزگار قباد یکم که به دست انوشیروان کشته شد.",
+      "category": "wise_and_priests",
+      "categoryKey": "wise"
+    },
+    {
+      "id": "monzer",
+      "name": "منذر (شاه حیره)",
+      "role": "شاه",
+      "era": "تاریخی",
+      "desc": "پرورش‌دهنده بهرام گور در یمن و حیره.",
+      "category": "heroes_and_kings",
+      "categoryKey": "heroes"
+    },
+    {
+      "id": "mahransetad",
+      "name": "مهران ستاد",
+      "role": "اسطوره",
+      "era": "تاریخی",
+      "desc": "پیرمرد خردمند دربار انوشیروان که برای خواستگاری دختر خاقان چین رفت.",
+      "category": "wise_and_priests",
+      "categoryKey": "wise"
+    },
+    {
+      "id": "mehrnush",
+      "name": "مهرنوش",
+      "role": "پهلوان",
+      "era": "کیانی",
+      "desc": "پسر اسفندیار که در زابل به دست فرامرز کشته شد.",
+      "category": "heroes_and_kings",
+      "categoryKey": "heroes"
+    },
+    {
+      "id": "mehrak_nushzad",
+      "name": "مهرک نوشزاد",
+      "role": "دشمن",
+      "era": "تاریخی",
+      "desc": "حاکم جهرم که در غیاب اردشیر به استخر تاخت و به دست اردشیر کشته شد.",
+      "category": "turan_and_enemies",
+      "categoryKey": "enemies"
+    },
+    {
+      "id": "narsi_sasanian",
+      "name": "نرسی",
+      "role": "شاه",
+      "era": "تاریخی",
+      "desc": "پسر شاپور یکم و شاه ساسانی.",
+      "category": "heroes_and_kings",
+      "categoryKey": "heroes"
+    },
+    {
+      "id": "nastuh",
+      "name": "نستوه",
+      "role": "پهلوان",
+      "era": "کیانی",
+      "desc": "پسر گودرز از سرداران سپاه کیخسرو.",
+      "category": "heroes_and_kings",
+      "categoryKey": "heroes"
+    },
+    {
+      "id": "noman",
+      "name": "نعمان",
+      "role": "پهلوان",
+      "era": "تاریخی",
+      "desc": "پسر منذر و هم‌بازی بهرام گور.",
+      "category": "heroes_and_kings",
+      "categoryKey": "heroes"
+    },
+    {
+      "id": "nushzad",
+      "name": "نوشزاد",
+      "role": "شاه",
+      "era": "تاریخی",
+      "desc": "پسر انوشیروان که در جندی‌شاپور بر پدر شورید و کشته شد.",
+      "category": "heroes_and_kings",
+      "categoryKey": "heroes"
+    },
+    {
+      "id": "nush_azar",
+      "name": "نوش‌آذر",
+      "role": "پهلوان",
+      "era": "کیانی",
+      "desc": "پسر اسفندیار که به دست زواره کشته شد.",
+      "category": "heroes_and_kings",
+      "categoryKey": "heroes"
+    },
+    {
+      "id": "nakisa",
+      "name": "نکیسا",
+      "role": "اسطوره",
+      "era": "تاریخی",
+      "desc": "چنگ‌نواز برجسته دربار خسرو پرویز.",
+      "category": "wise_and_priests",
+      "categoryKey": "wise"
+    },
+    {
+      "id": "hormozd_4",
+      "name": "هرمز چهارم",
+      "role": "شاه",
+      "era": "تاریخی",
+      "desc": "در پی شورش بهرام چوبین و توطئه بندوی و گستهم کور و کشته شد.",
+      "category": "heroes_and_kings",
+      "categoryKey": "heroes",
+      "father": "khosrow_anushirvan"
+    },
+    {
+      "id": "homa_goshtasp",
+      "name": "هما (دختر گشتاسپ)",
+      "role": "بانو",
+      "era": "کیانی",
+      "desc": "دختر گشتاسپ که به اسارت ارجاسب درآمد و به دست برادرش اسفندیار در رویین‌دژ آزاد شد.",
+      "category": "women",
+      "categoryKey": "women"
+    },
+    {
+      "id": "hom_abed",
+      "name": "هوم عابد",
+      "role": "اسطوره",
+      "era": "کیانی",
+      "desc": "زاهدی که افراسیاب را در غار کوه هنگ شناسایی کرد و به بند کشید.",
+      "category": "wise_and_priests",
+      "categoryKey": "wise"
+    },
+    {
+      "id": "varazad",
+      "name": "ورازاد",
+      "role": "دشمن",
+      "era": "کیانی",
+      "desc": "پادشاه سپنجاب که به یاری افراسیاب آمد و به دست رستم کشته شد.",
+      "category": "turan_and_enemies",
+      "categoryKey": "enemies"
+    },
+    {
+      "id": "parmoudeh",
+      "name": "پرموده",
+      "role": "دشمن",
+      "era": "تاریخی",
+      "desc": "پسر ساوه شاه که پس از شکست از بهرام چوبین به دربار هرمز چهارم پناه برد.",
+      "category": "turan_and_enemies",
+      "categoryKey": "enemies"
+    },
+    {
+      "id": "puladghandi",
+      "name": "پولادغندی",
+      "role": "دشمن",
+      "era": "کیانی",
+      "desc": "پهلوان دیوسان در سپاه توران که در کشتی به دست رستم مغلوب شد.",
+      "category": "mythical_and_divs",
+      "categoryKey": "mythical"
+    },
+    {
+      "id": "piruz_1",
+      "name": "پیروز یکم",
+      "role": "شاه",
+      "era": "تاریخی",
+      "desc": "پدر قباد که در جنگ با خوشنواز هپتالی کشته شد.",
+      "category": "heroes_and_kings",
+      "categoryKey": "heroes"
+    },
+    {
+      "id": "zand_razm",
+      "name": "ژنده‌رزم",
+      "role": "پهلوان",
+      "era": "کیانی",
+      "desc": "دایی سهراب که در اردوگاه ایران به دست رستم کشته شد.",
+      "category": "heroes_and_kings",
+      "categoryKey": "heroes"
+    },
+    {
+      "id": "kakuy",
+      "name": "کاکوی",
+      "role": "پهلوان",
+      "era": "کیانی",
+      "desc": "در نبرد با منوچهر به دست او کشته شد.",
+      "category": "heroes_and_kings",
+      "categoryKey": "heroes"
+    },
+    {
+      "id": "keshvad",
+      "name": "کشواد",
+      "role": "پهلوان",
+      "era": "کیانی",
+      "desc": "پدر گودرز از خاندان قارن.",
+      "category": "heroes_and_kings",
+      "categoryKey": "heroes",
+      "father": "qaren"
+    },
+    {
+      "id": "kashvad_qaren",
+      "name": "کشواد زرین‌کلاه",
+      "role": "پهلوان",
+      "era": "اساطیری",
+      "desc": "پدر گودرز و از سرداران بزرگ منوچهر و کاووس.",
+      "category": "heroes_and_kings",
+      "categoryKey": "heroes"
+    },
+    {
+      "id": "kondrow",
+      "name": "کندرو",
+      "role": "اسطوره",
+      "era": "اساطیری",
+      "desc": "وزیر و پیشکار دربار ضحاک.",
+      "category": "wise_and_priests",
+      "categoryKey": "wise"
+    },
+    {
+      "id": "koyd_hindi",
+      "name": "کید هندی",
+      "role": "اسطوره",
+      "era": "کیانی",
+      "desc": "پادشاه خردمند هند که ده خواب شگفت‌انگیز دید و با اسکندر پیمان صلح بست.",
+      "category": "wise_and_priests",
+      "categoryKey": "wise"
+    },
+    {
+      "id": "kay_pashin",
+      "name": "کی‌پشین",
+      "role": "پهلوان",
+      "era": "تاریخی",
+      "desc": "نیای لهراسپ.",
+      "category": "heroes_and_kings",
+      "categoryKey": "heroes"
+    },
+    {
+      "id": "gordiyeh",
+      "name": "گردیه",
+      "role": "بانو",
+      "era": "تاریخی",
+      "desc": "خواهر خردمند و شجاع بهرام چوبین.",
+      "category": "women",
+      "categoryKey": "women"
+    },
+    {
+      "id": "golnar",
+      "name": "گلنار",
+      "role": "بانو",
+      "era": "تاریخی",
+      "desc": "بانویی که اردشیر بابکان را در گریز از کاخ اردوان یاری داد.",
+      "category": "women",
+      "categoryKey": "women"
+    },
+    {
+      "id": "zurvan_story",
+      "name": "زروان",
+      "role": "شاه",
+      "era": "تاریخی",
+      "desc": "پادشاه نامور حکایت زروان، پیوستهٔ داستان نوشیروان؛ در این حکایت آزمودن مردمان و گفت‌وگو با مردی جهودی نقش دارد.",
+      "category": "heroes_and_kings",
+      "categoryKey": "heroes"
+    },
+    {
+      "id": "mahbod",
+      "name": "مهبود",
+      "role": "اسطوره",
+      "era": "تاریخی",
+      "desc": "دستور و خزانه‌دار نامدار در حکایت‌های پیوستهٔ نوشیروان و زروان؛ خوان و نوش از دست او بود و نامش به پاکی پیوسته است.",
+      "category": "wise_and_priests",
+      "categoryKey": "wise"
+    },
+    {
+      "id": "poladvand",
+      "name": "پولادوند",
+      "role": "پهلوان",
+      "era": "تاریخی",
+      "desc": "از برادران پولادوند در داستان خاقان چین (ضمیمهٔ خسرو پرویز)؛ نامهٔ خاقان نزد او می‌رسد و به دشت می‌آید.",
+      "category": "heroes_and_kings",
+      "categoryKey": "heroes"
+    },
+    {
+      "id": "mirin",
+      "name": "میرین",
+      "role": "پهلوان",
+      "era": "کیانی",
+      "desc": "جوان‌مرد رومی در حکایت گشسب و گرشواز (بخش لهراسپ)؛ با هیشوی و مهتران خزر در پیوند و دیدار است.",
+      "category": "heroes_and_kings",
+      "categoryKey": "heroes"
+    },
+    {
+      "id": "heshvi",
+      "name": "هیشوی",
+      "role": "اسطوره",
+      "era": "کیانی",
+      "desc": "پیرزن خردمند حکایت گشسب و گرشواز؛ از او سخن گشتاسپ بازگو می‌شود و دینار و هدیه نزد او می‌رود.",
+      "category": "wise_and_priests",
+      "categoryKey": "wise"
+    },
+    {
+      "id": "lanbak",
+      "name": "لنبک آبکش",
+      "role": "پهلوان",
+      "era": "تاریخی",
+      "desc": "سقای روستا در داستان بهرام گور؛ هنگام مهمانی شاه نزد زردشتیِ روستا، خوانِ آب‌پخش با او بود.",
+      "category": "heroes_and_kings",
+      "categoryKey": "heroes"
+    },
+    {
+      "id": "sofzay",
+      "name": "سوفزای",
+      "role": "پهلوان",
+      "era": "تاریخی",
+      "desc": "از ناموران درگاه در داستان یزدگرد بزه‌گر؛ آگاهی‌ها و نامه‌های کارها نزد او می‌چرخد و کارها شایستهٔ او بود.",
+      "category": "heroes_and_kings",
+      "categoryKey": "heroes"
+    },
+    {
+      "id": "ahran",
+      "name": "اهرن",
+      "role": "اسطوره",
+      "era": "کیانی",
+      "desc": "پیلتن و پرستندهٔ خزر در حکایت گشسب و گرشواز؛ با میرین رومی در گفت‌وگو و دیدار است.",
+      "category": "wise_and_priests",
+      "categoryKey": "wise"
+    },
+    {
+      "id": "maqature",
+      "name": "مقاتوره",
+      "role": "دشمن",
+      "era": "تاریخی",
+      "desc": "سردار سپاه چین در زمان خسرو پرویز و هم‌پیمان خاقان؛ سرانجام در نبرد بر شخ بی‌آب به دست بهرام چوبین کشته شد.",
+      "category": "turan_and_enemies",
+      "categoryKey": "enemies"
+    },
+    {
+      "id": "baranush",
+      "name": "برانوش",
+      "role": "دشمن",
+      "era": "تاریخی",
+      "desc": "پهلوان بدنام رومی در داستان شاپور پسر اردشیر؛ شاه ایران او را در نبرد از میان برداشت.",
+      "category": "turan_and_enemies",
+      "categoryKey": "enemies"
+    },
+    {
+      "id": "tayir_ghassani",
+      "name": "طایر شیردل",
+      "role": "دشمن",
+      "era": "تاریخی",
+      "desc": "شیردل از غسانیان در داستان شاپور ذوالاکتاف؛ سالی نزد او ماند و دختِ ماه‌چهرش به شاه داده شد.",
+      "category": "turan_and_enemies",
+      "categoryKey": "enemies"
+    },
+    {
+      "id": "raham",
+      "name": "راهام",
+      "role": "پهلوان",
+      "era": "تاریخی",
+      "desc": "از دو برادر میزبان بهرام گور در روستای آتشکده‌نشین؛ مردی پرسیم‌وند و زرنگار که شاه نزد او و برادرش مهمان شد.",
+      "category": "heroes_and_kings",
+      "categoryKey": "heroes"
+    },
+    {
+      "id": "elyas_khazar",
+      "name": "الیاس",
+      "role": "پهلوان",
+      "era": "کیانی",
+      "desc": "مهتر خزر در حکایت گشسب و گرشواز؛ نامهٔ قیصر روم نزد او می‌رسد و از او خوانده می‌شود.",
+      "category": "heroes_and_kings",
+      "categoryKey": "heroes"
+    },
+    {
+      "id": "nihatous",
+      "name": "نیاطوس",
+      "role": "پهلوان",
+      "era": "تاریخی",
+      "desc": "سردار در داستان خسرو پرویز؛ برادر جنگی و هم‌پیمان که بیامد، پذیرفت و در برگرفته شد.",
+      "category": "heroes_and_kings",
+      "categoryKey": "heroes"
+    },
+    {
+      "id": "rashnavad",
+      "name": "رشنواد",
+      "role": "دشمن",
+      "era": "کیانی",
+      "desc": "سپهدار بدنام در داستان همای چهرزاد؛ سپاه گرد آورد و غمی گشت زان.",
+      "category": "turan_and_enemies",
+      "categoryKey": "enemies"
+    },
+    {
+      "id": "tahinush",
+      "name": "طینوش",
+      "role": "دشمن",
+      "era": "کیانی",
+      "desc": "پسر قیدافه، پادشاه خردمند اندلس؛ داماد فور هندی و هم‌روزگار اسکندر که با قیدروش اسپ‌افگن بود.",
+      "category": "turan_and_enemies",
+      "categoryKey": "enemies"
+    },
+    {
+      "id": "qolun",
+      "name": "قلون",
+      "role": "پهلوان",
+      "era": "کیانی",
+      "desc": "دلاور در داستان گرشاسپ؛ به فرمان شاه نزد او رفت و از کارها آگاه شد.",
+      "category": "heroes_and_kings",
+      "categoryKey": "heroes"
+    },
+    {
+      "id": "barzui",
+      "name": "برزوی",
+      "role": "پهلوان",
+      "era": "تاریخی",
+      "desc": "نامور در داستان‌های ساسانی (شاپور ذوالاکتاف و بهرام گور)؛ زیستن‌اش پسندیده ستوده شده و نامش در کارهای دردمندی می‌آید.",
+      "category": "heroes_and_kings",
+      "categoryKey": "heroes"
+    },
+    {
+      "id": "shiruy_fereydun",
+      "name": "شیروی (سپهدار فریدون)",
+      "role": "پهلوان",
+      "era": "اساطیری",
+      "desc": "سپهدار فریدون در جنگ با ضحاک؛ «سپهکش چو شیروی و چون آوگان» و مبارز درنده‌شیر. همین نام در روزگار ساسانی بر شیرویه/قباد دوم نیز می‌آید.",
+      "category": "heroes_and_kings",
+      "categoryKey": "heroes"
+    },
+    {
+      "id": "kahram",
+      "name": "کهرم",
+      "role": "دشمن",
+      "era": "کیانی",
+      "desc": "تیغ‌زن تورانی در دوازده‌رخ و سپاه توران؛ در میسرهٔ سپاه با برته هم‌یاور بود.",
+      "category": "turan_and_enemies",
+      "categoryKey": "enemies"
+    },
+    {
+      "id": "shamasas",
+      "name": "شماساس",
+      "role": "دشمن",
+      "era": "کیانی",
+      "desc": "از بزرگان توران در داستان نوذر؛ همراه خزروان، کز پیش جیحون برفت.",
+      "category": "turan_and_enemies",
+      "categoryKey": "enemies"
+    },
+    {
+      "id": "jahn_turan",
+      "name": "جهن",
+      "role": "دشمن",
+      "era": "کیانی",
+      "desc": "از سپهداران توران کنار گرسیوز و پولاد؛ در جنگ بزرگ کیخسرو با توران میسرهٔ سپاه به او سپرده شد.",
+      "category": "turan_and_enemies",
+      "categoryKey": "enemies"
+    },
+    {
+      "id": "baytqun",
+      "name": "بیطقون",
+      "role": "اسطوره",
+      "era": "کیانی",
+      "desc": "خردمند در داستان اسکندر؛ مشاور و تخت‌نشین نزد شاه که پرسش‌های او را پاسخ می‌گفت.",
+      "category": "wise_and_priests",
+      "categoryKey": "wise"
+    },
+    {
+      "id": "pilashan",
+      "name": "پلاشان",
+      "role": "دشمن",
+      "era": "کیانی",
+      "desc": "پهلوان تورانی بیداردل با درفش خود در سپاه توران؛ در داستان فرود و نبردهای کیخسرو با توران پیشاپیش سپاه بود.",
+      "category": "turan_and_enemies",
+      "categoryKey": "enemies"
+    },
+    {
+      "id": "gurgasar_turk",
+      "name": "گرگسار",
+      "role": "دشمن",
+      "era": "کیانی",
+      "desc": "ترکِ بدنام در داستان گشتاسپ و ارجاسپ؛ همنام سرزمین سگسار/گرگسار در آسیای میانه.",
+      "category": "turan_and_enemies",
+      "categoryKey": "enemies"
+    },
+    {
+      "id": "barmayeh_cowherd",
+      "name": "برمایه",
+      "role": "پهلوان",
+      "era": "اساطیری",
+      "desc": "گاوکش نامور در داستان ضحاک؛ «همان گاوکش نام برمایه بود» — نام گاوش درخواست شاه شد.",
+      "category": "heroes_and_kings",
+      "categoryKey": "heroes"
     }
   ],
   "families": [
     {
-      "id": "fam_nariman",
-      "name": "دودمان زابل — از نریمان تا رستم",
-      "desc": "تبار پهلوانان سیستان: از نریمان تا سام، زال، رستم و فرزندانش؛ خاندانی که تاج‌وتخت کیانیان بر شانه‌هایشان استوار بود.",
+      "id": "pishdadian",
+      "name": "دودمان پیشدادیان",
+      "desc": "نخستین پادشاهان جهان در شاهنامه از کیومرث تا گرشاسپ که بنیادهای تمدن بشری را نهادند.",
       "members": [
-        "nariman",
-        "sam",
-        "zal",
-        "rostam",
-        "sohrab",
-        "shaghad"
-      ]
-    },
-    {
-      "id": "fam_kayani",
-      "name": "دودمان کیانی",
-      "desc": "از کیقباد آغاز می‌شود، با کی‌کاووس بالا می‌گیرد، با سوگ سیاوش می‌سوزد و با کیخسرو به اوج می‌رسد.",
-      "members": [
-        "kiqobad",
-        "kikavus",
-        "siavash",
-        "kaykhosrow"
-      ]
-    },
-    {
-      "id": "fam_fereydun",
-      "name": "فریدون و نسل ایرج",
-      "desc": "تقسیم جهان میان سه پسر، قتل ایرج و خون‌خواهی منوچهر؛ ریشهٔ جنگ‌های ایران و توران در همین خانه است.",
-      "members": [
+        "siamak",
+        "hushang",
+        "tahmuras",
+        "jamshid",
+        "shahrnaz",
+        "arnavaz",
+        "abtin",
+        "faranak",
         "fereydun",
         "salm",
         "tur",
         "iraj",
+        "mah_afarid",
+        "pashang_iran",
         "manuchehr",
-        "nozar",
-        "tus"
+        "tus",
+        "gostaham_nowzar",
+        "zarivan",
+        "zav",
+        "garshasp_king"
       ]
     },
     {
-      "id": "fam_turan",
-      "name": "خانهٔ افراسیاب در توران",
-      "desc": "خانهٔ دشمنان ایران؛ در همان خانه اما دو چهرهٔ روشن هم هست: فرنگیس مادر کیخسرو و منیژه عاشق بیژن.",
+      "id": "zahhak_house",
+      "name": "خاندان ضحاک (تازی)",
+      "desc": "دودمان تازیان و ماردوش که هزار سال بر ایران فرمان راندند.",
       "members": [
-        "afrasiyab",
-        "garsivaz",
+        "mardas",
+        "zahhak",
+        "kakuy"
+      ]
+    },
+    {
+      "id": "zabol_nariman",
+      "name": "دودمان زابل و خاندان نریمان (رستم)",
+      "desc": "جهان‌پهلوانان سیستان و زابلستان و پشتیبانان تاج و تخت ایران، همراه با پیوند خاندان مهراب کابلی.",
+      "members": [
+        "garshasp_hero",
+        "nariman",
+        "sam",
+        "zal",
+        "sindokht",
+        "rudabeh",
+        "rostam",
+        "tahmineh",
+        "sohrab",
+        "barzu",
+        "faramarz",
+        "banu_goshasp",
+        "zavareh",
+        "shaghad"
+      ]
+    },
+    {
+      "id": "kayanian",
+      "name": "دودمان کیانیان",
+      "desc": "پادشاهان بزرگ ایران از کیقباد تا دارای داراب که دوره اوج نبردهای ایران و توران و ظهور زرتشت است.",
+      "members": [
+        "sudabeh",
+        "fariborz",
+        "jarireh",
         "farangis",
-        "manijeh"
-      ]
-    },
-    {
-      "id": "fam_kave",
-      "name": "خانهٔ گودرز — تبار کاوه",
-      "desc": "تبار کاوه آهنگر که در روزگار کیانیان ستون سپاه ایران بودند: گودرز، گیو، بانو گشسپ و بیژن.",
-      "members": [
-        "goudarz",
-        "giv",
-        "banugoshesp",
-        "bijan"
-      ]
-    },
-    {
-      "id": "fam_goshtasp",
-      "name": "لهراسپ، گشتاسپ و اسفندیار",
-      "desc": "آخرین شاخهٔ کیانیان: پادشاه دین نو، پهلوان هفت‌خوان و سرنوشت تلخ پیوندشان با رستم.",
-      "members": [
+        "kay_pashin",
         "lohrasp",
+        "zarir",
+        "bastur",
         "goshtasp",
-        "esfandiyar"
+        "katayun",
+        "esfandiyar",
+        "pashutan",
+        "bahman",
+        "homay",
+        "darab",
+        "dara",
+        "rowshanak"
+      ]
+    },
+    {
+      "id": "gudarzian",
+      "name": "خاندان گودرز (گودرزیان)",
+      "desc": "بزرگ‌ترین خاندان پهلوانی ایران از نسل کاوه آهنگر که هفتاد و هشت پهلوان آن‌ها در جنگ‌های ایران و توران جنگیدند.",
+      "members": [
+        "kaveh",
+        "qaren",
+        "keshvad",
+        "giv",
+        "rohham",
+        "bahram_gudarz",
+        "hojir",
+        "shidush",
+        "nastuh"
+      ]
+    },
+    {
+      "id": "turan_afrasiab",
+      "name": "دودمان توران و خاندان ویسه",
+      "desc": "پادشاهان و پهلوانان توران از نسل تور پسر فریدون که دشمنان اصلی ایران در عصر پهلوانی بودند.",
+      "members": [
+        "zadsham",
+        "pashang_turan",
+        "garsivaz",
+        "aghrirath",
+        "shideh",
+        "viseh",
+        "piran",
+        "golshahr",
+        "human",
+        "barman",
+        "lahak",
+        "farshidvard_turan",
+        "pilsam"
+      ]
+    },
+    {
+      "id": "sasanian",
+      "name": "دودمان ساسانیان",
+      "desc": "پادشاهان ساسانی از اردشیر بابکان تا یزدگرد سوم که بخش تاریخی شاهنامه را تشکیل می‌دهند.",
+      "members": [
+        "sasan",
+        "babak",
+        "shapur_1",
+        "shapur_2",
+        "yazdgerd_1",
+        "bahram_gur",
+        "qobad_1",
+        "khosrow_anushirvan",
+        "hormozd_4",
+        "shirin",
+        "shiruyeh",
+        "purandokht",
+        "azarmidokht",
+        "yazdgerd_3"
       ]
     }
   ],
   "places": [
+    {
+      "id": "azar_borzin_mehr",
+      "name": "آتشکده آذر برزین‌مهر (ریوند)",
+      "desc": "آتشکده مقدسی که گشتاسپ به فرمان زرتشت در خراسان برپا کرد.",
+      "charIds": []
+    },
+    {
+      "id": "azar_goshasp",
+      "name": "آتشکده آذرگشسب (تخت سلیمان)",
+      "desc": "آتشکده بزرگ شاهان و پهلوانان که کیخسرو و بهرام گور و خسرو انوشیروان به زیارت آن رفتند.",
+      "charIds": []
+    },
+    {
+      "id": "amol",
+      "name": "آمل",
+      "desc": "تختگاه فریدون پس از پیروزی بر ضحاک.",
+      "charIds": []
+    },
+    {
+      "id": "arvandrud",
+      "name": "اروندرود (دجله)",
+      "desc": "رودی که فریدون و سپاهش هنگام حرکت به سوی کاخ ضحاک در بابل از آن گذشتند.",
+      "charIds": []
+    },
+    {
+      "id": "estakhr",
+      "name": "استخر (پارس)",
+      "desc": "پایتخت کهن پارس در روزگار کیقباد، همای، داراب و خاستگاه اردشیر بابکان.",
+      "charIds": []
+    },
+    {
+      "id": "alborz",
+      "name": "البرزکوه",
+      "desc": "آشیانه سیمرغ، پرورشگاه زال و محل اقامت کیقباد پیش از پادشاهی.",
+      "charIds": [
+        "kiqobad",
+        "sam",
+        "simorgh",
+        "zal"
+      ]
+    },
+    {
+      "id": "andalus",
+      "name": "اندلس",
+      "desc": "قلمرو ملکه قیدافه در داستان اسکندر.",
+      "charIds": []
+    },
+    {
+      "id": "ahvaz",
+      "name": "اهواز (هرمزداردشیر)",
+      "desc": "از شهرهای آباد خوزستان در روزگار اردشیر و هرمزد.",
+      "charIds": []
+    },
+    {
+      "id": "iran",
+      "name": "ایران‌شهر",
+      "desc": "سرزمین مرکزی پادشاهان پیشدادی، کیانی، اشکانی و ساسانی که فریدون آن را به ایرج سپرد.",
+      "charIds": []
+    },
+    {
+      "id": "babel",
+      "name": "بابل",
+      "desc": "پایتخت ضحاک و محل مرگ اسکندر.",
+      "charIds": []
+    },
+    {
+      "id": "bokhara",
+      "name": "بخارا",
+      "desc": "از شهرهای بزرگ فرارود در جنگ‌های ایران و توران و عصر ساسانی.",
+      "charIds": []
+    },
+    {
+      "id": "barbaristan",
+      "name": "بربرستان",
+      "desc": "سرزمینی که شاه آن به یاری شاه هاماوران در برابر کی‌کاووس و رستم آمد.",
+      "charIds": []
+    },
+    {
+      "id": "balkh",
+      "name": "بلخ (بامی)",
+      "desc": "پایتخت لهراسپ و گشتاسپ، محل برافراشتن آتشکده آذر برزین‌مهر و کشته شدن لهراسپ.",
+      "charIds": []
+    },
+    {
+      "id": "bam_kojaran",
+      "name": "بم (کجاران)",
+      "desc": "محل ظهور هفتواد و داستان کرم هفتواد.",
+      "charIds": []
+    },
+    {
+      "id": "sepand_desert",
+      "name": "بیابان خوارزم (هفت‌خان اسفندیار)",
+      "desc": "مسیر پرخطر هفت‌خان اسفندیار به سوی رویین‌دژ.",
+      "charIds": []
+    },
+    {
+      "id": "kermanshah_bisotun",
+      "name": "بیستون و طاق‌بستان",
+      "desc": "شکارگاه و یادگارهای خسرو پرویز و شیرین.",
+      "charIds": []
+    },
+    {
+      "id": "bishapur",
+      "name": "بیشاپور",
+      "desc": "شهر ساخته شاپور یکم در پارس.",
+      "charIds": []
+    },
+    {
+      "id": "balkh_river_termiz",
+      "name": "ترمذ",
+      "desc": "گذرگاه مهم عبور سپاهیان ایران و توران از روی رود جیحون.",
+      "charIds": []
+    },
+    {
+      "id": "temisheh",
+      "name": "تمیشه",
+      "desc": "بیشه و اقامتگاه فریدون در مرز طبرستان و گرگان.",
+      "charIds": []
+    },
+    {
+      "id": "turan",
+      "name": "توران",
+      "desc": "سرزمین دشمن ایران؛ سیاوش در آن کشته شد، کیخسرو در آن پرورده شد و افراسیاب بر آن فرمان می‌راند.",
+      "charIds": [
+        "afrasiyab",
+        "farangis",
+        "garsivaz",
+        "kaykhosrow",
+        "manijeh",
+        "piran",
+        "siavash",
+        "tur"
+      ]
+    },
+    {
+      "id": "tus_city",
+      "name": "توس",
+      "desc": "شهری که توس پسر نوذر بنا نهاد و زادگاه حکیم ابوالقاسم فردوسی است.",
+      "charIds": []
+    },
+    {
+      "id": "tisfoon",
+      "name": "تیسفون (مدائن)",
+      "desc": "پایتخت باشکوه شاهان ساسانی و جایگاه ایوان کسری.",
+      "charIds": []
+    },
+    {
+      "id": "jondishapur",
+      "name": "جندی‌شاپور",
+      "desc": "شهر ساخته شاپور یکم و مرکز بزرگ دانش و پزشکی ساسانی.",
+      "charIds": []
+    },
+    {
+      "id": "jahrom",
+      "name": "جهرم",
+      "desc": "قلمرو مهرک نوشزاد در پارس.",
+      "charIds": []
+    },
+    {
+      "id": "hireh",
+      "name": "حیره",
+      "desc": "پایتخت منذر و نعمان که کاخ خورنق در آن ساخته شد.",
+      "charIds": []
+    },
+    {
+      "id": "khotan",
+      "name": "ختن",
+      "desc": "قلمرو حکمرانی پیران ویسه در شرق توران.",
+      "charIds": []
+    },
+    {
+      "id": "kharazm",
+      "name": "خوارزم",
+      "desc": "سرزمینی که اشکش به فرمان کیخسرو بر آن فرمان راند.",
+      "charIds": []
+    },
+    {
+      "id": "chichest",
+      "name": "دریاچه چیچست (ارومیه)",
+      "desc": "دریاچه مقدس آذربایجان که کیخسرو در کنار آن افراسیاب و گرسیوز را به سزای خون سیاوش رساند.",
+      "charIds": []
+    },
+    {
+      "id": "zereh_sea",
+      "name": "دریای زره (هامون)",
+      "desc": "دریاچه‌ای که کیخسرو در تعقیب افراسیاب از آن عبور کرد.",
+      "charIds": []
+    },
+    {
+      "id": "gilan_sea",
+      "name": "دریای گیلان (کاسپین)",
+      "desc": "دریای شمال ایران در مرز طبرستان و مازندران.",
+      "charIds": []
+    },
+    {
+      "id": "alanan_dezh",
+      "name": "دژ الانان",
+      "desc": "دژ سلم در مرز روم و قفقاز که منوچهر آن را فتح کرد.",
+      "charIds": []
+    },
+    {
+      "id": "dezh_bahman",
+      "name": "دژ بهمن (اردبیل)",
+      "desc": "دژ طلسم‌شده در آذربایجان که کیخسرو با نوشتن نامه ایزدی آن را گشود و جانشین کاووس شد.",
+      "charIds": []
+    },
+    {
+      "id": "qaleh_dokhtar",
+      "name": "دژ دختر (فیروزآباد)",
+      "desc": "دژ مستحکمی که اردشیر بابکان در پارس ساخت.",
+      "charIds": []
+    },
+    {
+      "id": "sepand_kuh_fortress",
+      "name": "دژ سپندکوه",
+      "desc": "دژی که نریمان در محاصره آن کشته شد و رستم در نوجوانی آن را گشود.",
+      "charIds": []
+    },
+    {
+      "id": "dezh_sepid",
+      "name": "دژ سپید",
+      "desc": "دژ مرزی ایران که گژدهم و گردآفرید و هجیر در آن با سهراب جنگیدند.",
+      "charIds": []
+    },
+    {
+      "id": "kerm_haftvad_fort",
+      "name": "دژ کرم هفتواد (بم)",
+      "desc": "دژ هفتواد که اردشیر با ترفند بازرگانی و ریختن روی گداخته کرم را نابود کرد.",
+      "charIds": []
+    },
+    {
+      "id": "dezh_kalat",
+      "name": "دژ کلات (کلات نادری)",
+      "desc": "دژ کوهستانی محل اقامت فرود پسر سیاوش که سپاه توس آن را محاصره کرد.",
+      "charIds": []
+    },
+    {
+      "id": "jeyhun",
+      "name": "رود جیحون (آمودریا)",
+      "desc": "مرز تاریخی و طبیعی میان ایران و توران در سراسر شاهنامه.",
+      "charIds": []
+    },
+    {
+      "id": "hirmand",
+      "name": "رود هیرمند",
+      "desc": "رود زندگی‌بخش سیستان و زابلستان در قلمرو رستم.",
+      "charIds": []
+    },
+    {
+      "id": "rum",
+      "name": "روم",
+      "desc": "در شاهنامه سرزمین سلم و زادگاه مادر اسکندر؛ در روزگار ساسانیان نیز پناهگاه خسرو پرویز شد.",
+      "charIds": [
+        "alexander",
+        "salm"
+      ]
+    },
+    {
+      "id": "ruyindezh",
+      "name": "رویین‌دژ",
+      "desc": "دژ نفوذناپذیر ارجاسب تورانی که اسفندیار پس از هفت‌خان با ترفند بازرگانی آن را گشود.",
+      "charIds": []
+    },
+    {
+      "id": "rey",
+      "name": "ری",
+      "desc": "زادگاه بهرام چوبین و از شهرهای کهن ایران.",
+      "charIds": []
+    },
+    {
+      "id": "zabolestan",
+      "name": "زابلستان (زابل)",
+      "desc": "زادگاه و پایگاه خاندان نریمان، سام، زال و رستم.",
+      "charIds": []
+    },
+    {
+      "id": "sari",
+      "name": "ساری",
+      "desc": "از شهرهای کهن طبرستان و جایگاه فریدون و منوچهر.",
+      "charIds": []
+    },
+    {
+      "id": "samarqand",
+      "name": "سمرقند",
+      "desc": "شهر مهم ماوراءالنهر.",
+      "charIds": []
+    },
+    {
+      "id": "samangan",
+      "name": "سمنگان",
+      "desc": "شهری که تهمینه در آن می‌زیست؛ رستم در راه بازگشت از توران به آن رسید و سهراب در آن زاده و پرورده شد.",
+      "charIds": [
+        "rostam",
+        "sohrab",
+        "tahmineh"
+      ]
+    },
+    {
+      "id": "siyavashgerd",
+      "name": "سیاوش‌گرد",
+      "desc": "شهر زیبا و آبادی که سیاوش در توران بنا کرد.",
+      "charIds": []
+    },
+    {
+      "id": "sistan",
+      "name": "سیستان (نیمروز)",
+      "desc": "سرزمین پهلوانان خاندان رستم در جنوب شرق ایران.",
+      "charIds": []
+    },
+    {
+      "id": "shushtar",
+      "name": "شوشتر",
+      "desc": "محل ساخت بند قیصر به دستور شاپور یکم.",
+      "charIds": []
+    },
+    {
+      "id": "ghazni",
+      "name": "غزنین",
+      "desc": "تختگاه سلطان محمود غزنوی و از شهرهای مرز زابلستان.",
+      "charIds": []
+    },
+    {
+      "id": "faramush_khaneh",
+      "name": "فراموش‌خانه (زندان انوشزاد)",
+      "desc": "زندان مخوف ساسانیان در خوزستان.",
+      "charIds": []
+    },
+    {
+      "id": "qadesiyeh",
+      "name": "قادسیه",
+      "desc": "میدان نبرد سرنوشت‌ساز سپاه ایران به فرماندهی رستم فرخزاد.",
+      "charIds": []
+    },
+    {
+      "id": "qandahar",
+      "name": "قندهار",
+      "desc": "از شهرهای شرق ایران و مسیر لشکرکشی‌های رستم و اسفندیار.",
+      "charIds": []
+    },
+    {
+      "id": "mazandaran",
+      "name": "مازندران (دیوبوم)",
+      "desc": "سرزمین جادویان و دیوان؛ کی‌کاووس گرفتار آن شد و رستم با هفت‌خوان و راز «روین‌تن» آن را گشود.",
+      "charIds": [
+        "kikavus",
+        "rostam"
+      ]
+    },
+    {
+      "id": "marv",
+      "name": "مرو",
+      "desc": "محل پناه بردن یزدگرد سوم و کشته شدن او در آسیاب.",
+      "charIds": []
+    },
+    {
+      "id": "mazandaran_haftkhan",
+      "name": "مسیر هفت‌خان رستم",
+      "desc": "گذرگاه رستم از نیشابور و البرز تا غار دیو سپید در مازندران.",
+      "charIds": []
+    },
+    {
+      "id": "makran",
+      "name": "مکران",
+      "desc": "سرزمین ساحلی جنوب شرق ایران که کیخسرو در تعقیب افراسیاب از آن گذشت.",
+      "charIds": []
+    },
+    {
+      "id": "nishapur",
+      "name": "نیشابور",
+      "desc": "شهری که شاپور در خراسان بنیاد نهاد.",
+      "charIds": []
+    },
+    {
+      "id": "hamavaran",
+      "name": "هاماوران",
+      "desc": "سرزمین پدر سودابه که کی‌کاووس در آنجا به بند افتاد و رستم او را آزاد کرد.",
+      "charIds": [
+        "kikavus",
+        "rostam",
+        "sudabeh"
+      ]
+    },
+    {
+      "id": "herat",
+      "name": "هرات",
+      "desc": "از شهرهای بزرگ خراسان که بهرام چوبین در آنجا لشکر آراست.",
+      "charIds": []
+    },
+    {
+      "id": "chach",
+      "name": "چاچ (تاشکند)",
+      "desc": "شهر مشهور به کمان‌سازی در توران.",
+      "charIds": []
+    },
+    {
+      "id": "chaghaniyan",
+      "name": "چغانیان",
+      "desc": "قلمرو هم‌پیمانان افراسیاب در فرارود.",
+      "charIds": []
+    },
+    {
+      "id": "china_chin",
+      "name": "چین و ماچین",
+      "desc": "قلمرو خاقان چین و فغفور در شرق توران.",
+      "charIds": []
+    },
+    {
+      "id": "kabul",
+      "name": "کابل",
+      "desc": "پادشاهی مهراب کابلی، زادگاه رودابه و محل کشته‌شدن رستم در چاه شغاد.",
+      "charIds": []
+    },
+    {
+      "id": "kasirud",
+      "name": "کاسه‌رود",
+      "desc": "رودی در خراسان که سپاه توس در کنار آن اردو زد و پیمان سیاوش را شکست.",
+      "charIds": []
+    },
+    {
+      "id": "kang_dezh",
+      "name": "کنگ‌دژ",
+      "desc": "دژ بهشتی و آرمانی که سیاوش بنا نهاد و کیخسرو در تعقیب افراسیاب به آنجا رفت.",
+      "charIds": []
+    },
+    {
+      "id": "damavand",
+      "name": "کوه دماوند",
+      "desc": "کوهی که فریدون ضحاک را در آن به بند کشید؛ در شاهنامه ضحاک تا پایان روزگار در آن زندانی است.",
+      "charIds": [
+        "fereydun",
+        "kaveh",
+        "zahhak"
+      ]
+    },
+    {
+      "id": "kuh_sipad",
+      "name": "کوه سپد (فرود)",
+      "desc": "کوه مشرف به دژ کلات که فرود از فراز آن سپاه توس را زیر نظر داشت.",
+      "charIds": []
+    },
+    {
+      "id": "kuh_hamavan",
+      "name": "کوه هماون",
+      "desc": "کوهی که سپاه ایران در محاصره پیران و کاموس و خاقان چین به آن پناه بردند.",
+      "charIds": []
+    },
+    {
+      "id": "kuh_hang",
+      "name": "کوه هنگ (غار افراسیاب)",
+      "desc": "غاری در آذربایجان (نزدیک دریاچه چیچست) که افراسیاب در آن پنهان شد و هوم او را به بند کشید.",
+      "charIds": []
+    },
+    {
+      "id": "kuh_gonabad",
+      "name": "کوه گنبدان (زیبد گناباد)",
+      "desc": "میدان نبرد بزرگ دوازده‌رخ میان سپاه ایران (گودرز) و توران (پیران ویسه).",
+      "charIds": []
+    },
+    {
+      "id": "gang_dezh_hookht",
+      "name": "گنگ‌دژ هوخت (بیت‌المقدس)",
+      "desc": "کاخ جادویی ضحاک که فریدون آن را فتح کرد.",
+      "charIds": []
+    },
+    {
+      "id": "firuzabad_gur",
+      "name": "گور (فیروزآباد)",
+      "desc": "شهری که اردشیر بابکان پس از پیروزی بر اردوان بنا نهاد.",
+      "charIds": []
+    },
+    {
+      "id": "yemen",
+      "name": "یمن",
+      "desc": "پادشاهی سرو (پدر همسران پسران فریدون) و جایگاه پرورش بهرام گور.",
+      "charIds": []
+    },
+    {
+      "id": "gurgasar",
+      "name": "گرگسار (سگسار)",
+      "desc": "سرزمینی در دل آسیای میانه؛ «یکی لشکری راند از گرگسار». شناسایی دقیق محل هنوز بحث متن‌شناسان است.",
+      "charIds": []
+    },
     {
       "id": "zabolstan",
       "name": "زابلستان (سیستان)",
@@ -1487,84 +3792,10 @@
       ]
     },
     {
-      "id": "samangan",
-      "name": "سمنگان",
-      "desc": "شهری که تهمینه در آن می‌زیست؛ رستم در راه بازگشت از توران به آن رسید و سهراب در آن زاده و پرورده شد.",
-      "charIds": [
-        "tahmineh",
-        "sohrab",
-        "rostam"
-      ]
-    },
-    {
-      "id": "mazandaran",
-      "name": "مازندران",
-      "desc": "سرزمین جادویان و دیوان؛ کی‌کاووس گرفتار آن شد و رستم با هفت‌خوان و راز «روین‌تن» آن را گشود.",
-      "charIds": [
-        "kikavus",
-        "rostam"
-      ]
-    },
-    {
-      "id": "hamavaran",
-      "name": "هاماوران",
-      "desc": "سرزمینی که کی‌کاووس در آن گرفتار آمد و سودابه، دختر شاهش، همسر او شد.",
-      "charIds": [
-        "kikavus",
-        "sudabeh",
-        "rostam"
-      ]
-    },
-    {
-      "id": "turan",
-      "name": "توران",
-      "desc": "سرزمین دشمن ایران؛ سیاوش در آن کشته شد، کیخسرو در آن پرورده شد و افراسیاب بر آن فرمان می‌راند.",
-      "charIds": [
-        "afrasiyab",
-        "garsivaz",
-        "piran",
-        "farangis",
-        "manijeh",
-        "siavash",
-        "kaykhosrow",
-        "tur"
-      ]
-    },
-    {
-      "id": "damavand",
-      "name": "کوه دماوند",
-      "desc": "کوهی که فریدون ضحاک را در آن به بند کشید؛ در شاهنامه ضحاک تا پایان روزگار در آن زندانی است.",
-      "charIds": [
-        "zahhak",
-        "fereydun",
-        "kaveh"
-      ]
-    },
-    {
-      "id": "alborz",
-      "name": "کوه البرز",
-      "desc": "کوه بزرگ؛ سیمرغ زال را در آن پرورد و کیقباد در آن می‌زیست.",
-      "charIds": [
-        "zal",
-        "simorgh",
-        "sam",
-        "kiqobad"
-      ]
-    },
-    {
       "id": "chin",
       "name": "چین و ماچین",
       "desc": "سرزمین خاقان چین که هم‌پیمان توران بود؛ سپاهیانش در جنگ‌های کیخسرو به میدان آمدند.",
       "charIds": []
-    },
-    {
-      "id": "rum",
-      "name": "روم",
-      "desc": "در شاهنامه سرزمین سلم و زادگاه مادر اسکندر؛ در روزگار ساسانیان نیز پناهگاه خسرو پرویز شد.",
-      "charIds": [
-        "salm",
-        "alexander"
-      ]
     }
   ],
   "timeline": [
