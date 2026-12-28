@@ -66,16 +66,19 @@ def main() -> None:
     with open(SRC, "r", encoding="utf-8") as f:
         data = json.load(f)
 
-    counts = {"heroes": 0, "gods": 0, "demons": 0, "beasts": 0}
+    # دسته‌های پایهٔ اپ + هر دستهٔ تازهٔ دانشنامهٔ پژوهشی (enemies/women/wise/
+    # mythical/...) باید شمرده شوند — دادهٔ پژوهشی دسته‌های بیشتری دارد.
+    BASE_KEYS = ["heroes", "gods", "demons", "beasts"]
+    counts = {k: 0 for k in BASE_KEYS}
     for c in data["characters"]:
         if c.get("categoryKey"):
             # idempotent: دستهٔ تعیین‌شدهٔ پیشین (مثلاً ایزد سروش) دست‌نخورده می‌ماند
-            counts[c["categoryKey"]] += 1
+            counts[c["categoryKey"]] = counts.get(c["categoryKey"], 0) + 1
             continue
         key = category_of(c["id"])
         c["categoryKey"] = key
         c["category"] = key
-        counts[key] += 1
+        counts[key] = counts.get(key, 0) + 1
 
     # سازگاری: families/places/timeline دست‌نخورده می‌مانند.
     with open(SRC, "w", encoding="utf-8", newline="") as f:
@@ -86,7 +89,10 @@ def main() -> None:
     for c in data["characters"]:
         if c["categoryKey"] != "heroes":
             print(" ", c["id"], "→", c["categoryKey"])
-    assert all(counts[k] > 0 for k in counts), "هر چهار دسته باید شخصیت داشته باشند"
+    assert all(counts[k] > 0 for k in BASE_KEYS), "هر چهار دستهٔ پایه باید شخصیت داشته باشند"
+    extra = {k: v for k, v in counts.items() if k not in BASE_KEYS}
+    if extra:
+        print("دسته‌های افزودهٔ دانشنامهٔ پژوهشی:", extra)
     generate_map_background()
     print("OK")
 

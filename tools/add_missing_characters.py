@@ -158,13 +158,16 @@ def main() -> None:
         json.dump(data, f, ensure_ascii=False, indent=2)
         f.write("\n")
 
-    counts = {"heroes": 0, "gods": 0, "demons": 0, "beasts": 0}
+    # دسته‌های پایه + دسته‌های تازهٔ دانشنامهٔ پژوهشی (enemies/women/...) شمرده می‌شوند
+    BASE_KEYS = ["heroes", "gods", "demons", "beasts"]
+    counts = {k: 0 for k in BASE_KEYS}
     for c in data["characters"]:
-        counts[c.get("categoryKey", c.get("category", "heroes"))] += 1
+        key = c.get("categoryKey", c.get("category", "heroes"))
+        counts[key] = counts.get(key, 0) + 1
     print("افزوده‌شده‌ها:", added)
     print("تعداد شخصیت‌ها:", len(data["characters"]))
     print("دسته‌ها:", counts)
-    assert all(v > 0 for v in counts.values()), "هر چهار دسته باید پر باشند"
+    assert all(counts[k] > 0 for k in BASE_KEYS), "چهار دستهٔ پایه باید پر باشند"
     print("OK")
 
 
