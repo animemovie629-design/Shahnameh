@@ -40,6 +40,7 @@ flutter:
     - assets/shahnameh.json
     - assets/dictionary.json
     - assets/characters.json
+    - assets/genealogy.json
     - assets/kids_stories.json
     - assets/map_places.json
     - assets/iran_terrain_map.png
