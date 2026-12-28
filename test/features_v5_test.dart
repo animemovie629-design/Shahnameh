@@ -58,12 +58,17 @@ void main() {
       }
     });
 
-    test('چهار دستهٔ دانشنامه تعریف کامل دارند', () {
-      expect(kCharacterCategories.length, 4);
+    test('دسته‌های دانشنامه تعریف کامل دارند', () {
+      // ۴ دستهٔ پایه + ۴ دستهٔ افزودهٔ دانشنامهٔ پژوهشی (enemies/women/wise/mythical)
+      expect(kCharacterCategories.length, 8);
       expect(kCharacterCategories['heroes'], contains('پهلوانان'));
       expect(kCharacterCategories['gods'], contains('ایزدان'));
       expect(kCharacterCategories['demons'], contains('دشمنان'));
       expect(kCharacterCategories['beasts'], contains('جانوران'));
+      expect(kCharacterCategories['enemies'], contains('دشمنان'));
+      expect(kCharacterCategories['women'], contains('بانوان'));
+      expect(kCharacterCategories['wise'], contains('دانایان'));
+      expect(kCharacterCategories['mythical'], contains('شگفت'));
     });
   });
 
