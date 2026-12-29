@@ -632,6 +632,44 @@ def download_dehkhoda(path="/tmp/dehkhoda.sqlite"):
     return False
 
 
+def download_moein(existing):
+    """لایهٔ معین (پشتیبان) — در هر دو مسیر (واژه‌نامهٔ committed یا ساختن از صفر)
+    اجرا می‌شود تا معین همیشه پشتیبان واژه‌هایی بماند که دهخدا پوشش نمی‌دهد.
+    (باگ پیشین: در مسیر committed، return زودهنگام پیش از این لایه، معین را
+    کاملاً دور می‌زد و پشتیبان هرگز ساخته نمی‌شد.)"""
+    moein = {}
+    try:
+        print("Downloading & cleaning Moein Persian Dictionary archive...")
+        zip_url = "https://github.com/ham3da/moein-dictionary-free/archive/refs/heads/main.zip"
+        req = urllib.request.Request(zip_url, headers={'User-Agent': 'Mozilla/5.0'})
+        zdata = None
+        for attempt in range(3):
+            try:
+                with urllib.request.urlopen(req, timeout=45) as resp:
+                    zdata = resp.read()
+                break
+            except Exception as e:
+                print(f"  retry {attempt + 1}: {e}")
+                time.sleep(3)
+        if zdata:
+            with zipfile.ZipFile(io.BytesIO(zdata)) as zf:
+                for fname in zf.namelist():
+                    if fname.endswith('.sql'):
+                        text_content = zf.read(fname).decode('utf-8', errors='ignore')
+                        matches = re.findall(r"\(\s*\d+\s*,\s*'([^']+)'\s*,\s*'([^']+)'", text_content)
+                        for w_raw, m_raw in matches:
+                            w = clean_word(w_raw)
+                            if len(w) < 3 or w in STOPWORDS or w in existing:
+                                continue
+                            cleaned_m = clean_html_text(m_raw)
+                            if 3 <= len(cleaned_m) <= 220 and is_pure_persian(cleaned_m):
+                                moein[w] = cleaned_m
+        print(f"Moein cleaned: {len(moein)} entries.")
+    except Exception as e:
+        print(f"Moein archive note: {e}")
+    return moein
+
+
 def build_dictionary():
     print("Building Curated Shahnameh Glossary + Dehkhoda Layer + Cleaned Moein...")
     dictionary = {
@@ -820,42 +858,19 @@ def build_dictionary():
                 print(f"Dehkhoda top-up: {added} new words.")
         except Exception as e:
             print(f"Dehkhoda top-up skipped ({e})")
+        # لایهٔ معین در مسیر committed هم باید اجرا شود (پشتیبان واژه‌های
+        # پوشش‌نداده). پیشتر return زودهنگام این‌جا معین را دور می‌زد.
+        moein = download_moein(dictionary)
+        for w, m in moein.items():
+            if w not in dictionary:
+                dictionary[w] = m
+        print(f"Dictionary ready with {len(dictionary)} entries!")
         with open("assets/dictionary.json", "w", encoding="utf-8") as f:
             json.dump(dictionary, f, ensure_ascii=False)
-        print(f"Dictionary ready with {len(dictionary)} entries!")
         return
 
-    # ----- لایهٔ معین (پشتیبان) — جدا نگه داشته می‌شود تا مرجع امتیازدهی دهخدا هم باشد -----
-    moein = {}
-    try:
-        print("Downloading & cleaning Moein Persian Dictionary archive...")
-        zip_url = "https://github.com/ham3da/moein-dictionary-free/archive/refs/heads/main.zip"
-        req = urllib.request.Request(zip_url, headers={'User-Agent': 'Mozilla/5.0'})
-        zdata = None
-        for attempt in range(3):
-            try:
-                with urllib.request.urlopen(req, timeout=45) as resp:
-                    zdata = resp.read()
-                break
-            except Exception as e:
-                print(f"  retry {attempt + 1}: {e}")
-                time.sleep(3)
-        if zdata:
-            with zipfile.ZipFile(io.BytesIO(zdata)) as zf:
-                for fname in zf.namelist():
-                    if fname.endswith('.sql'):
-                        text_content = zf.read(fname).decode('utf-8', errors='ignore')
-                        matches = re.findall(r"\(\s*\d+\s*,\s*'([^']+)'\s*,\s*'([^']+)'", text_content)
-                        for w_raw, m_raw in matches:
-                            w = clean_word(w_raw)
-                            if len(w) < 3 or w in STOPWORDS or w in dictionary:
-                                continue
-                            cleaned_m = clean_html_text(m_raw)
-                            if 3 <= len(cleaned_m) <= 220 and is_pure_persian(cleaned_m):
-                                moein[w] = cleaned_m
-        print(f"Moein cleaned: {len(moein)} entries.")
-    except Exception as e:
-        print(f"Moein archive note: {e}")
+    # ----- لایهٔ معین (پشتیبان) برای مسیر ساختن از صفر -----
+    moein = download_moein(dictionary)
 
     # ----- لایهٔ دهخدا برای واژگان واقعی متن شاهنامه -----
     try:
