@@ -27,7 +27,7 @@ void main() {
   runApp(const ShahnamehApp());
 }
 
-const String kAppVersion = '5.0.5';
+const String kAppVersion = '5.0.4';
 const String kUpdatesUrl =
     'https://raw.githubusercontent.com/animemovie629-design/Shahnameh/main/updates.json';
 const String kReleasesUrl =
