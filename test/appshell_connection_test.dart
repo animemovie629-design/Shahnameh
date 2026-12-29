@@ -99,15 +99,18 @@ void main() {
     await tester.tap(find.text('نمای جامع ایران بزرگ'));
     await tester.pump(const Duration(milliseconds: 300));
 
-    final placePin = find.text('زابلستان و نیمروز');
-    expect(placePin, findsWidgets,
-        reason: 'در نمای جامع، پین زابلستان روی اطلس هست');
-    // کادر اولیهٔ اطلس با CameraFit.bounds همهٔ پین‌ها را در دید نگه می‌دارد؛
-    // پین مثل کاربر واقعی مستقیم ضربه می‌خورد.
+    // ---------- ۴) انتخاب زابلستان از مسیر جست‌وجو ----------
+    // با ۸۲ پین روی اطلس، تپِ مستقیمِ پین به‌دلیل هم‌پوشانی برچسب/پین در
+    // زوم باز شکننده است؛ مسیر واقعی و پایدارِ کاربر: جست‌وجوی نام مکان.
+    // کارت پایین بلافاصله مکان یافت‌شده را نشان می‌دهد.
+    await tester.tap(find.byIcon(Icons.search));
     await tester.pump(const Duration(milliseconds: 300));
-    // تپ روی پین: خودِ GestureDetector پین هدف واقعی ضربه است
-    // (RenderParagraph متنی hit-test نمی‌شود؛ هشدار warnIfMissed بی‌اثر است).
-    await tester.tap(placePin, warnIfMissed: false);
+    await tester.enterText(find.byType(TextField).first, 'زابلستان');
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('زابلستان و نیمروز'), findsWidgets,
+        reason: 'در نمای جامع، کارت زابلستان پس از جست‌وجو دیده می‌شود');
+    // بستن جست‌وجو: عنوان AppBar برمی‌گردد و انتخابِ انجام‌شده می‌ماند
+    await tester.tap(find.byIcon(Icons.close));
     await tester.pump(const Duration(milliseconds: 300));
 
     // ---------- ۵) گشودن داستانِ گره‌خورده با شناسهٔ ثابت گنجور ----------

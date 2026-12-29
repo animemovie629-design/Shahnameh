@@ -52,6 +52,22 @@ void main() {
 
     for (final place in places) {
       final refs = parsePlaceStoryRefs(place);
+      final isResearch =
+          (place['source']?.toString() ?? '') == 'research_v2';
+      if (isResearch) {
+        // مکان‌های تازهٔ بستهٔ پژوهشی: اگر در متن هرگز نامی از مکان نیامده
+        // باشد، ارجاعی ندارد؛ اما هر ارجاعِ موجود باید دقیق گره بخورد.
+        for (final ref in refs) {
+          expect(ref.catIds, isNotEmpty,
+              reason: '«${ref.title}» در «${place['id']}» catId ندارد');
+          final resolved = resolveMapStoryRef(ref, stories);
+          expect(resolved, isNotNull,
+              reason: '«${ref.title}» در «${place['id']}» به هیچ داستانی وصل نشد');
+          expect(ref.catIds, contains(resolved!.catId),
+              reason: '«${ref.title}» در «${place['id']}» به دستهٔ نادرستی وصل شد');
+        }
+        continue;
+      }
       expect(refs, isNotEmpty,
           reason: 'مکان «${place['id']}» هیچ ارجاع داستانی ندارد');
       for (final ref in refs) {
@@ -112,10 +128,27 @@ void main() {
       expect(lng, lessThan(85.0), reason: '$who: lng نادرست');
     }
 
+    // مکان‌های خارج از پهنهٔ ایران بزرگ که خودِ شاهنامه نام می‌برد —
+    // اطلس جهانی است و این چهار مورد مختصات واقعی دارند؛ در گارد داخل
+    // پهنه نمی‌گنجند ولی بازهٔ جهان‌گیریشان همچنان کنترل می‌شود.
+    const outOfRegion = {
+      'andalus', // اسپانیا
+      'rum', // روم (قسطنطنیه)
+      'china_chin', // چین و ماچین
+      'barbaristan', // سواحل سند و هند
+    };
+
     for (final p in (raw['places'] as List?) ?? const []) {
       final place = Map<String, dynamic>.from(p as Map);
       final lat = latOf(place, 'مکان ${place['id']}');
       final lng = lngOf(place, 'مکان ${place['id']}');
+      if (outOfRegion.contains(place['id'])) {
+        expect(lat, inInclusiveRange(-45.0, 70.0),
+            reason: 'مکان ${place['id']}: lat بیرون از بازهٔ جهان');
+        expect(lng, inInclusiveRange(-15.0, 140.0),
+            reason: 'مکان ${place['id']}: lng بیرون از بازهٔ جهان');
+        continue;
+      }
       expectInIranRegion(lat, lng, 'مکان ${place['id']}');
     }
 
