@@ -54,8 +54,9 @@ void main() {
     final places = (raw['places'] as List)
         .map((e) => e as Map<String, dynamic>)
         .toList();
-    expect(places.length, 82,
-        reason: '۱۶ مکان دست‌ساز + ۶۶ مکان پژوهشی');
+    expect(places.length, 79,
+        reason: '۱۶ مکان دست‌ساز + ۶۶ مکان پژوهشی؛ سه هم‌نامِ تکراری '
+            '(جیحون/ری/توس) با مکان‌های قدیمی ادغام شدند');
     final ids = places.map((p) => p['id'].toString()).toSet();
     expect(ids.length, places.length, reason: 'شناسه‌ها باید یکتا باشند');
 
