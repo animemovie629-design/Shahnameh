@@ -32,6 +32,7 @@ class MapPlace {
   final String modernLocation;
   final String description;
   final String scholarNote;
+  final bool isResearch; // از بستهٔ پژوهشی آمده (بدون برچسب دائمی روی اطلس)
   final List<String> characters;
   final List<PlaceStoryRef> stories;
   final List<int> storyCats;
@@ -50,6 +51,7 @@ class MapPlace {
     required this.modernLocation,
     required this.description,
     required this.scholarNote,
+    this.isResearch = false,
     required this.characters,
     required this.stories,
     required this.storyCats,
@@ -74,6 +76,7 @@ class MapPlace {
       description:
           (j['description'] ?? j['summary'] ?? '').toString(),
       scholarNote: j['scholarNote']?.toString() ?? '',
+      isResearch: (j['source']?.toString() ?? '') == 'research_v2',
       characters: ((j['characters'] as List?) ?? const [])
           .map((e) => e.toString())
           .toList(),
@@ -197,6 +200,23 @@ class MapData {
     return LatLngBounds.fromPoints(pts);
   }
 
+  /// کادر نمای اولیه: پهنهٔ ایران بزرگ. مکان‌های دورِ دریایی (اندلس، چین و
+  /// ماچین، روم، بربرستان) در کادر نخست نمی‌آیند تا اطلس روی فلات ایران باز
+  /// شود و پین‌های اصلی بزرگ و لمس‌پذیر بمانند؛ آن مکان‌ها با پن رسیدنی‌اند.
+  LatLngBounds get coreBounds {
+    final pts = <LatLng>[
+      for (final p in places)
+        if ((p.lat != 0 || p.lng != 0) &&
+            p.lat > 10 &&
+            p.lat < 55 &&
+            p.lng > 30 &&
+            p.lng < 85)
+          p.latLng,
+    ];
+    if (pts.length < 4) return bounds;
+    return LatLngBounds.fromPoints(pts);
+  }
+
   static Future<MapData> load() async {
     final rawStr = await rootBundle.loadString('assets/map_places.json');
     final raw = json.decode(rawStr) as Map<String, dynamic>;
@@ -305,6 +325,7 @@ class MapScreen extends StatefulWidget {
 
 class _MapScreenState extends State<MapScreen> {
   MapData? _data;
+  MentionsIndex? _mentionsIdx;
   String _selectedLayer = 'all';
   String? _selectedPlaceId;
   bool _showRoutes = true;
@@ -335,6 +356,19 @@ class _MapScreenState extends State<MapScreen> {
         _selectedPlaceId = d.places.isNotEmpty ? d.places.first.id : null;
       });
     }).catchError((Object _) {});
+    // نمایهٔ ذکر پژوهشی — برای نمایش «ذکرِ نام» در کارت مکان‌ها
+    MentionsIndex.load().then((m) {
+      if (!mounted) return;
+      setState(() => _mentionsIdx = m);
+    }).catchError((Object _) {});
+  }
+
+  /// خطِ «ذکرِ نام» کارت مکان — فقط وقتی پژوهش برای این مکان ردیف دارد.
+  String _mentionLine(String placeId) {
+    final m = _mentionsIdx?.byId(placeId);
+    if (m == null || m.total == 0) return '';
+    return 'ذکرِ نام در شاهنامه: ${toFa(m.total)} بار در ${toFa(m.poems)} بیت'
+        ' — بر پایهٔ پژوهش تطبیق دقیق گنجور';
   }
 
   @override
@@ -911,9 +945,18 @@ class _MapScreenState extends State<MapScreen> {
   }
 
   List<Marker> _buildPlaceLabelMarkers(List<MapPlace> visible, MapPlace? active) {
+    // تراکم برچسب: با ۸۲ مکان، همهٔ برچسب‌ها در نمای باز روی هم می‌افتند —
+    // قانون اطلس‌وار: در نمای باز فقط مکان‌های شاخص (دست‌ساز) و انتخاب‌شده
+    // برچسب دارند؛ با زوم نزدیک (۵٫۵ به بالا) برچسب همه دیده می‌شود.
+    double zoom = 0;
+    try {
+      zoom = _mapCtrl.camera.zoom;
+    } catch (_) {}
+    final showAllLabels = zoom >= 5.5;
     final markers = <Marker>[];
     for (final place in visible) {
       final isSelected = active?.id == place.id;
+      if (!isSelected && !showAllLabels && place.isResearch) continue;
       final dir = _labelDirection(place);
 
       // لنگر برچسب: کادر متن باید سمت درستِ پین بنشیند
@@ -1071,7 +1114,17 @@ class _MapScreenState extends State<MapScreen> {
                     hintStyle: TextStyle(color: Colors.white54),
                     border: InputBorder.none,
                   ),
-                  onChanged: (v) => setState(() => _searchQuery = v),
+                  onChanged: (v) => setState(() {
+                    _searchQuery = v;
+                    // جست‌وجو = انتخاب: نخستین نتیجه بلافاصله مکان فعال
+                    // می‌شود تا کارت پایین همان مکان را نشان دهد؛ انتخاب
+                    // پس از بستن جست‌وجو هم باقی می‌ماند.
+                    final q = normalizePersianSearch(v);
+                    if (q.isNotEmpty) {
+                      final hits = _visiblePlaces;
+                      if (hits.isNotEmpty) _selectedPlaceId = hits.first.id;
+                    }
+                  }),
                 )
               : const Text(
                   'نقشه جغرافیایی شاهنامه',
@@ -1110,10 +1163,11 @@ class _MapScreenState extends State<MapScreen> {
                   FlutterMap(
                     mapController: _mapCtrl,
                     options: MapOptions(
-                      // کادر اولیه: همهٔ پین‌ها در دید، با فاصلهٔ کافی از
-                      // نوار لایه‌ها (بالا) و کارت مکان (پایین)
+                      // کادر اولیه: پهنهٔ ایران بزرگ (coreBounds) با فاصلهٔ
+                      // کافی از نوار لایه‌ها (بالا) و کارت مکان (پایین)؛
+                      // مکان‌های دور دریایی با پن قابل دسترسی‌اند
                       initialCameraFit: CameraFit.bounds(
-                        bounds: data.bounds,
+                        bounds: data.coreBounds,
                         padding: const EdgeInsets.fromLTRB(70, 130, 70, 240),
                         maxZoom: 6.5,
                       ),
@@ -1410,6 +1464,18 @@ class _MapScreenState extends State<MapScreen> {
                           color: Color(0xFFCBBBA0),
                           fontSize: 11.5,
                           height: 1.55,
+                        ),
+                      ),
+                    ],
+                    if (_mentionLine(place.id).isNotEmpty) ...[
+                      const SizedBox(height: 5),
+                      Text(
+                        _mentionLine(place.id),
+                        style: const TextStyle(
+                          color: _gold,
+                          fontSize: 11.5,
+                          height: 1.55,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ],

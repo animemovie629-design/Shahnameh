@@ -548,6 +548,116 @@ Color genealogyRoleColor(String roleCat) {
 }
 
 // ---------------------------------------------------------------------------
+// ذکرِ نام — نمایهٔ پژوهشی تطبیق دقیق توکن روی متن کامل شاهنامه
+// (assets/mentions_index.json — حاصل پژوهش ذکر روی ۴۹٬۶۱۰ بیت گنجور)
+// این فایل سبک است (~۱۴۰ کیلوبایت) و فقط هنگام گشایش دانشنامه lazy-load
+// می‌شود تا به لود اولیهٔ اپ وزن اضافه نکند.
+// ---------------------------------------------------------------------------
+class MentionRow {
+  final int catId; // شناسهٔ دستهٔ گنجور = شناسهٔ StorySection
+  final int poemId; // شناسهٔ شعر گنجور = شناسهٔ StoryEpisode
+  final int count;
+
+  const MentionRow({
+    required this.catId,
+    required this.poemId,
+    required this.count,
+  });
+
+  factory MentionRow.fromJson(Map<String, dynamic> j) => MentionRow(
+        catId: (j['c'] as num?)?.toInt() ?? 0,
+        poemId: (j['p'] as num?)?.toInt() ?? 0,
+        count: (j['n'] as num?)?.toInt() ?? 0,
+      );
+}
+
+class MentionVariant {
+  final String surface; // شکل نوشتاری نام در متن
+  final int count;
+
+  const MentionVariant({required this.surface, required this.count});
+
+  factory MentionVariant.fromJson(Map<String, dynamic> j) => MentionVariant(
+        surface: j['s']?.toString() ?? '',
+        count: (j['n'] as num?)?.toInt() ?? 0,
+      );
+}
+
+class MentionEntity {
+  final String id;
+  final String name;
+  final String kind; // app = شخصیت دانشنامه، place = مکان نقشه، research = بی‌معادل
+  final int total; // مجموع فراوانی ذکر
+  final int poems; // شمار بیت‌هایی که نام در آن‌ها آمده
+  final List<MentionRow> rows;
+  final List<MentionVariant> variants;
+
+  const MentionEntity({
+    required this.id,
+    required this.name,
+    required this.kind,
+    required this.total,
+    required this.poems,
+    this.rows = const [],
+    this.variants = const [],
+  });
+
+  factory MentionEntity.fromJson(String id, Map<String, dynamic> j) =>
+      MentionEntity(
+        id: id,
+        name: j['name']?.toString() ?? id,
+        kind: j['kind']?.toString() ?? 'research',
+        total: (j['total'] as num?)?.toInt() ?? 0,
+        poems: (j['poems'] as num?)?.toInt() ?? 0,
+        rows: ((j['rows'] as List?) ?? const [])
+            .whereType<Map>()
+            .map((e) => MentionRow.fromJson(Map<String, dynamic>.from(e)))
+            .toList(),
+        variants: ((j['variants'] as List?) ?? const [])
+            .whereType<Map>()
+            .map((e) => MentionVariant.fromJson(Map<String, dynamic>.from(e)))
+            .toList(),
+      );
+}
+
+class MentionsIndex {
+  final Map<String, MentionEntity> entities;
+  final Map<int, String> cats; // شناسهٔ دستهٔ گنجور → عنوان
+  final int corpusCouplets;
+
+  const MentionsIndex({
+    required this.entities,
+    required this.cats,
+    this.corpusCouplets = 49610,
+  });
+
+  MentionEntity? byId(String id) => entities[id];
+
+  factory MentionsIndex.fromJsonMap(Map<String, dynamic> raw) {
+    final ent = raw['entities'] as Map<String, dynamic>? ?? const {};
+    final catRaw = raw['cats'] as Map<String, dynamic>? ?? const {};
+    return MentionsIndex(
+      entities: ent.map((k, v) =>
+          MapEntry(k, MentionEntity.fromJson(k, Map<String, dynamic>.from(v)))),
+      cats: catRaw.map((k, v) => MapEntry(int.tryParse(k) ?? -1, v.toString())),
+    );
+  }
+
+  static MentionsIndex? _cache;
+
+  /// بارگذاری یک‌بارمصرف با کش ایستا؛ در فراخوانی‌های بعدی بی‌هزینه است.
+  static Future<MentionsIndex> load() async {
+    final c = _cache;
+    if (c != null) return c;
+    final str = await rootBundle.loadString('assets/mentions_index.json');
+    final raw = json.decode(str) as Map<String, dynamic>;
+    final idx = MentionsIndex.fromJsonMap(raw);
+    _cache = idx;
+    return idx;
+  }
+}
+
+// ---------------------------------------------------------------------------
 // ابزارها
 // ---------------------------------------------------------------------------
 const Map<String, String> _faDigits = {
@@ -5178,6 +5288,8 @@ class CharacterDetailScreen extends StatefulWidget {
 
 class _CharacterDetailScreenState extends State<CharacterDetailScreen> {
   List<VerseMatch>? _matches;
+  MentionsIndex? _mentionsIdx;
+  MentionEntity? _mentions;
 
   @override
   void initState() {
@@ -5189,6 +5301,22 @@ class _CharacterDetailScreenState extends State<CharacterDetailScreen> {
       if (mounted) setState(() => _matches = res);
     }).catchError((Object _) {
       if (mounted) setState(() => _matches = const <VerseMatch>[]);
+    });
+    // نمایهٔ ذکر پژوهشی — سبک و کش‌شده؛ نبودش بی‌سروصدا نادیده گرفته می‌شود.
+    MentionsIndex.load().then((m) {
+      if (mounted) {
+        setState(() {
+          _mentionsIdx = m;
+          _mentions = m.byId(widget.character.id);
+        });
+      }
+    }).catchError((Object _) {
+      if (mounted) {
+        setState(() {
+          _mentionsIdx = null;
+          _mentions = null;
+        });
+      }
     });
   }
 
@@ -5320,6 +5448,178 @@ class _CharacterDetailScreenState extends State<CharacterDetailScreen> {
     );
   }
 
+  /// گشودن داستان در نخستین بیتی که واریانت‌های نام در آن آمده است —
+  /// با این کار خواننده مستقیم به محل ذکر می‌رسد، نه صرفاً آغاز داستان.
+  void _openMentionStory(StorySection story, List<MentionRow> rows) {
+    final surfaces = <String>{
+      for (final v in _mentions?.variants ?? const <MentionVariant>[])
+        normalizePersianSearch(v.surface),
+      normalizePersianSearch(widget.character.name),
+      ...widget.character.aliases.map(normalizePersianSearch),
+    }.where((s) => s.isNotEmpty).toList();
+    for (final row in rows) {
+      final epIdx = story.episodes.indexWhere((e) => e.id == row.poemId);
+      if (epIdx < 0) continue;
+      final ep = story.episodes[epIdx];
+      for (int v = 0; v < ep.verses.length; v++) {
+        final hay = ep.verses[v].normalizedText;
+        for (final s in surfaces) {
+          final needle = s.contains(' ') ? s : ' $s ';
+          if (hay.contains(needle)) {
+            widget.onOpenVerse(story, epIdx, v);
+            return;
+          }
+        }
+      }
+    }
+    // بیتِ حاوی نام پیدا نشد (دادهٔ قدیمی یا تفاوت جزئی متن) — آغاز داستان
+    widget.onOpenStory(story);
+  }
+
+  Widget _mentionTile(String title, String subtitle, VoidCallback? onTap) {
+    final theme = Theme.of(context);
+    return Card(
+      elevation: 1,
+      margin: const EdgeInsets.only(bottom: 8),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      child: ListTile(
+        dense: true,
+        enabled: onTap != null,
+        leading: Icon(Icons.query_stats,
+            size: 18,
+            color: onTap != null
+                ? theme.colorScheme.primary
+                : theme.disabledColor),
+        title: Text(title,
+            style: const TextStyle(
+                fontSize: 13.5, fontWeight: FontWeight.bold)),
+        subtitle:
+            Text(subtitle, style: const TextStyle(fontSize: 11.5)),
+        trailing: onTap != null
+            ? const Icon(Icons.arrow_forward_ios, size: 12)
+            : null,
+        onTap: onTap,
+      ),
+    );
+  }
+
+  /// بخش «ذکرِ نام در متن» — آمار دقیق پژوهش + پیوند به داستان‌ها.
+  List<Widget> _mentionSectionChildren() {
+    final m = _mentions;
+    if (m == null) return const [];
+    final children = <Widget>[];
+    final onSurface = Theme.of(context).colorScheme.onSurface;
+
+    // کارت آمار کلی + واریانت‌های املا
+    final distinctCats = m.rows.map((r) => r.catId).toSet().length;
+    children.add(Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(12),
+      margin: const EdgeInsets.only(bottom: 8),
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.06),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(
+            color:
+                Theme.of(context).colorScheme.primary.withValues(alpha: 0.25)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            '${toFa(m.total)} بار ذکرِ نام در ${toFa(m.poems)} بیت'
+            '${distinctCats > 0 ? ' از ${toFa(distinctCats)} بخش داستان' : ''}',
+            style: const TextStyle(
+                fontSize: 13.5, fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            'تطبیق دقیق توکن روی متن کامل ${toFa(49610)} بیت گنجور —'
+            ' شامل واریانت‌های املا',
+            style: TextStyle(
+                fontSize: 10.5,
+                color: onSurface.withValues(alpha: 0.6)),
+          ),
+          if (m.variants.length > 1) ...[
+            const SizedBox(height: 6),
+            Wrap(
+              spacing: 5,
+              runSpacing: 4,
+              children: [
+                for (final v in m.variants.take(6))
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 7, vertical: 3),
+                    decoration: BoxDecoration(
+                      color: Theme.of(context)
+                          .colorScheme
+                          .primary
+                          .withValues(alpha: 0.1),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Text(
+                      '${v.surface}: ${toFa(v.count)}',
+                      style: TextStyle(
+                          fontSize: 10.5,
+                          color:
+                              Theme.of(context).colorScheme.primary,
+                          fontWeight: FontWeight.w600),
+                    ),
+                  ),
+              ],
+            ),
+          ],
+        ],
+      ),
+    ));
+
+    // گروه‌بندی ردیف‌ها بر اساس بخش داستان (مرتب بر اساس بیشترین ذکر)
+    final byCat = <int, List<MentionRow>>{};
+    for (final r in m.rows) {
+      byCat.putIfAbsent(r.catId, () => []).add(r);
+    }
+    StorySection? storyOf(int catId) {
+      for (final s in widget.stories) {
+        if (s.catId == catId) return s;
+      }
+      return null;
+    }
+
+    final catsSorted = byCat.keys.toList()
+      ..sort((a, b) {
+        final sa = byCat[a]!.fold<int>(0, (s, r) => s + r.count);
+        final sb = byCat[b]!.fold<int>(0, (s, r) => s + r.count);
+        final cmp = sb - sa;
+        if (cmp != 0) return cmp;
+        return a - b;
+      });
+    for (final catId in catsSorted) {
+      final rows = byCat[catId]!;
+      final sum = rows.fold<int>(0, (s, r) => s + r.count);
+      final story = storyOf(catId);
+      final catTitle = _mentionsIdx?.cats[catId] ?? 'بخش ${toFa(catId)}';
+      if (story != null) {
+        final epsWithRows = rows
+            .where((r) => story.episodes.any((e) => e.id == r.poemId))
+            .length;
+        children.add(_mentionTile(
+          story.title,
+          '$catTitle • ${toFa(sum)} ذکر در ${toFa(rows.length)} بیت'
+          ' از ${toFa(epsWithRows)} بخش',
+          () => _openMentionStory(story, rows),
+        ));
+      } else {
+        // بخشی که در اپ به‌صورت داستان مستقل نیست — فقط نمایش آمار
+        children.add(_mentionTile(
+          catTitle,
+          '${toFa(sum)} ذکر در ${toFa(rows.length)} بیت',
+          null,
+        ));
+      }
+    }
+    return children;
+  }
+
   @override
   Widget build(BuildContext context) {
     final accent = Theme.of(context).colorScheme.primary;
@@ -5425,6 +5725,7 @@ class _CharacterDetailScreenState extends State<CharacterDetailScreen> {
               return _storyTile(s);
             }).toList(),
           ),
+          _section('ذکرِ نام در متن — پژوهش گنجور', _mentionSectionChildren()),
           _section(
             'ابیات مرتبط با ${c.name}',
             [
