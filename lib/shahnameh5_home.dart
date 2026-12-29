@@ -6,7 +6,6 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
-import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -111,21 +110,14 @@ class _AppShellState extends State<AppShell> {
   }
 
   Future<void> _fetchOnlineNotes() async {
-    try {
-      final response = await http
-          .get(Uri.parse(kUpdatesUrl))
-          .timeout(const Duration(seconds: 8));
-      if (response.statusCode == 200 && mounted) {
-        final data = json.decode(utf8.decode(response.bodyBytes));
-        final Map<String, dynamic> newNotes =
-            data['scholarNotes'] ?? {};
-        setState(() {
-          newNotes.forEach((k, v) => _onlineScholarNotes[k] = v.toString());
-        });
-      }
-    } catch (_) {
-      // آفلاین؟ مشکلی نیست — یادداشت‌های محلی کافی است.
-    }
+    // کش مشترک: داشبورد/خط داستانی اگر قبلاً گرفته‌اند، درخواست تکراری نمی‌رود.
+    final data = await OnlineUpdatesCache.fetch();
+    if (data == null || !mounted) return;
+    final Map<String, dynamic> newNotes = data['scholarNotes'] ?? {};
+    if (newNotes.isEmpty) return;
+    setState(() {
+      newNotes.forEach((k, v) => _onlineScholarNotes[k] = v.toString());
+    });
   }
 
   // ---- ناوبری مشترک ----
@@ -351,25 +343,18 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 
   Future<void> _fetchOnlineUpdates() async {
-    try {
-      final response = await http
-          .get(Uri.parse(kUpdatesUrl))
-          .timeout(const Duration(seconds: 8));
-      if (response.statusCode == 200 && mounted) {
-        final data = json.decode(utf8.decode(response.bodyBytes));
-        final latest = data['latestVersion'];
-        if (latest is Map && latest['name'] != null) {
-          final name = latest['name'].toString();
-          if (name != kAppVersion) {
-            setState(() {
-              updateVersionName = name;
-              updateVersionUrl = (latest['url'] ?? kReleasesUrl).toString();
-            });
-          }
-        }
+    // کش مشترک: یک درخواست برای کل برنامه؛ AppShell همین را می‌خواند.
+    final data = await OnlineUpdatesCache.fetch();
+    if (data == null || !mounted) return;
+    final latest = data['latestVersion'];
+    if (latest is Map && latest['name'] != null) {
+      final name = latest['name'].toString();
+      if (name != kAppVersion) {
+        setState(() {
+          updateVersionName = name;
+          updateVersionUrl = (latest['url'] ?? kReleasesUrl).toString();
+        });
       }
-    } catch (_) {
-      // آفلاین؟ مشکلی نیست.
     }
   }
 
@@ -388,18 +373,19 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final story = _continueStory;
     final catId = lastReadCatId;
     if (story == null || catId == null) return;
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => StoryLineScreen(
-          settings: widget.settings,
-          onSettingsChanged: widget.onSettingsChanged,
-          initialStories: widget.stories,
-          initialDictionary: widget.dictionary,
-          autoContinue: true,
-        ),
-      ),
-    );
+    if (story.episodes.isEmpty) return;
+    // مستقیم به همان اپیزود و بیت ذخیره‌شده — بدون واسطهٔ StoryLineScreen
+    // (مسیر قدیمی با autoContinue یک لمس اضافه و بازسازی کامل صفحه داشت).
+    final pos = positions[story.catId];
+    int epId = story.episodes.first.id;
+    int ci = 0;
+    if (pos != null) {
+      final savedEp = pos['epId'];
+      if (savedEp != null) epId = int.tryParse('$savedEp') ?? epId;
+      final savedCi = pos['ci'];
+      if (savedCi != null) ci = int.tryParse('$savedCi') ?? 0;
+    }
+    widget.onOpenRef(story.catId, epId, ci);
   }
 
   @override
@@ -527,7 +513,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   icon: Icons.groups,
                   color: const Color(0xFF1B5E9E),
                   title: 'دانشنامه و شخصیت‌ها',
-                  subtitle: '۴ دسته: پهلوانان، ایزدان، دیوان، جانوران',
+                  subtitle:
+                      '۸ دسته: پهلوانان، ایزدان، دیوان، بانوان، شجره و مکان‌ها',
                   badge: 'شخصیت‌ها • مکان‌ها • واژه‌نامه',
                   onTap: () => widget.onGoTab(1),
                 ),
@@ -866,7 +853,7 @@ class PeriodPickerScreen extends StatelessWidget {
 }
 
 // ---------------------------------------------------------------------------
-// دستیارهای دسته‌بندی دانشنامه (چهار دستهٔ حرفه‌ای)
+// دستیارهای دسته‌بندی دانشنامه (هشت دستهٔ دانشنامه + «همه»)
 // ---------------------------------------------------------------------------
 const String kAllCategoriesLabel = 'همه';
 

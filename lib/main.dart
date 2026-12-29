@@ -27,13 +27,37 @@ void main() {
   runApp(const ShahnamehApp());
 }
 
-const String kAppVersion = '5.0.4';
+const String kAppVersion = '5.0.5';
 const String kUpdatesUrl =
     'https://raw.githubusercontent.com/animemovie629-design/Shahnameh/main/updates.json';
 const String kReleasesUrl =
     'https://github.com/animemovie629-design/Shahnameh/releases/latest';
 const String kVajehyabUrl = 'https://vajehyab.com/?q=';
 const String kGanjoorSite = 'https://ganjoor.net';
+
+/// کش مشترک فایل updates.json — یک درخواست HTTP در کل عمر برنامه.
+/// پیشتر سه جای مختلف (AppShell، داشبورد، خط داستانی) هرکدام جداگانه
+/// همین URL را می‌خواندند و سه درخواست شبکه در هر راه‌اندازی می‌رفت.
+class OnlineUpdatesCache {
+  static Map<String, dynamic>? _cache;
+  static Future<Map<String, dynamic>?> fetch() async {
+    final cached = _cache;
+    if (cached != null) return cached;
+    try {
+      final response = await http
+          .get(Uri.parse(kUpdatesUrl))
+          .timeout(const Duration(seconds: 8));
+      if (response.statusCode == 200) {
+        _cache = json.decode(utf8.decode(response.bodyBytes))
+            as Map<String, dynamic>;
+        return _cache;
+      }
+    } catch (_) {
+      // آفلاین؟ مشکلی نیست — همه چیز از حافظهٔ دستگاه می‌آید.
+    }
+    return null;
+  }
+}
 
 // ---------------------------------------------------------------------------
 // مدل داده — هماهنگ با assets/shahnameh.json نسخه ۴
@@ -1334,31 +1358,25 @@ class _StoryLineScreenState extends State<StoryLineScreen> {
   }
 
   Future<void> _fetchOnlineUpdates() async {
-    try {
-      final response = await http
-          .get(Uri.parse(kUpdatesUrl))
-          .timeout(const Duration(seconds: 8));
-      if (response.statusCode == 200) {
-        final data = json.decode(utf8.decode(response.bodyBytes));
-        if (!mounted) return;
-        setState(() {
-          final Map<String, dynamic> newWords = data['dictionary'] ?? {};
-          newWords.forEach((k, v) => dictionary[k] = v.toString());
-          final Map<String, dynamic> newNotes = data['scholarNotes'] ?? {};
-          newNotes.forEach((k, v) => onlineScholarNotes[k] = v.toString());
-          final latest = data['latestVersion'];
-          if (latest is Map && latest['name'] != null) {
-            final name = latest['name'].toString();
-            if (name != kAppVersion) {
-              updateVersionName = name;
-              updateVersionUrl = (latest['url'] ?? kReleasesUrl).toString();
-            }
-          }
-        });
+    // کش مشترک: اگر AppShell یا داشبورد قبلاً updates.json را گرفته،
+    // درخواست تکراری نمی‌رود؛ وگرنه همین‌جا یک‌بار می‌رود.
+    final data = await OnlineUpdatesCache.fetch();
+    if (data == null) return;
+    if (!mounted) return;
+    setState(() {
+      final Map<String, dynamic> newWords = data['dictionary'] ?? {};
+      newWords.forEach((k, v) => dictionary[k] = v.toString());
+      final Map<String, dynamic> newNotes = data['scholarNotes'] ?? {};
+      newNotes.forEach((k, v) => onlineScholarNotes[k] = v.toString());
+      final latest = data['latestVersion'];
+      if (latest is Map && latest['name'] != null) {
+        final name = latest['name'].toString();
+        if (name != kAppVersion) {
+          updateVersionName = name;
+          updateVersionUrl = (latest['url'] ?? kReleasesUrl).toString();
+        }
       }
-    } catch (_) {
-      // آفلاین؟ مشکلی نیست — همه چیز از حافظه دستگاه می‌آید.
-    }
+    });
   }
 
   // ---- ادامه مطالعه ----
@@ -4374,13 +4392,10 @@ class _EncyclopediaScreenState extends State<EncyclopediaScreen>
   int _dynIdx = 0; // دودمان فعال در تب شجره‌نامه
   final Set<String> _collapsed = {}; // اعضایی که زیرشاخه‌شان بسته شده
   String _query = '';
-  String _roleFilter = 'همه';
+  // فیلتر نقش حذف شد: با دستهٔ دانشنامه هم‌پوشانی داشت (بانو≈بانوان،
+  // دشمن≈تورانیان) و AND شدن دو ردیف فیلتر لیست را بی‌دلیل خالی می‌کرد.
   String _catFilter = kAllCategoriesLabel; // دستهٔ فعال دانشنامه
   Timer? _debounce;
-
-  static const List<String> _roles = [
-    'همه', 'شاه', 'پهلوان', 'بانو', 'دشمن', 'اسطوره'
-  ];
 
   @override
   void initState() {
@@ -4432,7 +4447,6 @@ class _EncyclopediaScreenState extends State<EncyclopediaScreen>
           c.categoryKey != _catFilter) {
         return false;
       }
-      if (_roleFilter != 'همه' && c.role != _roleFilter) return false;
       return c.matchesQuery(q);
     }).toList();
   }
@@ -4536,50 +4550,6 @@ class _EncyclopediaScreenState extends State<EncyclopediaScreen>
                 }
               },
             ),
-          ),
-        ),
-        SizedBox(
-          height: 46,
-          child: ListView(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-            children: _roles
-                .map((r) {
-                  final isSelected = _roleFilter == r;
-                  final onSurface = Theme.of(context).colorScheme.onSurface;
-                  return Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 4),
-                    child: ChoiceChip(
-                      label: Text(
-                        r,
-                        style: TextStyle(
-                          fontSize: 12.5,
-                          fontWeight: isSelected
-                              ? FontWeight.bold
-                              : FontWeight.normal,
-                          color: isSelected
-                              ? accent
-                              : onSurface.withValues(alpha: 0.72),
-                        ),
-                      ),
-                      selected: isSelected,
-                      showCheckmark: false,
-                      selectedColor: accent.withValues(alpha: 0.14),
-                      backgroundColor: onSurface.withValues(alpha: 0.04),
-                      side: BorderSide(
-                        color: isSelected
-                            ? accent.withValues(alpha: 0.55)
-                            : onSurface.withValues(alpha: 0.16),
-                      ),
-                      onSelected: (sel) {
-                        if (mounted) {
-                          setState(() => _roleFilter = sel ? r : 'همه');
-                        }
-                      },
-                    ),
-                  );
-                })
-                .toList(),
           ),
         ),
         Expanded(
