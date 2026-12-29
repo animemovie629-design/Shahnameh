@@ -17,7 +17,8 @@
         35
       ],
       "categoryKey": "heroes",
-      "category": "heroes"
+      "category": "heroes",
+      "spouses": []
     },
     {
       "id": "siamak",
@@ -33,7 +34,9 @@
         35
       ],
       "categoryKey": "heroes",
-      "category": "heroes"
+      "category": "heroes",
+      "spouses": [],
+      "children": []
     },
     {
       "id": "hushang",
@@ -52,7 +55,8 @@
         36
       ],
       "categoryKey": "heroes",
-      "category": "heroes"
+      "category": "heroes",
+      "spouses": []
     },
     {
       "id": "tahmuras",
@@ -73,7 +77,8 @@
         37
       ],
       "categoryKey": "heroes",
-      "category": "heroes"
+      "category": "heroes",
+      "spouses": []
     },
     {
       "id": "jamshid",
@@ -95,7 +100,9 @@
         38
       ],
       "categoryKey": "heroes",
-      "category": "heroes"
+      "category": "heroes",
+      "spouses": [],
+      "children": []
     },
     {
       "id": "zahhak",
@@ -124,7 +131,9 @@
         40
       ],
       "categoryKey": "demons",
-      "category": "demons"
+      "category": "demons",
+      "spouses": [],
+      "children": []
     },
     {
       "id": "kaveh",
@@ -147,7 +156,9 @@
         40
       ],
       "categoryKey": "heroes",
-      "category": "heroes"
+      "category": "heroes",
+      "spouses": [],
+      "children": []
     },
     {
       "id": "fereydun",
@@ -172,7 +183,8 @@
         41
       ],
       "categoryKey": "heroes",
-      "category": "heroes"
+      "category": "heroes",
+      "spouses": []
     },
     {
       "id": "salm",
@@ -191,7 +203,9 @@
         40
       ],
       "categoryKey": "heroes",
-      "category": "heroes"
+      "category": "heroes",
+      "spouses": [],
+      "children": []
     },
     {
       "id": "tur",
@@ -210,7 +224,9 @@
         40
       ],
       "categoryKey": "heroes",
-      "category": "heroes"
+      "category": "heroes",
+      "spouses": [],
+      "children": []
     },
     {
       "id": "iraj",
@@ -226,7 +242,9 @@
         40
       ],
       "categoryKey": "heroes",
-      "category": "heroes"
+      "category": "heroes",
+      "spouses": [],
+      "children": []
     },
     {
       "id": "manuchehr",
@@ -251,7 +269,8 @@
         42
       ],
       "categoryKey": "heroes",
-      "category": "heroes"
+      "category": "heroes",
+      "spouses": []
     },
     {
       "id": "nozar",
@@ -270,7 +289,8 @@
         42
       ],
       "categoryKey": "heroes",
-      "category": "heroes"
+      "category": "heroes",
+      "spouses": []
     },
     {
       "id": "kiqobad",
@@ -291,7 +311,8 @@
         45
       ],
       "categoryKey": "heroes",
-      "category": "heroes"
+      "category": "heroes",
+      "spouses": []
     },
     {
       "id": "kikavus",
@@ -342,7 +363,8 @@
         49
       ],
       "categoryKey": "heroes",
-      "category": "heroes"
+      "category": "heroes",
+      "children": []
     },
     {
       "id": "siavash",
@@ -431,7 +453,8 @@
         57
       ],
       "categoryKey": "demons",
-      "category": "demons"
+      "category": "demons",
+      "spouses": []
     },
     {
       "id": "garsivaz",
@@ -459,7 +482,9 @@
         56
       ],
       "categoryKey": "demons",
-      "category": "demons"
+      "category": "demons",
+      "spouses": [],
+      "children": []
     },
     {
       "id": "piran",
@@ -486,7 +511,9 @@
         56
       ],
       "categoryKey": "heroes",
-      "category": "heroes"
+      "category": "heroes",
+      "spouses": [],
+      "children": []
     },
     {
       "id": "kaykhosrow",
@@ -509,7 +536,9 @@
         57
       ],
       "categoryKey": "heroes",
-      "category": "heroes"
+      "category": "heroes",
+      "spouses": [],
+      "children": []
     },
     {
       "id": "frood",
@@ -525,7 +554,9 @@
         51
       ],
       "categoryKey": "heroes",
-      "category": "heroes"
+      "category": "heroes",
+      "spouses": [],
+      "children": []
     },
     {
       "id": "tus",
@@ -545,7 +576,9 @@
         57
       ],
       "categoryKey": "heroes",
-      "category": "heroes"
+      "category": "heroes",
+      "spouses": [],
+      "children": []
     },
     {
       "id": "goudarz",
@@ -566,7 +599,8 @@
         57
       ],
       "categoryKey": "heroes",
-      "category": "heroes"
+      "category": "heroes",
+      "spouses": []
     },
     {
       "id": "giv",
@@ -576,7 +610,7 @@
       "desc": "پسر گودرز و همسر بانو گشسپ؛ سال‌ها برای بازگرداندن کیخسرو از توران جنگید و در روزگار گشتاسپ نیز سپاه ایران را یاری کرد.",
       "father": "goudarz",
       "spouses": [
-        "banugoshesp"
+        "banu_goshasp"
       ],
       "children": [
         "bijan"
@@ -592,36 +626,13 @@
       "category": "heroes"
     },
     {
-      "id": "banugoshesp",
-      "name": "بانو گشسپ",
-      "role": "بانو",
-      "era": "کیانی",
-      "desc": "دختر رستم و بانوی جنگاور ایران؛ همسر گیو و مادر بیژن. در جنگ گشتاسپ با ارجاسپ، زره‌پوش به میدان رفت و نامش در شمار پهلوانان ایران است.",
-      "father": "rostam",
-      "spouses": [
-        "giv"
-      ],
-      "children": [
-        "bijan"
-      ],
-      "aliases": [
-        "بانو گشسپ",
-        "گشسپ"
-      ],
-      "storyCats": [
-        59
-      ],
-      "categoryKey": "heroes",
-      "category": "heroes"
-    },
-    {
       "id": "bijan",
       "name": "بیژن",
       "role": "پهلوان",
       "era": "کیانی",
       "desc": "پسر گیو و بانو گشسپ؛ در جست‌وجوی اسبان گم‌شده به مرز توران رفت و عاشق منیژه، دختر افراسیاب، شد. به دسیسه در چاه افتاد و منیژه سال‌ها بر سر چاه چنگ می‌نواخت تا آنکه رستم به ترفند به توران درزید و بیژن را نجات داد؛ از پرشورترین عاشقانه‌های شاهنامه.",
       "father": "giv",
-      "mother": "banugoshesp",
+      "mother": "banu_goshasp",
       "spouses": [
         "manijeh"
       ],
@@ -636,7 +647,8 @@
         56
       ],
       "categoryKey": "heroes",
-      "category": "heroes"
+      "category": "heroes",
+      "children": []
     },
     {
       "id": "manijeh",
@@ -658,7 +670,8 @@
         55
       ],
       "categoryKey": "heroes",
-      "category": "heroes"
+      "category": "heroes",
+      "children": []
     },
     {
       "id": "lohrasp",
@@ -682,7 +695,8 @@
         58
       ],
       "categoryKey": "heroes",
-      "category": "heroes"
+      "category": "heroes",
+      "spouses": []
     },
     {
       "id": "goshtasp",
@@ -703,7 +717,8 @@
         60
       ],
       "categoryKey": "heroes",
-      "category": "heroes"
+      "category": "heroes",
+      "spouses": []
     },
     {
       "id": "esfandiyar",
@@ -723,7 +738,9 @@
         61
       ],
       "categoryKey": "heroes",
-      "category": "heroes"
+      "category": "heroes",
+      "spouses": [],
+      "children": []
     },
     {
       "id": "nariman",
@@ -745,7 +762,8 @@
         42
       ],
       "categoryKey": "heroes",
-      "category": "heroes"
+      "category": "heroes",
+      "spouses": []
     },
     {
       "id": "sam",
@@ -770,7 +788,8 @@
         42
       ],
       "categoryKey": "heroes",
-      "category": "heroes"
+      "category": "heroes",
+      "spouses": []
     },
     {
       "id": "zal",
@@ -855,7 +874,8 @@
         41
       ],
       "categoryKey": "heroes",
-      "category": "heroes"
+      "category": "heroes",
+      "spouses": []
     },
     {
       "id": "rostam",
@@ -885,7 +905,7 @@
       "aliases": [
         "رستم",
         "رستم دستان",
-        "تستان"
+        "دستان"
       ],
       "places": [
         "zabolstan",
@@ -948,7 +968,9 @@
         48
       ],
       "categoryKey": "heroes",
-      "category": "heroes"
+      "category": "heroes",
+      "spouses": [],
+      "children": []
     },
     {
       "id": "shaghad",
@@ -957,7 +979,7 @@
       "era": "کیانی",
       "desc": "برادر حسود رستم که با پادشاه کابل هم‌دست شد؛ در زمین شکار تفتان چاله‌هایی با نیزه‌های زهرآلود کند تا رستم و رخش در آن بیفتند و جان دهند. رستم با آخرین توان، تیری به شغاد زد و او را به درخت کوبید؛ پایان‌بخش روایت حسادت در خاندان پهلوانی.",
       "father": "zal",
-      "mother": "rudabeh",
+      "mother": null,
       "aliases": [
         "شغاد"
       ],
@@ -967,15 +989,17 @@
       "storyCats": [
         62
       ],
-      "categoryKey": "demons",
-      "category": "demons"
+      "categoryKey": "enemies",
+      "category": "enemies",
+      "spouses": [],
+      "children": []
     },
     {
       "id": "akvan",
       "name": "اکوان دیو",
       "role": "دشمن",
       "era": "کیانی",
-      "desc": "دیوی مکار که به شکل گور وحشی رستم را می‌فریفت؛ شبی او را از خواب برآورد و گفت: یا زمین یا آسمان، کجا درکوبمت؟ رستم زمین را برگزید و اکوان او را بر سنگ‌ها کوبید؛ رستم زخم را درمان کرد و فردا دیو را در بیشه یافت و با گرز کشت.",
+      "desc": "دیوی مکار که به شکل گور وحشی رستم را می‌فریفت؛ شبی او را از خواب برآورد و پرسید: تو را به دریا افکنم یا بر زمین درکوبم؟ رستم با تدبیر دانست که در دریا نهنگ و ماهیان جانش را می‌گیرند، اما بر خشکی می‌تواند به زمین چنگ زند و راه نجات بیابد؛ پس زمین را برگزید. اکوان او را با تمام توان بر زمین کوبید، اما رستم میان گرد و خاک از چنگش گریخت و همان‌جا دیو را با شمشیر زخمی زد تا گریخت؛ روز دیگر دیو را در بیشه یافت و با گرز گاوسران به هلاکت رساند.",
       "aliases": [
         "اکوان دیو",
         "اکوان"
@@ -984,7 +1008,9 @@
         54
       ],
       "categoryKey": "demons",
-      "category": "demons"
+      "category": "demons",
+      "spouses": [],
+      "children": []
     },
     {
       "id": "simorgh",
@@ -1014,7 +1040,9 @@
         61
       ],
       "categoryKey": "gods",
-      "category": "gods"
+      "category": "gods",
+      "spouses": [],
+      "children": []
     },
     {
       "id": "rakhsh",
@@ -1034,7 +1062,9 @@
         62
       ],
       "categoryKey": "beasts",
-      "category": "beasts"
+      "category": "beasts",
+      "spouses": [],
+      "children": []
     },
     {
       "id": "ardeshir",
@@ -1050,22 +1080,28 @@
         69
       ],
       "categoryKey": "heroes",
-      "category": "heroes"
+      "category": "heroes",
+      "spouses": [],
+      "children": []
     },
     {
       "id": "bahramgur",
       "name": "بهرام گور",
       "role": "شاه",
       "era": "تاریخی",
-      "desc": "شاه ساسانی نام‌آور شاهنامه؛ چابک‌سوار و شکارچی گوران که روایت‌های دل‌انگیزی از دیدارها و شکارهای او آمده است؛ سرانجام در تعقیب گور در بیابان فرو رفت و دیگر بازنگشت.",
+      "desc": "شاه ساسانی نام‌آور شاهنامه؛ چابک‌سوار و شکارچی گوران که روایت‌های دل‌انگیزی از دیدارها و شکارهای او آمده است؛ سرانجام در تعقیب گور در بیابان فرو رفت و دیگر بازنگشت؛ در یمن نزد منذر پرورش یافت؛ تاج را از میان دو شیر ربود..",
       "aliases": [
-        "بهرام گور"
+        "بهرام گور",
+        "بهرام گور (پنجم)"
       ],
       "storyCats": [
         83
       ],
       "categoryKey": "heroes",
-      "category": "heroes"
+      "category": "heroes",
+      "spouses": [],
+      "children": [],
+      "father": "yazdgerd_1"
     },
     {
       "id": "khosrowparviz",
@@ -1083,7 +1119,8 @@
         88
       ],
       "categoryKey": "heroes",
-      "category": "heroes"
+      "category": "heroes",
+      "spouses": []
     },
     {
       "id": "shiruyeh",
@@ -1099,24 +1136,9 @@
         89
       ],
       "categoryKey": "heroes",
-      "category": "heroes"
-    },
-    {
-      "id": "anushiravan",
-      "name": "انوشیروان",
-      "aka": "کسری نوشین‌روان",
-      "role": "شاه",
-      "era": "تاریخی",
-      "desc": "شاه دادگر و نام‌آور ساسانی؛ شاهنامه او را الگوی دادگری و خرد می‌ستاید و روایت‌هایی از هم‌نشینی حکیمان با او می‌آورد.",
-      "aliases": [
-        "انوشیروان",
-        "نوشین روان"
-      ],
-      "storyCats": [
-        86
-      ],
-      "categoryKey": "heroes",
-      "category": "heroes"
+      "category": "heroes",
+      "spouses": [],
+      "children": []
     },
     {
       "id": "alexander",
@@ -1136,7 +1158,9 @@
         67
       ],
       "categoryKey": "heroes",
-      "category": "heroes"
+      "category": "heroes",
+      "spouses": [],
+      "children": []
     },
     {
       "id": "bahramchobin",
@@ -1151,7 +1175,9 @@
         88
       ],
       "categoryKey": "heroes",
-      "category": "heroes"
+      "category": "heroes",
+      "spouses": [],
+      "children": []
     },
     {
       "id": "soroush",
@@ -1173,7 +1199,9 @@
       "storyCats": [
         59
       ],
-      "category": "gods"
+      "category": "gods",
+      "spouses": [],
+      "children": []
     },
     {
       "id": "div_sepid",
@@ -1198,7 +1226,9 @@
       "storyCats": [
         60
       ],
-      "category": "demons"
+      "category": "demons",
+      "spouses": [],
+      "children": []
     },
     {
       "id": "arjang",
@@ -1223,7 +1253,9 @@
       "storyCats": [
         46
       ],
-      "category": "demons"
+      "category": "demons",
+      "spouses": [],
+      "children": []
     },
     {
       "id": "gurdafarid",
@@ -1248,7 +1280,9 @@
       "storyCats": [
         51
       ],
-      "category": "heroes"
+      "category": "heroes",
+      "spouses": [],
+      "children": []
     },
     {
       "id": "gav_barmayeh",
@@ -1269,7 +1303,9 @@
       "storyCats": [
         60
       ],
-      "category": "beasts"
+      "category": "beasts",
+      "spouses": [],
+      "children": []
     },
     {
       "id": "shabrang",
@@ -1292,7 +1328,9 @@
         60,
         61
       ],
-      "category": "beasts"
+      "category": "beasts",
+      "spouses": [],
+      "children": []
     },
     {
       "id": "azhdaha_haftkhan",
@@ -1318,7 +1356,9 @@
       "storyCats": [
         48
       ],
-      "category": "demons"
+      "category": "demons",
+      "spouses": [],
+      "children": []
     },
     {
       "id": "yazdan_bahram",
@@ -1341,7 +1381,9 @@
       "storyCats": [
         83
       ],
-      "category": "gods"
+      "category": "gods",
+      "spouses": [],
+      "children": []
     },
     {
       "id": "yazdan_mehr",
@@ -1355,7 +1397,9 @@
         "میثرا",
         "ایزد مهر"
       ],
-      "category": "gods"
+      "category": "gods",
+      "spouses": [],
+      "children": []
     },
     {
       "id": "gostaham_sasanian",
@@ -1367,7 +1411,9 @@
       "categoryKey": "heroes",
       "aliases": [
         "گستهم (دایی خسرو پرویز)"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "gostaham_nowzar",
@@ -1379,7 +1425,9 @@
       "categoryKey": "heroes",
       "aliases": [
         "گستهم (پسر نوذر)"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "gostaham_gazhdaham",
@@ -1391,7 +1439,9 @@
       "categoryKey": "heroes",
       "aliases": [
         "گستهم (پسر گژدهم)"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "shideh",
@@ -1403,7 +1453,9 @@
       "categoryKey": "enemies",
       "aliases": [
         "شیده (پشنگ)"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "human",
@@ -1416,7 +1468,9 @@
       "father": "viseh",
       "aliases": [
         "هومان"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "gerami",
@@ -1428,7 +1482,9 @@
       "categoryKey": "heroes",
       "aliases": [
         "گرامی"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "andriman_opponent_gorgin",
@@ -1440,7 +1496,9 @@
       "categoryKey": "heroes",
       "aliases": [
         "گرگین (در دوازده‌رخ)"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "gorgin",
@@ -1452,7 +1510,9 @@
       "categoryKey": "heroes",
       "aliases": [
         "گرگین میلاد"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "arjasb",
@@ -1464,7 +1524,9 @@
       "categoryKey": "enemies",
       "aliases": [
         "ارجاسب"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "shirin",
@@ -1476,7 +1538,9 @@
       "categoryKey": "women",
       "aliases": [
         "شیرین"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "bahman",
@@ -1489,7 +1553,9 @@
       "father": "esfandiyar",
       "aliases": [
         "بهمن (اردشیر)"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "fariborz",
@@ -1504,7 +1570,8 @@
       ],
       "aliases": [
         "فریبرز"
-      ]
+      ],
+      "children": []
     },
     {
       "id": "rohham",
@@ -1516,7 +1583,9 @@
       "categoryKey": "heroes",
       "aliases": [
         "رهام"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "qaren",
@@ -1529,7 +1598,9 @@
       "father": "kaveh",
       "aliases": [
         "قارن کاوگان"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "kamus",
@@ -1541,7 +1612,9 @@
       "categoryKey": "enemies",
       "aliases": [
         "کاموس کشانی"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "zarir",
@@ -1554,7 +1627,9 @@
       "father": "lohrasp",
       "aliases": [
         "زریر"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "homay",
@@ -1567,7 +1642,9 @@
       "father": "bahman",
       "aliases": [
         "همای چهرزاد"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "zavareh",
@@ -1581,7 +1658,9 @@
       "mother": "rudabeh",
       "aliases": [
         "زواره"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "bozorgmehr",
@@ -1593,7 +1672,9 @@
       "categoryKey": "wise",
       "aliases": [
         "بزرگمهر (بوزرجمهر)"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "dara",
@@ -1606,7 +1687,9 @@
       "father": "darab",
       "aliases": [
         "دارا (دارای داراب)"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "pashutan",
@@ -1620,7 +1703,9 @@
       "mother": "katayun",
       "aliases": [
         "پشوتن"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "faramarz",
@@ -1633,7 +1718,9 @@
       "father": "rostam",
       "aliases": [
         "فرامرز"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "farshidvard_turan",
@@ -1646,7 +1733,9 @@
       "father": "viseh",
       "aliases": [
         "فرشیدورد"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "farshidvard_iran",
@@ -1658,7 +1747,9 @@
       "categoryKey": "heroes",
       "aliases": [
         "فرشیدورد (پسر گشتاسپ)"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "yazdgerd_1",
@@ -1670,7 +1761,9 @@
       "categoryKey": "heroes",
       "aliases": [
         "یزدگرد بزهکار (یکم)"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "yazdgerd_3",
@@ -1682,7 +1775,9 @@
       "categoryKey": "heroes",
       "aliases": [
         "یزدگرد سوم"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "jamasp",
@@ -1694,7 +1789,9 @@
       "categoryKey": "wise",
       "aliases": [
         "جاماسپ"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "sindokht",
@@ -1709,20 +1806,8 @@
       ],
       "aliases": [
         "سیندخت"
-      ]
-    },
-    {
-      "id": "bahram_gur",
-      "name": "بهرام گور (پنجم)",
-      "role": "شاه",
-      "era": "تاریخی",
-      "desc": "در یمن نزد منذر پرورش یافت؛ تاج را از میان دو شیر ربود.",
-      "category": "heroes_and_kings",
-      "categoryKey": "heroes",
-      "father": "yazdgerd_1",
-      "aliases": [
-        "بهرام گور (پنجم)"
-      ]
+      ],
+      "spouses": []
     },
     {
       "id": "pashang_iran",
@@ -1737,7 +1822,8 @@
       ],
       "aliases": [
         "پشنگ (داماد ایرج)"
-      ]
+      ],
+      "spouses": []
     },
     {
       "id": "pashang_turan",
@@ -1753,7 +1839,8 @@
       ],
       "aliases": [
         "پشنگ (شاه توران)"
-      ]
+      ],
+      "spouses": []
     },
     {
       "id": "hojir",
@@ -1765,7 +1852,9 @@
       "categoryKey": "heroes",
       "aliases": [
         "هجیر"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "viseh",
@@ -1781,7 +1870,8 @@
       ],
       "aliases": [
         "ویسه"
-      ]
+      ],
+      "spouses": []
     },
     {
       "id": "tazhav",
@@ -1793,7 +1883,9 @@
       "categoryKey": "enemies",
       "aliases": [
         "تژاو"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "darab",
@@ -1807,7 +1899,9 @@
       "mother": "homay",
       "aliases": [
         "داراب"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "qeydafeh",
@@ -1819,7 +1913,9 @@
       "categoryKey": "women",
       "aliases": [
         "قیدافه"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "tokhvar",
@@ -1831,7 +1927,9 @@
       "categoryKey": "heroes",
       "aliases": [
         "تخوار"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "kalbad_opponent_fariborz",
@@ -1843,7 +1941,9 @@
       "categoryKey": "enemies",
       "aliases": [
         "کلباد"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "zangeh_shavaran",
@@ -1855,7 +1955,9 @@
       "categoryKey": "heroes",
       "aliases": [
         "زنگه شاوران"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "katayun",
@@ -1886,7 +1988,9 @@
       "father": "viseh",
       "aliases": [
         "بارمان"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "bizhan_giv_cousin_gorazeh",
@@ -1898,7 +2002,9 @@
       "categoryKey": "heroes",
       "aliases": [
         "گرازه"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "haftvad",
@@ -1910,7 +2016,9 @@
       "categoryKey": "enemies",
       "aliases": [
         "هفتواد"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "aghrirath",
@@ -1923,7 +2031,9 @@
       "father": "pashang_turan",
       "aliases": [
         "اغریرث"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "milad",
@@ -1935,7 +2045,9 @@
       "categoryKey": "heroes",
       "aliases": [
         "میلاد"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "gazhdaham",
@@ -1947,7 +2059,9 @@
       "categoryKey": "heroes",
       "aliases": [
         "گژدهم"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "pilsam",
@@ -1960,7 +2074,9 @@
       "father": "viseh",
       "aliases": [
         "پیلسم"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "bidarafsh",
@@ -1972,7 +2088,9 @@
       "categoryKey": "enemies",
       "aliases": [
         "بیدرفش"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "zartosht",
@@ -1984,7 +2102,9 @@
       "categoryKey": "wise",
       "aliases": [
         "زرتشت"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "bastur",
@@ -1997,7 +2117,9 @@
       "father": "zarir",
       "aliases": [
         "بستور (نستور)"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "barbad",
@@ -2009,7 +2131,9 @@
       "categoryKey": "wise",
       "aliases": [
         "باربد"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "arash_kamangir",
@@ -2021,7 +2145,9 @@
       "categoryKey": "heroes",
       "aliases": [
         "آرش کمانگیر"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "golshahr",
@@ -2036,7 +2162,8 @@
       ],
       "aliases": [
         "گلشهر"
-      ]
+      ],
+      "children": []
     },
     {
       "id": "ashkabus",
@@ -2048,7 +2175,9 @@
       "categoryKey": "enemies",
       "aliases": [
         "اشکبوس"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "jarireh",
@@ -2062,7 +2191,9 @@
       "mother": "golshahr",
       "aliases": [
         "جریره"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "khazarvan_div",
@@ -2074,7 +2205,9 @@
       "categoryKey": "mythical",
       "aliases": [
         "خزروان دیو"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "zadsham",
@@ -2087,7 +2220,9 @@
       "father": "tur",
       "aliases": [
         "زادشم"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "garshasp_king",
@@ -2100,7 +2235,9 @@
       "father": "zav",
       "aliases": [
         "گرشاسپ (شاه پیشدادی)"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "garshasp_hero",
@@ -2115,7 +2252,8 @@
       ],
       "aliases": [
         "گرشاسپ پهلوان"
-      ]
+      ],
+      "spouses": []
     },
     {
       "id": "arnavaz",
@@ -2147,7 +2285,9 @@
       "categoryKey": "wise",
       "aliases": [
         "جندل"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "abtin",
@@ -2162,7 +2302,8 @@
       ],
       "aliases": [
         "آبتین"
-      ]
+      ],
+      "spouses": []
     },
     {
       "id": "shahrnaz",
@@ -2198,7 +2339,8 @@
       ],
       "aliases": [
         "فرانک"
-      ]
+      ],
+      "spouses": []
     },
     {
       "id": "mardas",
@@ -2213,7 +2355,8 @@
       ],
       "aliases": [
         "مرداس"
-      ]
+      ],
+      "spouses": []
     },
     {
       "id": "azarmidokht",
@@ -2225,7 +2368,9 @@
       "categoryKey": "women",
       "aliases": [
         "آزرمی‌دخت"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "zav",
@@ -2237,7 +2382,9 @@
       "categoryKey": "heroes",
       "aliases": [
         "زوطهماسپ"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "purandokht",
@@ -2249,7 +2396,9 @@
       "categoryKey": "women",
       "aliases": [
         "پوراندخت"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "arezu_yemen",
@@ -2261,7 +2410,9 @@
       "categoryKey": "women",
       "aliases": [
         "آرزو (همسر سلم)"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "azadeh",
@@ -2273,7 +2424,9 @@
       "categoryKey": "women",
       "aliases": [
         "آزاده"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "akhvast_opponent_zangeh",
@@ -2285,7 +2438,9 @@
       "categoryKey": "enemies",
       "aliases": [
         "اخواست"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "ardavan",
@@ -2297,7 +2452,9 @@
       "categoryKey": "heroes",
       "aliases": [
         "اردوان"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "arastalis",
@@ -2309,7 +2466,9 @@
       "categoryKey": "wise",
       "aliases": [
         "ارسطالیس (ارسطو)"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "ashk",
@@ -2321,7 +2480,9 @@
       "categoryKey": "heroes",
       "aliases": [
         "اشک"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "ashkash",
@@ -2333,7 +2494,9 @@
       "categoryKey": "heroes",
       "aliases": [
         "اشکش"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "alkus",
@@ -2345,7 +2508,9 @@
       "categoryKey": "enemies",
       "aliases": [
         "الکوس"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "hormozd_1",
@@ -2357,7 +2522,9 @@
       "categoryKey": "heroes",
       "aliases": [
         "اورمزد یکم"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "owlad",
@@ -2369,7 +2536,9 @@
       "categoryKey": "mythical",
       "aliases": [
         "اولاد"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "babak",
@@ -2381,14 +2550,16 @@
       "categoryKey": "heroes",
       "aliases": [
         "بابک"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "banu_goshasp",
       "name": "بانوگشسب",
       "role": "بانو",
       "era": "کیانی",
-      "desc": "دختر رستم، همسر گیو و مادر بیژن.",
+      "desc": "دختر رستم و بانوی جنگاور ایران؛ همسر گیو و مادر بیژن. در جنگ گشتاسپ با ارجاسپ، زره‌پوش به میدان رفت و نامش در شمار پهلوانان ایران است.",
       "aliases": [
         "بانو گشسپ",
         "گشسپ"
@@ -2399,6 +2570,12 @@
       "father": "rostam",
       "spouses": [
         "giv"
+      ],
+      "storyCats": [
+        59
+      ],
+      "children": [
+        "bijan"
       ]
     },
     {
@@ -2411,7 +2588,9 @@
       "categoryKey": "heroes",
       "aliases": [
         "برته"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "barzu",
@@ -2424,7 +2603,9 @@
       "father": "sohrab",
       "aliases": [
         "برزو"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "borzuyeh",
@@ -2436,7 +2617,9 @@
       "categoryKey": "wise",
       "aliases": [
         "برزویه پزشک"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "borzin_garshasp",
@@ -2448,7 +2631,9 @@
       "categoryKey": "heroes",
       "aliases": [
         "برزین"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "balash",
@@ -2460,7 +2645,9 @@
       "categoryKey": "heroes",
       "aliases": [
         "بلاش"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "banduy",
@@ -2472,7 +2659,9 @@
       "categoryKey": "heroes",
       "aliases": [
         "بندوی"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "bahram_gudarz",
@@ -2484,7 +2673,9 @@
       "categoryKey": "heroes",
       "aliases": [
         "بهرام (پسر گودرز)"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "bahram_2",
@@ -2496,7 +2687,9 @@
       "categoryKey": "heroes",
       "aliases": [
         "بهرام دوم"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "bahram_3",
@@ -2508,7 +2701,9 @@
       "categoryKey": "heroes",
       "aliases": [
         "بهرام سوم (سکانشاه)"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "bahram_1",
@@ -2520,7 +2715,9 @@
       "categoryKey": "heroes",
       "aliases": [
         "بهرام یکم"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "beh_afarid",
@@ -2532,7 +2729,9 @@
       "categoryKey": "women",
       "aliases": [
         "به‌آفرید"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "jahangir_rostam",
@@ -2544,7 +2743,9 @@
       "categoryKey": "heroes",
       "aliases": [
         "جهانگیر"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "khaqan_chin",
@@ -2556,7 +2757,9 @@
       "categoryKey": "enemies",
       "aliases": [
         "خاقان چین"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "kharrad",
@@ -2568,7 +2771,9 @@
       "categoryKey": "heroes",
       "aliases": [
         "خراد"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "khosrow_mill",
@@ -2580,19 +2785,28 @@
       "categoryKey": "enemies",
       "aliases": [
         "خسرو آسیابان"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "khosrow_anushirvan",
       "name": "خسرو انوشیروان (دادگر)",
       "role": "شاه",
       "era": "تاریخی",
-      "desc": "با وزارت بزرگمهر حکیم دوران طلایی دادگری و دانش را رقم زد.",
+      "desc": "شاه دادگر و نام‌آور ساسانی؛ شاهنامه او را الگوی دادگری و خرد می‌ستاید و روایت‌هایی از هم‌نشینی حکیمان با او می‌آورد؛ با وزارت بزرگمهر حکیم دوران طلایی دادگری و دانش را رقم زد.",
       "category": "heroes_and_kings",
       "categoryKey": "heroes",
       "father": "qobad_1",
       "aliases": [
-        "خسرو انوشیروان (دادگر)"
+        "خسرو انوشیروان (دادگر)",
+        "انوشیروان",
+        "نوشین روان"
+      ],
+      "spouses": [],
+      "children": [],
+      "storyCats": [
+        86
       ]
     },
     {
@@ -2605,7 +2819,9 @@
       "categoryKey": "wise",
       "aliases": [
         "دقیقی توسی"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "demur",
@@ -2617,7 +2833,9 @@
       "categoryKey": "enemies",
       "aliases": [
         "دمور"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "rostam_farrokhzad",
@@ -2629,7 +2847,9 @@
       "categoryKey": "heroes",
       "aliases": [
         "رستم فرخزاد"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "rowshanak",
@@ -2642,7 +2862,9 @@
       "father": "dara",
       "aliases": [
         "روشنک"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "ruyin_opponent_bizhan",
@@ -2654,7 +2876,9 @@
       "categoryKey": "enemies",
       "aliases": [
         "رویین (پسر پیران)"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "zarbanu",
@@ -2666,7 +2890,9 @@
       "categoryKey": "women",
       "aliases": [
         "زربانو"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "zarivan",
@@ -2679,7 +2905,9 @@
       "father": "tus",
       "aliases": [
         "زریوان"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "sasan",
@@ -2692,7 +2920,9 @@
       "father": "bahman",
       "aliases": [
         "ساسان"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "savah_shah",
@@ -2704,7 +2934,9 @@
       "categoryKey": "enemies",
       "aliases": [
         "ساوه شاه"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "serv",
@@ -2716,7 +2948,9 @@
       "categoryKey": "heroes",
       "aliases": [
         "سرو (شاه یمن)"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "sarkash",
@@ -2728,7 +2962,9 @@
       "categoryKey": "wise",
       "aliases": [
         "سرکش"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "sahi_yemen",
@@ -2740,7 +2976,9 @@
       "categoryKey": "women",
       "aliases": [
         "سهی"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "sufrai",
@@ -2752,7 +2990,9 @@
       "categoryKey": "heroes",
       "aliases": [
         "سوفرای (سوخرا)"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "sepehram_opponent_hajir",
@@ -2764,7 +3004,9 @@
       "categoryKey": "enemies",
       "aliases": [
         "سپهرم"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "sepinud",
@@ -2776,7 +3018,9 @@
       "categoryKey": "women",
       "aliases": [
         "سپینود"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "shapur_nastuh",
@@ -2788,7 +3032,9 @@
       "categoryKey": "heroes",
       "aliases": [
         "شاپور (پسر نستوه)"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "shapur_2",
@@ -2800,7 +3046,9 @@
       "categoryKey": "heroes",
       "aliases": [
         "شاپور ذوالاکتاف (دوم)"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "shapur_1",
@@ -2812,7 +3060,9 @@
       "categoryKey": "heroes",
       "aliases": [
         "شاپور یکم"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "shabdiz",
@@ -2824,7 +3074,9 @@
       "categoryKey": "mythical",
       "aliases": [
         "شبدیز"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "shangol",
@@ -2836,7 +3088,9 @@
       "categoryKey": "enemies",
       "aliases": [
         "شنگل"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "shidush",
@@ -2848,7 +3102,9 @@
       "categoryKey": "heroes",
       "aliases": [
         "شیدوش"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "taliman",
@@ -2860,7 +3116,9 @@
       "categoryKey": "heroes",
       "aliases": [
         "طلیمان"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "tush_esfandiyar",
@@ -2872,7 +3130,9 @@
       "categoryKey": "heroes",
       "aliases": [
         "طوش"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "farhad",
@@ -2884,7 +3144,9 @@
       "categoryKey": "heroes",
       "aliases": [
         "فرهاد"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "farhad_kuhkand",
@@ -2896,7 +3158,9 @@
       "categoryKey": "heroes",
       "aliases": [
         "فرهاد (در خسرو و شیرین)"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "zanguleh_opponent_foruhal",
@@ -2908,7 +3172,9 @@
       "categoryKey": "heroes",
       "aliases": [
         "فروهل"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "for_hindi",
@@ -2920,7 +3186,9 @@
       "categoryKey": "enemies",
       "aliases": [
         "فور هندی"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "qobad_qaren",
@@ -2932,7 +3200,9 @@
       "categoryKey": "heroes",
       "aliases": [
         "قباد (برادر قارن)"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "qobad_1",
@@ -2944,7 +3214,9 @@
       "categoryKey": "heroes",
       "aliases": [
         "قباد یکم"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "qaisar_rum",
@@ -2956,7 +3228,9 @@
       "categoryKey": "enemies",
       "aliases": [
         "قیصر روم"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "lahak",
@@ -2969,7 +3243,9 @@
       "father": "viseh",
       "aliases": [
         "لهاک"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "manuchehr_mother",
@@ -2982,7 +3258,9 @@
       ],
       "category": "women",
       "categoryKey": "women",
-      "aka": "دختر ایرج"
+      "aka": "دختر ایرج",
+      "spouses": [],
+      "children": []
     },
     {
       "id": "mani",
@@ -2994,7 +3272,9 @@
       "categoryKey": "wise",
       "aliases": [
         "مانی"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "mahuy_suri",
@@ -3006,7 +3286,9 @@
       "categoryKey": "enemies",
       "aliases": [
         "ماهوی سوری"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "mahyar_janusiyar",
@@ -3018,7 +3300,9 @@
       "categoryKey": "enemies",
       "aliases": [
         "ماهیار و جانوسیار"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "mah_azadeh",
@@ -3030,7 +3314,9 @@
       "categoryKey": "women",
       "aliases": [
         "ماه‌آزاده"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "mah_afarid",
@@ -3045,7 +3331,8 @@
       ],
       "aliases": [
         "ماه‌آفرید"
-      ]
+      ],
+      "children": []
     },
     {
       "id": "maryam",
@@ -3057,7 +3344,9 @@
       "categoryKey": "women",
       "aliases": [
         "مریم"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "mazdak",
@@ -3069,7 +3358,9 @@
       "categoryKey": "wise",
       "aliases": [
         "مزدک"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "monzer",
@@ -3081,7 +3372,9 @@
       "categoryKey": "heroes",
       "aliases": [
         "منذر (شاه حیره)"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "mahransetad",
@@ -3093,7 +3386,9 @@
       "categoryKey": "wise",
       "aliases": [
         "مهران ستاد"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "mehrnush",
@@ -3105,7 +3400,9 @@
       "categoryKey": "heroes",
       "aliases": [
         "مهرنوش"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "mehrak_nushzad",
@@ -3117,7 +3414,9 @@
       "categoryKey": "enemies",
       "aliases": [
         "مهرک نوشزاد"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "narsi_sasanian",
@@ -3129,7 +3428,9 @@
       "categoryKey": "heroes",
       "aliases": [
         "نرسی"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "nastuh",
@@ -3141,7 +3442,9 @@
       "categoryKey": "heroes",
       "aliases": [
         "نستوه"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "noman",
@@ -3153,7 +3456,9 @@
       "categoryKey": "heroes",
       "aliases": [
         "نعمان"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "nushzad",
@@ -3165,7 +3470,9 @@
       "categoryKey": "heroes",
       "aliases": [
         "نوشزاد"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "nush_azar",
@@ -3177,7 +3484,9 @@
       "categoryKey": "heroes",
       "aliases": [
         "نوش‌آذر"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "nakisa",
@@ -3189,7 +3498,9 @@
       "categoryKey": "wise",
       "aliases": [
         "نکیسا"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "hormozd_4",
@@ -3202,7 +3513,9 @@
       "father": "khosrow_anushirvan",
       "aliases": [
         "هرمز چهارم"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "homa_goshtasp",
@@ -3214,7 +3527,9 @@
       "categoryKey": "women",
       "aliases": [
         "هما (دختر گشتاسپ)"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "hom_abed",
@@ -3226,7 +3541,9 @@
       "categoryKey": "wise",
       "aliases": [
         "هوم عابد"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "varazad",
@@ -3238,7 +3555,9 @@
       "categoryKey": "enemies",
       "aliases": [
         "ورازاد"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "parmoudeh",
@@ -3250,7 +3569,9 @@
       "categoryKey": "enemies",
       "aliases": [
         "پرموده"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "puladghandi",
@@ -3262,7 +3583,9 @@
       "categoryKey": "mythical",
       "aliases": [
         "پولادغندی"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "piruz_1",
@@ -3274,7 +3597,9 @@
       "categoryKey": "heroes",
       "aliases": [
         "پیروز یکم"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "zand_razm",
@@ -3286,7 +3611,9 @@
       "categoryKey": "heroes",
       "aliases": [
         "ژنده‌رزم"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "kakuy",
@@ -3298,7 +3625,9 @@
       "categoryKey": "heroes",
       "aliases": [
         "کاکوی"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "keshvad",
@@ -3311,7 +3640,9 @@
       "father": "qaren",
       "aliases": [
         "کشواد"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "kashvad_qaren",
@@ -3323,7 +3654,9 @@
       "categoryKey": "heroes",
       "aliases": [
         "کشواد زرین‌کلاه"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "kondrow",
@@ -3335,7 +3668,9 @@
       "categoryKey": "wise",
       "aliases": [
         "کندرو"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "koyd_hindi",
@@ -3347,7 +3682,9 @@
       "categoryKey": "wise",
       "aliases": [
         "کید هندی"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "kay_pashin",
@@ -3359,7 +3696,9 @@
       "categoryKey": "heroes",
       "aliases": [
         "کی‌پشین"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "gordiyeh",
@@ -3371,7 +3710,9 @@
       "categoryKey": "women",
       "aliases": [
         "گردیه"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "golnar",
@@ -3383,7 +3724,9 @@
       "categoryKey": "women",
       "aliases": [
         "گلنار"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "zurvan_story",
@@ -3395,7 +3738,9 @@
       "categoryKey": "heroes",
       "aliases": [
         "زروان"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "mahbod",
@@ -3407,7 +3752,9 @@
       "categoryKey": "wise",
       "aliases": [
         "مهبود"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "poladvand",
@@ -3419,7 +3766,9 @@
       "categoryKey": "heroes",
       "aliases": [
         "پولادوند"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "mirin",
@@ -3431,7 +3780,9 @@
       "categoryKey": "heroes",
       "aliases": [
         "میرین"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "heshvi",
@@ -3443,7 +3794,9 @@
       "categoryKey": "wise",
       "aliases": [
         "هیشوی"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "lanbak",
@@ -3455,7 +3808,9 @@
       "categoryKey": "heroes",
       "aliases": [
         "لنبک آبکش"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "sofzay",
@@ -3467,7 +3822,9 @@
       "categoryKey": "heroes",
       "aliases": [
         "سوفزای"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "ahran",
@@ -3479,7 +3836,9 @@
       "categoryKey": "wise",
       "aliases": [
         "اهرن"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "maqature",
@@ -3491,7 +3850,9 @@
       "categoryKey": "enemies",
       "aliases": [
         "مقاتوره"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "baranush",
@@ -3503,7 +3864,9 @@
       "categoryKey": "enemies",
       "aliases": [
         "برانوش"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "tayir_ghassani",
@@ -3515,7 +3878,9 @@
       "categoryKey": "enemies",
       "aliases": [
         "طایر شیردل"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "raham",
@@ -3527,7 +3892,9 @@
       "categoryKey": "heroes",
       "aliases": [
         "راهام"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "elyas_khazar",
@@ -3539,7 +3906,9 @@
       "categoryKey": "heroes",
       "aliases": [
         "الیاس"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "nihatous",
@@ -3551,7 +3920,9 @@
       "categoryKey": "heroes",
       "aliases": [
         "نیاطوس"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "rashnavad",
@@ -3563,7 +3934,9 @@
       "categoryKey": "enemies",
       "aliases": [
         "رشنواد"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "tahinush",
@@ -3575,7 +3948,9 @@
       "categoryKey": "enemies",
       "aliases": [
         "طینوش"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "qolun",
@@ -3587,7 +3962,9 @@
       "categoryKey": "heroes",
       "aliases": [
         "قلون"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "barzui",
@@ -3599,7 +3976,9 @@
       "categoryKey": "heroes",
       "aliases": [
         "برزوی"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "shiruy_fereydun",
@@ -3611,7 +3990,9 @@
       "categoryKey": "heroes",
       "aliases": [
         "شیروی (سپهدار فریدون)"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "kahram",
@@ -3623,7 +4004,9 @@
       "categoryKey": "enemies",
       "aliases": [
         "کهرم"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "shamasas",
@@ -3635,7 +4018,9 @@
       "categoryKey": "enemies",
       "aliases": [
         "شماساس"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "jahn_turan",
@@ -3647,7 +4032,9 @@
       "categoryKey": "enemies",
       "aliases": [
         "جهن"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "baytqun",
@@ -3659,7 +4046,9 @@
       "categoryKey": "wise",
       "aliases": [
         "بیطقون"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "pilashan",
@@ -3671,7 +4060,9 @@
       "categoryKey": "enemies",
       "aliases": [
         "پلاشان"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "gurgasar_turk",
@@ -3683,7 +4074,9 @@
       "categoryKey": "enemies",
       "aliases": [
         "گرگسار"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     },
     {
       "id": "barmayeh_cowherd",
@@ -3695,7 +4088,9 @@
       "categoryKey": "heroes",
       "aliases": [
         "برمایه"
-      ]
+      ],
+      "spouses": [],
+      "children": []
     }
   ],
   "families": [
@@ -3827,7 +4222,7 @@
         "shapur_1",
         "shapur_2",
         "yazdgerd_1",
-        "bahram_gur",
+        "bahramgur",
         "qobad_1",
         "khosrow_anushirvan",
         "hormozd_4",
@@ -3868,7 +4263,12 @@
       "id": "estakhr",
       "name": "استخر (پارس)",
       "desc": "پایتخت کهن پارس در روزگار کیقباد، همای، داراب و خاستگاه اردشیر بابکان.",
-      "charIds": []
+      "charIds": [
+        "jamshid",
+        "dara",
+        "alexander",
+        "ardeshir"
+      ]
     },
     {
       "id": "alborz",
@@ -3921,7 +4321,13 @@
       "id": "balkh",
       "name": "بلخ (بامی)",
       "desc": "پایتخت لهراسپ و گشتاسپ، محل برافراشتن آتشکده آذر برزین‌مهر و کشته شدن لهراسپ.",
-      "charIds": []
+      "charIds": [
+        "goshtasp",
+        "lohrasp",
+        "esfandiyar",
+        "jamasp",
+        "zartosht"
+      ]
     },
     {
       "id": "bam_kojaran",
@@ -3971,7 +4377,9 @@
         "manijeh",
         "piran",
         "siavash",
-        "tur"
+        "tur",
+        "bijan",
+        "gurdafarid"
       ]
     },
     {
@@ -3984,13 +4392,23 @@
       "id": "tisfoon",
       "name": "تیسفون (مدائن)",
       "desc": "پایتخت باشکوه شاهان ساسانی و جایگاه ایوان کسری.",
-      "charIds": []
+      "charIds": [
+        "bozorgmehr",
+        "khosrowparviz",
+        "shirin",
+        "rostam_farrokhzad",
+        "khosrow_anushirvan"
+      ]
     },
     {
       "id": "jondishapur",
       "name": "جندی‌شاپور",
       "desc": "شهر ساخته شاپور یکم و مرکز بزرگ دانش و پزشکی ساسانی.",
-      "charIds": []
+      "charIds": [
+        "shapur_1",
+        "khosrow_anushirvan",
+        "shapur_2"
+      ]
     },
     {
       "id": "jahrom",
@@ -4113,7 +4531,14 @@
       "id": "zabolestan",
       "name": "زابلستان (زابل)",
       "desc": "زادگاه و پایگاه خاندان نریمان، سام، زال و رستم.",
-      "charIds": []
+      "charIds": [
+        "rostam",
+        "zal",
+        "rudabeh",
+        "sam",
+        "faramarz",
+        "shaghad"
+      ]
     },
     {
       "id": "sari",
@@ -4141,7 +4566,13 @@
       "id": "siyavashgerd",
       "name": "سیاوش‌گرد",
       "desc": "شهر زیبا و آبادی که سیاوش در توران بنا کرد.",
-      "charIds": []
+      "charIds": [
+        "siavash",
+        "farangis",
+        "piran",
+        "afrasiyab",
+        "garsivaz"
+      ]
     },
     {
       "id": "sistan",
@@ -4185,7 +4616,9 @@
       "desc": "سرزمین جادویان و دیوان؛ کی‌کاووس گرفتار آن شد و رستم با هفت‌خوان و راز «روین‌تن» آن را گشود.",
       "charIds": [
         "kikavus",
-        "rostam"
+        "rostam",
+        "div_sepid",
+        "arjang"
       ]
     },
     {
@@ -4271,7 +4704,8 @@
       "charIds": [
         "fereydun",
         "kaveh",
-        "zahhak"
+        "zahhak",
+        "soroush"
       ]
     },
     {
@@ -4331,7 +4765,9 @@
         "sam",
         "zal",
         "rostam",
-        "shaghad"
+        "shaghad",
+        "esfandiyar",
+        "rakhsh"
       ]
     },
     {
@@ -4460,7 +4896,10 @@
         67
       ],
       "kings": [
-        "alexander"
+        "alexander",
+        "bahman",
+        "homay",
+        "darab"
       ]
     },
     {
@@ -4472,7 +4911,9 @@
         70
       ],
       "kings": [
-        "ardeshir"
+        "ardeshir",
+        "sasan",
+        "babak"
       ]
     },
     {
@@ -4491,7 +4932,11 @@
         81,
         82
       ],
-      "kings": []
+      "kings": [
+        "shapur_1",
+        "shapur_2",
+        "yazdgerd_1"
+      ]
     },
     {
       "title": "بهرام گور و یزدگرد دوم",
@@ -4521,9 +4966,13 @@
         96
       ],
       "kings": [
-        "anushiravan",
+        "khosrow_anushirvan",
         "khosrowparviz",
-        "shiruyeh"
+        "shiruyeh",
+        "qobad_1",
+        "purandokht",
+        "azarmidokht",
+        "yazdgerd_3"
       ]
     }
   ]
