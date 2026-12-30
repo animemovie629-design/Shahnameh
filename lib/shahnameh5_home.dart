@@ -888,6 +888,12 @@ List<Widget> categoryFilterChips({
         return Icons.psychology;
       case 'mythical':
         return Icons.castle;
+      case 'yazatas':
+        return Icons.calendar_month; // امشاسپندان و ایزدان گاهشماری
+      case 'houses':
+        return Icons.account_balance; // خاندان‌های بزرگ تاریخی
+      case 'concepts':
+        return Icons.extension; // مفاهیم و نشان‌ها
       default:
         return Icons.category;
     }
@@ -939,6 +945,7 @@ List<Widget> categoryFilterChips({
 
 List<CharacterInfo> sortCharactersByCategory(List<CharacterInfo> list) {
   int orderOf(CharacterInfo c) {
+    // ترتیب کامل ۱۱ دسته — با افزودهٔ yazatas/houses/concepts
     switch (c.categoryKey) {
       case 'heroes':
         return 0;
@@ -956,8 +963,14 @@ List<CharacterInfo> sortCharactersByCategory(List<CharacterInfo> list) {
         return 6;
       case 'mythical':
         return 7;
-      default:
+      case 'yazatas':
+        return 8;
+      case 'houses':
         return 9;
+      case 'concepts':
+        return 10;
+      default:
+        return 11;
     }
   }
 

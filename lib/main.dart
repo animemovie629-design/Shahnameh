@@ -202,7 +202,8 @@ class CharacterInfo {
   final String aka; // لقب‌ها
   final String role; // شاه / پهلوان / بانو / دشمن / اسطوره
   final String era; // اساطیری / کیانی / تاریخی
-  final String categoryKey; // دستهٔ دانشنامه: heroes / gods / demons / beasts
+  final String categoryKey; // دستهٔ اصلی برای سازگاری با داده‌های قدیمی
+  final List<String> categoryKeys; // عضویت چندگانه در دسته‌های دانشنامه
   final String desc;
   final String? father;
   final String? mother;
@@ -221,6 +222,7 @@ class CharacterInfo {
     required this.era,
     required this.desc,
     this.categoryKey = 'heroes',
+    this.categoryKeys = const [],
     this.father,
     this.mother,
     this.spouses = const [],
@@ -241,6 +243,11 @@ class CharacterInfo {
       role: j['role']?.toString() ?? 'اسطوره',
       era: j['era']?.toString() ?? 'شاهنامه',
       categoryKey: (j['categoryKey'] ?? 'heroes').toString(),
+      categoryKeys: ((j['categoryKeys'] as List?) ?? const [])
+          .map((e) => e.toString())
+          .where((e) => e.isNotEmpty)
+          .toSet()
+          .toList(),
       desc: j['desc']?.toString() ?? '',
       father: j['father']?.toString(),
       mother: j['mother']?.toString(),
@@ -261,7 +268,9 @@ class CharacterInfo {
 
   bool matchesQuery(String q) {
     if (q.isEmpty) return true;
-    return normalizePersianSearch('$name $aka').contains(q);
+    // جست‌وجو در نام اصلی، لقب و همهٔ نام‌های مستعار — نه فقط نام و لقب.
+    final surfaces = <String>[name, aka, ...aliases];
+    return normalizePersianSearch(surfaces.join(' ')).contains(q);
   }
 }
 
@@ -480,11 +489,13 @@ class CharacterVerseSearch {
   }) async {
     final cached = _cache[character.id];
     if (cached != null) return cached;
-    final aliases = character.aliases
-        .map(normalizePersianSearch)
-        .where((a) => a.isNotEmpty)
-        .toSet()
-        .toList();
+    // رویهٔ نام و لقب هم به سطوح جست‌وجو اضافه می‌شود؛ شخصیت‌هایی که فهرست
+    // alias نحیفی دارند هم ابیات مرتبط می‌گیرند (تکمیل ارتباط شخصیت و داستان).
+    final aliases = {
+      normalizePersianSearch(character.name),
+      if (character.aka.isNotEmpty) normalizePersianSearch(character.aka),
+      ...character.aliases.map(normalizePersianSearch),
+    }.where((a) => a.isNotEmpty).toSet().toList();
     if (aliases.isEmpty) return const <VerseMatch>[];
     final out = <VerseMatch>[];
     for (final s in stories) {
@@ -538,6 +549,7 @@ class GenealogyMember {
   final String notes;
   final int mentionCount;
   final int poemCount;
+  final Map<String, String> conf; // سطح اطمینان هر رابطه: father/mother/spouses/children
 
   const GenealogyMember({
     required this.id,
@@ -551,6 +563,7 @@ class GenealogyMember {
     this.notes = '',
     this.mentionCount = 0,
     this.poemCount = 0,
+    this.conf = const {},
   });
 
   factory GenealogyMember.fromJson(Map<String, dynamic> j) {
@@ -568,6 +581,8 @@ class GenealogyMember {
       notes: j['notes']?.toString() ?? '',
       mentionCount: (j['mentionCount'] as num?)?.toInt() ?? 0,
       poemCount: (j['poemCount'] as num?)?.toInt() ?? 0,
+      conf: ((j['conf'] as Map?) ?? const {})
+          .map((k, v) => MapEntry(k.toString(), v.toString())),
     );
   }
 }
@@ -712,23 +727,52 @@ class MentionEntity {
 class MentionsIndex {
   final Map<String, MentionEntity> entities;
   final Map<int, String> cats; // شناسهٔ دستهٔ گنجور → عنوان
+
+  /// نگاشت معکوسِ meta.idOverrides (شناسهٔ اپ → کلید نمایه)؛
+  /// پژوهش کلیدهای قدیمیِ متفاوت را اینجا ثبت می‌کند تا آپدیت‌های آیندهٔ
+  /// نمایه هم بی‌دردسر به شناسه‌های اپ وصل شوند.
+  final Map<String, String> idOverrides;
   final int corpusCouplets;
 
   const MentionsIndex({
     required this.entities,
     required this.cats,
+    this.idOverrides = const {},
     this.corpusCouplets = 49610,
   });
 
-  MentionEntity? byId(String id) => entities[id];
+  MentionEntity? byId(String id) {
+    final direct = entities[id];
+    if (direct != null) return direct;
+    final legacyKey = idOverrides[id];
+    return legacyKey != null ? entities[legacyKey] : null;
+  }
+
+  /// بازیابی با نام نرمال‌شده — پشتیبانِ وقت‌هایی که کلید نمایه با شناسهٔ اپ
+  /// یکی نیست (حفاظت داده‌ای؛ کلیدها در بستهٔ ۱+۲ هم‌راستا شده‌اند).
+  MentionEntity? byName(String name) {
+    final target = normalizePersianSearch(name);
+    if (target.isEmpty) return null;
+    for (final e in entities.values) {
+      if (normalizePersianSearch(e.name) == target) return e;
+    }
+    return null;
+  }
 
   factory MentionsIndex.fromJsonMap(Map<String, dynamic> raw) {
     final ent = raw['entities'] as Map<String, dynamic>? ?? const {};
     final catRaw = raw['cats'] as Map<String, dynamic>? ?? const {};
+    final meta = raw['meta'] as Map<String, dynamic>? ?? const {};
+    final overrides = (meta['idOverrides'] as Map<String, dynamic>? ?? const {})
+        .map((k, v) => MapEntry(k.toString(), v.toString()));
+    // معکوس‌سازی: کلید نمایه → شناسهٔ اپ، به شناسهٔ اپ → کلید نمایه
+    final rev = <String, String>{};
+    overrides.forEach((entityKey, appId) => rev[appId] = entityKey);
     return MentionsIndex(
       entities: ent.map((k, v) =>
           MapEntry(k, MentionEntity.fromJson(k, Map<String, dynamic>.from(v)))),
       cats: catRaw.map((k, v) => MapEntry(int.tryParse(k) ?? -1, v.toString())),
+      idOverrides: rev,
     );
   }
 
@@ -4509,7 +4553,8 @@ class _EncyclopediaScreenState extends State<EncyclopediaScreen>
     final q = normalizePersianSearch(_query);
     return d.characters.where((c) {
       if (_catFilter != kAllCategoriesLabel &&
-          c.categoryKey != _catFilter) {
+          c.categoryKey != _catFilter &&
+          !c.categoryKeys.contains(_catFilter)) {
         return false;
       }
       return c.matchesQuery(q);
@@ -4614,6 +4659,23 @@ class _EncyclopediaScreenState extends State<EncyclopediaScreen>
                   setState(() => _catFilter = r);
                 }
               },
+            ),
+          ),
+        ),
+        // شمارندهٔ نتایج — پاسخ فوری به کاربر دربارهٔ شمار و دلیلِ فهرست فعلی
+        Padding(
+          padding: const EdgeInsetsDirectional.only(start: 16, end: 16, bottom: 4),
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: Text(
+              '${toFa(list.length)} شخصیت'
+              '${_catFilter != kAllCategoriesLabel ? ' در ${kCharacterCategories[_catFilter] ?? _catFilter}' : ''}'
+              '${_query.trim().isNotEmpty ? ' برای «${_query.trim()}»' : ''}',
+              style: TextStyle(
+                fontSize: 11.5,
+                color: Theme.of(context).colorScheme.onSurface
+                    .withValues(alpha: 0.6),
+              ),
             ),
           ),
         ),
@@ -4843,6 +4905,16 @@ class _EncyclopediaScreenState extends State<EncyclopediaScreen>
               if (dyn.era.isNotEmpty) _statPill(dyn.era),
             ],
           ),
+          const SizedBox(height: 6),
+          // راهنمای نمایش منبع و اطمینان روابط — مکمل فیلد conf در genealogy.json
+          Text(
+            '● رابطهٔ صریح درون دودمان در منابع پژوهشی    '
+            '◐ پیوند بین‌دودمانی یا برآورد پژوهش',
+            style: TextStyle(
+                fontSize: 10.5,
+                color: Theme.of(context).colorScheme.onSurface
+                    .withValues(alpha: 0.5)),
+          ),
         ],
       ),
     );
@@ -4867,8 +4939,13 @@ class _EncyclopediaScreenState extends State<EncyclopediaScreen>
     final childMap = <String, List<GenealogyMember>>{};
     final roots = <GenealogyMember>[];
     for (final m in dyn.members) {
-      if (m.father != null && ids.containsKey(m.father)) {
-        childMap.putIfAbsent(m.father!, () => []).add(m);
+      // پدر در اولویت است؛ اگر در همین دودمان موجود نباشد، شاخهٔ مادر
+      // ساخته می‌شود تا فرزندانِ بی‌پدرِ درون‌دودمانی، بی‌ریشه نمانند.
+      final parentId = (m.father != null && ids.containsKey(m.father))
+          ? m.father
+          : ((m.mother != null && ids.containsKey(m.mother)) ? m.mother : null);
+      if (parentId != null) {
+        childMap.putIfAbsent(parentId, () => []).add(m);
       } else {
         roots.add(m);
       }
@@ -4879,7 +4956,7 @@ class _EncyclopediaScreenState extends State<EncyclopediaScreen>
     final out = <Widget>[];
     for (int i = 0; i < roots.length; i++) {
       _emitTreeNode(out, roots[i], 0, i == roots.length - 1, const <bool>[],
-          childMap, ids, d);
+          childMap, ids, d, <String>{});
     }
     return out;
   }
@@ -4894,14 +4971,16 @@ class _EncyclopediaScreenState extends State<EncyclopediaScreen>
       List<bool> anc,
       Map<String, List<GenealogyMember>> childMap,
       Map<String, GenealogyMember> ids,
-      EncyclopediaData? d) {
+      EncyclopediaData? d,
+      Set<String> visited) {
+    if (!visited.add(m.id)) return; // چرخه/ارجاع تکراری را متوقف کن تا درخت بی‌نهایت نشود.
     out.add(_treeRow(m, depth, last, anc, ids, d));
     if (_collapsed.contains(m.id)) return;
     final kids = childMap[m.id] ?? const <GenealogyMember>[];
     final childAnc = [...anc, !last];
     for (int i = 0; i < kids.length; i++) {
       _emitTreeNode(out, kids[i], depth + 1, i == kids.length - 1, childAnc,
-          childMap, ids, d);
+          childMap, ids, d, visited);
     }
   }
 
@@ -4932,7 +5011,8 @@ class _EncyclopediaScreenState extends State<EncyclopediaScreen>
       EncyclopediaData? d,
       {required bool isRoot}) {
     final c = genealogyRoleColor(m.roleCat);
-    final hasKids = ids.values.any((x) => x.father == m.id);
+    // فرزند از پدر یا مادر — شاخهٔ مادری هم دکمهٔ بازوبند دارد.
+    final hasKids = ids.values.any((x) => x.father == m.id || x.mother == m.id);
     final collapsed = _collapsed.contains(m.id);
     final target = d?.byId(m.id);
     final spouses = m.spouses
@@ -5065,15 +5145,18 @@ class _EncyclopediaScreenState extends State<EncyclopediaScreen>
                                     c,
                                     icon: Icons.auto_stories),
                               if (mother != null)
-                                _miniPill('مادر: $mother',
+                                _miniPill(
+                                    'مادر: $mother${_confMark(m.conf['mother'])}',
                                     const Color(0xFF7C3AED),
                                     icon: Icons.female),
                               for (final sname in spouses.take(3))
-                                _miniPill('همسر: $sname',
+                                _miniPill(
+                                    'همسر: $sname${_confMark(m.conf['spouses'])}',
                                     const Color(0xFFDB2777),
                                     icon: Icons.favorite_border),
                               for (final kname in outerKids.take(3))
-                                _miniPill('فرزند: $kname',
+                                _miniPill(
+                                    'فرزند: $kname${_confMark(m.conf['children'])}',
                                     const Color(0xFF0E7490),
                                     icon: Icons.child_care),
                               if (outerKids.length > 3)
@@ -5091,6 +5174,13 @@ class _EncyclopediaScreenState extends State<EncyclopediaScreen>
         ),
       ),
     );
+  }
+
+  /// پسوند نشانگر اطمینان روی قرص‌های رابطه:
+  /// ● رابطهٔ صریح درون دودمان در منابع پژوهشی، ◐ پیوند بین‌دودمانی/برآوردی.
+  String _confMark(String? level) {
+    if (level == null) return '';
+    return level == 'بالا' ? ' ●' : ' ◐';
   }
 
   Widget _miniPill(String label, Color color, {IconData? icon}) {
@@ -5325,6 +5415,7 @@ class _CharacterDetailScreenState extends State<CharacterDetailScreen> {
   List<VerseMatch>? _matches;
   MentionsIndex? _mentionsIdx;
   MentionEntity? _mentions;
+  GenealogyData? _gene; // برای برچسب‌های هم‌تبار در بخش خانواده
 
   @override
   void initState() {
@@ -5342,7 +5433,10 @@ class _CharacterDetailScreenState extends State<CharacterDetailScreen> {
       if (mounted) {
         setState(() {
           _mentionsIdx = m;
-          _mentions = m.byId(widget.character.id);
+          // جست‌وجو با شناسه؛ در نبود آن، با نام نرمال‌شده — برای هرگونه
+          // ناهماهنگی کلید بین نمایه و characters.json.
+          _mentions = m.byId(widget.character.id) ??
+              m.byName(widget.character.name);
         });
       }
     }).catchError((Object _) {
@@ -5353,6 +5447,10 @@ class _CharacterDetailScreenState extends State<CharacterDetailScreen> {
         });
       }
     });
+    // شجره‌نامه برای برچسب‌های هم‌تبار — سبک و کش‌شده؛ نبودش بی‌صدا نادیده می‌ماند.
+    GenealogyData.load().then((g) {
+      if (mounted) setState(() => _gene = g);
+    }).catchError((Object _) {});
   }
 
   void _openCharacter(CharacterInfo c) {
@@ -5409,6 +5507,31 @@ class _CharacterDetailScreenState extends State<CharacterDetailScreen> {
           style: const TextStyle(fontSize: 12.5)),
       onPressed: () => _openCharacter(c),
     );
+  }
+
+  /// هم‌تبارها — برادران/خواهران با همان پدر یا مادر در شجره‌نامه؛
+  /// روابط خانوادگیِ صفحهٔ شخصیت را کامل می‌کند (بستهٔ ۱).
+  List<Widget> _siblingChips() {
+    final g = _gene;
+    if (g == null) return const <Widget>[];
+    for (final dyn in g.dynasties) {
+      final same =
+          dyn.members.where((m) => m.id == widget.character.id).toList();
+      if (same.isEmpty) continue;
+      final m = same.first;
+      final siblingIds = <String>{
+        for (final x in dyn.members)
+          if (x.id != m.id &&
+              ((m.father != null && x.father == m.father) ||
+                  (m.mother != null && x.mother == m.mother)))
+            x.id,
+      };
+      return <Widget>[
+        for (final id in siblingIds)
+          if (widget.data.byId(id) != null) _charChip(id, prefix: 'هم‌تبار'),
+      ];
+    }
+    return const <Widget>[];
   }
 
   Widget _relTile(CharRel r) {
@@ -5665,6 +5788,7 @@ class _CharacterDetailScreenState extends State<CharacterDetailScreen> {
       if (c.mother != null) _charChip(c.mother!, prefix: 'مادر'),
       ...c.spouses.map((id) => _charChip(id, prefix: 'همسر')),
       ...c.children.map((id) => _charChip(id, prefix: 'فرزند')),
+      ..._siblingChips(),
     ];
 
     return Scaffold(
