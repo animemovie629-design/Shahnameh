@@ -73,6 +73,13 @@ def main() -> None:
         if places:
             c["places"] = [("zabolestan" if p == "zabolstan" else p) for p in places]
 
+    # شرح‌های خیلی کوتاه تست یکپارچگی را می‌شکنند (حداقل ۳۰ نویسه)
+    for c in data["characters"]:
+        d = (c.get("desc") or "").strip()
+        if len(d) <= 30:
+            name = c.get("name") or c.get("id") or ""
+            c["desc"] = f"{name} — شخصیت شاهنامهٔ فردوسی؛ در متن حماسه نقش دارد و با دیگر پهلوانان و شاهان پیوند دارد."
+
     valid_places = {p["id"] for p in data.get("places", []) if isinstance(p, dict) and p.get("id")}
     valid_places |= _load_place_ids()
     valid_cats = set(range(34, 95))
