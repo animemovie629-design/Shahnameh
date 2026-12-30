@@ -1,9 +1,9 @@
 {
   "meta": {
-    "version": "2.0.0-complete",
+    "version": "2.1.0-arsacid-sasanian",
     "source": "شاهنامه — دانشنامهٔ پژوهشی",
     "appData": "characters.json v1.3",
-    "memberCount": 153
+    "memberCount": 193
   },
   "dynasties": [
     {
@@ -2029,7 +2029,7 @@
           "name": "یزدگرد سوم",
           "roleCat": "شاه",
           "roleText": "واپسین پادشاه ساسانی",
-          "father": null,
+          "father": "shahriyar_khosrow",
           "mother": null,
           "spouses": [],
           "children": [],
@@ -2273,6 +2273,315 @@
           "notes": "",
           "mentionCount": 0,
           "poemCount": 0
+        },
+        {
+          "id": "hormozd_2",
+          "name": "هرمز دوم",
+          "roleCat": "شاه",
+          "roleText": "شاه ساسانی",
+          "father": "narsi",
+          "mother": null,
+          "spouses": [],
+          "children": [
+            "azarnarsi"
+          ],
+          "notes": "پدر آذرنرسی و شاپور دوم.",
+          "mentionCount": 0,
+          "poemCount": 0
+        },
+        {
+          "id": "azarnarsi",
+          "name": "آذرنرسی",
+          "roleCat": "شاه",
+          "roleText": "شاه ساسانی",
+          "father": "hormozd_2",
+          "mother": null,
+          "spouses": [],
+          "children": [],
+          "notes": "به‌کوتاهی پادشاهی کرد؛ پس از او شاپور ذوالاکتاف بر تخت نشست.",
+          "mentionCount": 0,
+          "poemCount": 0
+        },
+        {
+          "id": "shapur_3",
+          "name": "شاپور سوم",
+          "roleCat": "شاه",
+          "roleText": "شاه ساسانی",
+          "father": "shapur_2",
+          "mother": null,
+          "spouses": [],
+          "children": [
+            "bahram_4"
+          ],
+          "notes": "",
+          "mentionCount": 0,
+          "poemCount": 0
+        },
+        {
+          "id": "bahram_4",
+          "name": "بهرام چهارم",
+          "roleCat": "شاه",
+          "roleText": "بهرام شاپور",
+          "father": "shapur_3",
+          "mother": null,
+          "spouses": [],
+          "children": [],
+          "notes": "پس از او یزدگرد بزهکار بر تخت نشست.",
+          "mentionCount": 0,
+          "poemCount": 0
+        },
+        {
+          "id": "yazdgerd_2",
+          "name": "یزدگرد دوم",
+          "roleCat": "شاه",
+          "roleText": "پسر بهرام گور",
+          "father": "bahramgur",
+          "mother": null,
+          "spouses": [],
+          "children": [
+            "hormozd_3"
+          ],
+          "notes": "در روایت‌ها به سخت‌گیری و کیش‌داری شهرت دارد.",
+          "mentionCount": 0,
+          "poemCount": 0
+        },
+        {
+          "id": "hormozd_3",
+          "name": "هرمز سوم",
+          "roleCat": "شاه",
+          "roleText": "شاه ساسانی",
+          "father": "yazdgerd_2",
+          "mother": null,
+          "spouses": [],
+          "children": [],
+          "notes": "برادر قباد و پیروز؛ به‌کوتاهی پادشاهی کرد.",
+          "mentionCount": 0,
+          "poemCount": 0
+        },
+        {
+          "id": "kawus_qobad",
+          "name": "کاووس (پسر قباد)",
+          "roleCat": "شاه",
+          "roleText": "فرزند قباد یکم",
+          "father": "qobad_1",
+          "mother": null,
+          "spouses": [],
+          "children": [],
+          "notes": "این کاووس را با کی‌کاووس کیانی اشتباه نگیرید.",
+          "mentionCount": 0,
+          "poemCount": 0
+        },
+        {
+          "id": "zam",
+          "name": "زم (پسر قباد)",
+          "roleCat": "شاه",
+          "roleText": "برادر انوشیروان",
+          "father": "qobad_1",
+          "mother": null,
+          "spouses": [],
+          "children": [],
+          "notes": "",
+          "mentionCount": 0,
+          "poemCount": 0
+        },
+        {
+          "id": "ardeshir_2",
+          "name": "اردشیر نکوکار",
+          "roleCat": "شاه",
+          "roleText": "اردشیر دوم",
+          "father": "shapur_2",
+          "mother": null,
+          "spouses": [],
+          "children": [],
+          "notes": "لقب «نکوکار» به دادگری او اشاره دارد.",
+          "mentionCount": 0,
+          "poemCount": 0
+        },
+        {
+          "id": "ardeshir_shiruyi",
+          "name": "اردشیر شیروی",
+          "roleCat": "شاه",
+          "roleText": "پسر شیرویه",
+          "father": "shiruyeh",
+          "mother": null,
+          "spouses": [],
+          "children": [],
+          "notes": "پس از او روزگار آشوب بر تخت ساسانیان چیره شد.",
+          "mentionCount": 0,
+          "poemCount": 0
+        },
+        {
+          "id": "bistun",
+          "name": "بیستون",
+          "roleCat": "پهلوان",
+          "roleText": "برادر بندوی و ویستهم",
+          "father": null,
+          "mother": null,
+          "spouses": [],
+          "children": [],
+          "notes": "از بزرگان دربار خسرو پرویز.",
+          "mentionCount": 0,
+          "poemCount": 0
+        },
+        {
+          "id": "kordiyeh",
+          "name": "کردیه (کردی)",
+          "roleCat": "پهلوان",
+          "roleText": "از خاندان بهرام چوبین",
+          "father": "bahram_chobin",
+          "mother": null,
+          "spouses": [],
+          "children": [],
+          "notes": "",
+          "mentionCount": 0,
+          "poemCount": 0
+        },
+        {
+          "id": "nouzar_chobin",
+          "name": "نوذر (پسر بهرام چوبین)",
+          "roleCat": "پهلوان",
+          "roleText": "پسر بهرام چوبین",
+          "father": "bahram_chobin",
+          "mother": null,
+          "spouses": [],
+          "children": [],
+          "notes": "پس از شکست پدر از سوی خسرو پرویز پذیرفته شد.",
+          "mentionCount": 0,
+          "poemCount": 0
+        },
+        {
+          "id": "farhad_chobin",
+          "name": "فرهاد (پسر بهرام چوبین)",
+          "roleCat": "پهلوان",
+          "roleText": "پسر بهرام چوبین",
+          "father": "bahram_chobin",
+          "mother": null,
+          "spouses": [],
+          "children": [],
+          "notes": "",
+          "mentionCount": 0,
+          "poemCount": 0
+        },
+        {
+          "id": "shahriyar_khosrow",
+          "name": "شهریار (پسر خسرو پرویز)",
+          "roleCat": "شاه",
+          "roleText": "پدر یزدگرد سوم",
+          "father": "khosrowparviz",
+          "mother": null,
+          "spouses": [],
+          "children": [
+            "yazdgerd_3"
+          ],
+          "notes": "در روایت‌های پایان ساسانیان.",
+          "mentionCount": 0,
+          "poemCount": 0
+        },
+        {
+          "id": "frood_khosrow",
+          "name": "فرود (پسر خسرو پرویز)",
+          "roleCat": "شاه",
+          "roleText": "فرزند خسرو پرویز",
+          "father": "khosrowparviz",
+          "mother": null,
+          "spouses": [],
+          "children": [],
+          "notes": "هم‌نام با فرود پسر سیاوش؛ نباید با او یکسان گرفت.",
+          "mentionCount": 0,
+          "poemCount": 0
+        },
+        {
+          "id": "mardanshah",
+          "name": "مردانشاه",
+          "roleCat": "شاه",
+          "roleText": "فرزند خسرو پرویز",
+          "father": "khosrowparviz",
+          "mother": null,
+          "spouses": [],
+          "children": [],
+          "notes": "",
+          "mentionCount": 0,
+          "poemCount": 0
+        },
+        {
+          "id": "maya",
+          "name": "مایا",
+          "roleCat": "بانو",
+          "roleText": "از خاندان یزدگرد سوم",
+          "father": "yazdgerd_3",
+          "mother": null,
+          "spouses": [],
+          "children": [],
+          "notes": "",
+          "mentionCount": 0,
+          "poemCount": 0
+        },
+        {
+          "id": "sasan_yazdgerd",
+          "name": "ساسان (فرزند یزدگرد سوم)",
+          "roleCat": "شاه",
+          "roleText": "فرزند یزدگرد سوم",
+          "father": "yazdgerd_3",
+          "mother": null,
+          "spouses": [],
+          "children": [],
+          "notes": "",
+          "mentionCount": 0,
+          "poemCount": 0
+        },
+        {
+          "id": "shahrbano",
+          "name": "شهربانو",
+          "roleCat": "بانو",
+          "roleText": "از خاندان یزدگرد سوم",
+          "father": "yazdgerd_3",
+          "mother": null,
+          "spouses": [],
+          "children": [],
+          "notes": "نامش در روایت‌های دوران اسلامی پرآوازه است.",
+          "mentionCount": 0,
+          "poemCount": 0
+        },
+        {
+          "id": "adrez",
+          "name": "آدرز",
+          "roleCat": "بانو",
+          "roleText": "از خاندان یزدگرد سوم",
+          "father": "yazdgerd_3",
+          "mother": null,
+          "spouses": [],
+          "children": [],
+          "notes": "",
+          "mentionCount": 0,
+          "poemCount": 0
+        },
+        {
+          "id": "farrokh_hormozd",
+          "name": "فرخ‌هرمز",
+          "roleCat": "پهلوان",
+          "roleText": "سپهبد خراسان",
+          "father": null,
+          "mother": null,
+          "spouses": [],
+          "children": [
+            "farrokhzad"
+          ],
+          "notes": "پدر رستم فرخزاد و فرخزاد.",
+          "mentionCount": 0,
+          "poemCount": 0
+        },
+        {
+          "id": "farrokhzad",
+          "name": "فرخزاد",
+          "roleCat": "شاه",
+          "roleText": "پادشاهی فرخ‌زاد",
+          "father": "farrokh_hormozd",
+          "mother": null,
+          "spouses": [],
+          "children": [],
+          "notes": "برادر رستم فرخزاد؛ از روزگاران پایانی ساسانیان.",
+          "mentionCount": 0,
+          "poemCount": 0
         }
       ]
     },
@@ -2337,6 +2646,250 @@
         {
           "id": "house_spahbed",
           "name": "خاندان اسپهبد",
+          "roleCat": "پهلوان",
+          "roleText": "از هفت خاندان",
+          "father": null,
+          "mother": null,
+          "spouses": [],
+          "children": [],
+          "notes": "",
+          "mentionCount": 0,
+          "poemCount": 0
+        },
+        {
+          "id": "arshak",
+          "name": "ارشک (اشک اول)",
+          "roleCat": "شاه",
+          "roleText": "بنیان‌گذار دودمان اشکانی",
+          "father": null,
+          "mother": null,
+          "spouses": [],
+          "children": [
+            "arshak_2"
+          ],
+          "notes": "در تبارنامهٔ دانشنامه تبار آرش کمانگیر به او رسیده است.",
+          "mentionCount": 0,
+          "poemCount": 0
+        },
+        {
+          "id": "arshak_2",
+          "name": "ارشک دوم",
+          "roleCat": "شاه",
+          "roleText": "جانشین ارشک نخست",
+          "father": "arshak",
+          "mother": null,
+          "spouses": [],
+          "children": [
+            "friyapet"
+          ],
+          "notes": "",
+          "mentionCount": 0,
+          "poemCount": 0
+        },
+        {
+          "id": "friyapet",
+          "name": "فریاپت",
+          "roleCat": "شاه",
+          "roleText": "پدر فرهاد یکم و مهرداد یکم",
+          "father": "arshak_2",
+          "mother": null,
+          "spouses": [],
+          "children": [
+            "farhad_1",
+            "mehrdad_1"
+          ],
+          "notes": "",
+          "mentionCount": 0,
+          "poemCount": 0
+        },
+        {
+          "id": "farhad_1",
+          "name": "فرهاد یکم",
+          "roleCat": "شاه",
+          "roleText": "شاه اشکانی",
+          "father": "friyapet",
+          "mother": null,
+          "spouses": [],
+          "children": [],
+          "notes": "برادر مهرداد یکم.",
+          "mentionCount": 0,
+          "poemCount": 0
+        },
+        {
+          "id": "mehrdad_1",
+          "name": "مهرداد یکم",
+          "roleCat": "شاه",
+          "roleText": "مهرداد بزرگ",
+          "father": "friyapet",
+          "mother": null,
+          "spouses": [],
+          "children": [
+            "rudugun"
+          ],
+          "notes": "در روزگار او قلمرو اشکانیان گسترش یافت.",
+          "mentionCount": 0,
+          "poemCount": 0
+        },
+        {
+          "id": "rudugun",
+          "name": "رودوگون",
+          "roleCat": "شاه",
+          "roleText": "شاه اشکانی",
+          "father": "mehrdad_1",
+          "mother": null,
+          "spouses": [],
+          "children": [],
+          "notes": "",
+          "mentionCount": 0,
+          "poemCount": 0
+        },
+        {
+          "id": "mehrdad_2",
+          "name": "مهرداد دوم",
+          "roleCat": "شاه",
+          "roleText": "شاه اشکانی",
+          "father": null,
+          "mother": null,
+          "spouses": [],
+          "children": [],
+          "notes": "از شاخهٔ بزرگ تبارنامه.",
+          "mentionCount": 0,
+          "poemCount": 0
+        },
+        {
+          "id": "gudarz_ashkani",
+          "name": "گودرز یکم (اشکانی)",
+          "roleCat": "شاه",
+          "roleText": "شاه اشکانی",
+          "father": null,
+          "mother": null,
+          "spouses": [],
+          "children": [],
+          "notes": "هم‌نام با گودرز پهلوان کیانی؛ نباید با او یکسان گرفت.",
+          "mentionCount": 0,
+          "poemCount": 0
+        },
+        {
+          "id": "mehrdad_4",
+          "name": "مهرداد چهارم",
+          "roleCat": "شاه",
+          "roleText": "شاه اشکانی",
+          "father": null,
+          "mother": null,
+          "spouses": [],
+          "children": [],
+          "notes": "",
+          "mentionCount": 0,
+          "poemCount": 0
+        },
+        {
+          "id": "farhad_4",
+          "name": "فرهاد چهارم",
+          "roleCat": "شاه",
+          "roleText": "شاه اشکانی",
+          "father": null,
+          "mother": null,
+          "spouses": [
+            "moza"
+          ],
+          "children": [
+            "farhad_5",
+            "pakor"
+          ],
+          "notes": "",
+          "mentionCount": 0,
+          "poemCount": 0
+        },
+        {
+          "id": "moza",
+          "name": "موزا",
+          "roleCat": "بانو",
+          "roleText": "ملکهٔ اشکانی",
+          "father": null,
+          "mother": null,
+          "spouses": [
+            "farhad_4"
+          ],
+          "children": [
+            "farhad_5",
+            "pakor"
+          ],
+          "notes": "مادر فرهاد پنجم و پاکور.",
+          "mentionCount": 0,
+          "poemCount": 0
+        },
+        {
+          "id": "farhad_5",
+          "name": "فرهاد پنجم",
+          "roleCat": "شاه",
+          "roleText": "فرهادکا",
+          "father": "farhad_4",
+          "mother": "moza",
+          "spouses": [],
+          "children": [],
+          "notes": "با مادرش بر تخت نشست.",
+          "mentionCount": 0,
+          "poemCount": 0
+        },
+        {
+          "id": "pakor",
+          "name": "پاکور اول",
+          "roleCat": "شاه",
+          "roleText": "شاه اشکانی",
+          "father": "farhad_4",
+          "mother": "moza",
+          "spouses": [],
+          "children": [],
+          "notes": "",
+          "mentionCount": 0,
+          "poemCount": 0
+        },
+        {
+          "id": "ardavan_1",
+          "name": "اردوان یکم",
+          "roleCat": "شاه",
+          "roleText": "شاه اشکانی",
+          "father": null,
+          "mother": null,
+          "spouses": [],
+          "children": [
+            "balash_ashkani"
+          ],
+          "notes": "نیای شاخهٔ اردوانیان.",
+          "mentionCount": 0,
+          "poemCount": 0
+        },
+        {
+          "id": "balash_ashkani",
+          "name": "بلاش یکم",
+          "roleCat": "شاه",
+          "roleText": "شاه اشکانی",
+          "father": "ardavan_1",
+          "mother": null,
+          "spouses": [],
+          "children": [
+            "ardavan"
+          ],
+          "notes": "نیای شاهان «بلاش» در تبارنامه.",
+          "mentionCount": 0,
+          "poemCount": 0
+        },
+        {
+          "id": "house_spandiyar",
+          "name": "خاندان اسپندیار",
+          "roleCat": "پهلوان",
+          "roleText": "از هفت خاندان",
+          "father": null,
+          "mother": null,
+          "spouses": [],
+          "children": [],
+          "notes": "",
+          "mentionCount": 0,
+          "poemCount": 0
+        },
+        {
+          "id": "house_zurvan",
+          "name": "خاندان زروان",
           "roleCat": "پهلوان",
           "roleText": "از هفت خاندان",
           "father": null,

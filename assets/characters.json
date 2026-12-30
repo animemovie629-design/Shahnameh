@@ -378,7 +378,8 @@
       ],
       "aliases": [
         "گرسویز",
-        "گرسویز"
+        "گرسیوز",
+        "گرسیوَز"
       ],
       "places": [
         "turan"
@@ -1229,7 +1230,9 @@
       "category": "heroes",
       "categoryKey": "heroes",
       "aliases": [
-        "اردوان"
+        "اردوان",
+        "اردوان پنجم",
+        "اردوان اشکانی"
       ],
       "spouses": [],
       "children": []
@@ -1804,7 +1807,8 @@
       "aliases": [
         "خسرو انوشیروان (دادگر)",
         "انوشیروان",
-        "نوشین روان"
+        "نوشین روان",
+        "انوشیروان دادگر"
       ],
       "spouses": [],
       "children": [],
@@ -1841,7 +1845,8 @@
       "categoryKey": "heroes",
       "father": "darab",
       "aliases": [
-        "دارا (دارای داراب)"
+        "دارا (دارای داراب)",
+        "دارا"
       ],
       "spouses": [],
       "children": []
@@ -2400,7 +2405,9 @@
       "category": "heroes",
       "categoryKey": "heroes",
       "aliases": [
-        "شاپور ذوالاکتاف (دوم)"
+        "شاپور ذوالاکتاف (دوم)",
+        "شاپور دوم",
+        "شاپور دوم ذوالاکتاف"
       ],
       "spouses": [],
       "children": []
@@ -2488,7 +2495,8 @@
       "father": "nozar",
       "aliases": [
         "طوس",
-        "توس"
+        "توس",
+        "طوس سپهبد"
       ],
       "storyCats": [
         50,
@@ -3129,7 +3137,8 @@
       "categoryKey": "heroes",
       "father": "khosrow_anushirvan",
       "aliases": [
-        "هرمز چهارم"
+        "هرمز چهارم",
+        "هرمزد چهارم"
       ],
       "spouses": [],
       "children": []
@@ -3982,7 +3991,8 @@
       "category": "wise",
       "categoryKey": "wise",
       "aliases": [
-        "برزویه پزشک"
+        "برزویه پزشک",
+        "برزویه طبیب"
       ],
       "spouses": [],
       "children": []
@@ -4858,7 +4868,1982 @@
       "storyCats": [
         83
       ],
-      "category": "gods"
+      "category": "gods",
+      "spouses": [],
+      "children": []
+    },
+    {
+      "id": "hormozd_day",
+      "name": "اورمزد",
+      "role": "اسطوره",
+      "era": "مزدیسنی",
+      "desc": "روز نخست هر ماه در گاهشماری ایرانی؛ به نام آفریدنگار اهورامزدا. این روز را نیک‌فال دانسته‌اند و برای آغاز کار و سفر می‌پسندیدند.",
+      "aliases": [
+        "اورمزد روز",
+        "هرمزد"
+      ],
+      "places": [],
+      "storyCats": [],
+      "categoryKey": "yazatas",
+      "category": "yazatas",
+      "spouses": [],
+      "children": []
+    },
+    {
+      "id": "di_adar",
+      "name": "دی به آذر",
+      "role": "اسطوره",
+      "era": "مزدیسنی",
+      "desc": "روز هشتم هر ماه؛ «دی» لقب آفریدنگار است و «به آذر» یعنی در پیِ آذر (ایزد آتش). چهار روزِ «دی» از روزهای ویژهٔ آفریدنگارند.",
+      "aliases": [
+        "دی‌به‌آذر"
+      ],
+      "places": [],
+      "storyCats": [],
+      "categoryKey": "yazatas",
+      "category": "yazatas",
+      "spouses": [],
+      "children": []
+    },
+    {
+      "id": "adar",
+      "name": "آذر",
+      "role": "اسطوره",
+      "era": "مزدیسنی",
+      "desc": "روز نهم هر ماه و ایزد آتش؛ آتش نماد فروغ ایزدی است و در اساطیر ایران، هوشنگ نخستین کسی بود که آتش را ستود و جشن سده بنیان نهاد.",
+      "aliases": [
+        "آتُر",
+        "آذَر"
+      ],
+      "places": [],
+      "storyCats": [],
+      "categoryKey": "yazatas",
+      "category": "yazatas",
+      "spouses": [],
+      "children": []
+    },
+    {
+      "id": "aban",
+      "name": "آبان",
+      "role": "اسطوره",
+      "era": "مزدیسنی",
+      "desc": "روز دهم هر ماه و ایزدبانوی آب‌ها (اناهیتا/اردوی‌سورا)؛ جشن آبان‌گان در ده روز آبان به بزرگداشت او برگزار می‌شود.",
+      "aliases": [
+        "آبان‌دخت"
+      ],
+      "places": [],
+      "storyCats": [],
+      "categoryKey": "yazatas",
+      "category": "yazatas",
+      "spouses": [],
+      "children": []
+    },
+    {
+      "id": "khur",
+      "name": "خور",
+      "role": "اسطوره",
+      "era": "مزدیسنی",
+      "desc": "روز یازدهم هر ماه؛ خور (خورشید) چشم آفریدنگار و نشانهٔ فرّ و روشنی دانسته می‌شود و در شاهنامه از «خور» برای ستایش شاهان بهره می‌گیرند.",
+      "aliases": [
+        "خورشید",
+        "خورشِید"
+      ],
+      "places": [],
+      "storyCats": [],
+      "categoryKey": "yazatas",
+      "category": "yazatas",
+      "spouses": [],
+      "children": []
+    },
+    {
+      "id": "mah_izad",
+      "name": "ماه",
+      "role": "اسطوره",
+      "era": "مزدیسنی",
+      "desc": "روز دوازدهم هر ماه؛ ماه چهرهٔ زیبای شبانگاه است و در شاهنامه از ماه‌شماری برای گاه‌شماری سال‌ها و تبارنامه‌ها بهره می‌گیرند.",
+      "aliases": [
+        "مَه",
+        "ماه‌ایزد"
+      ],
+      "places": [],
+      "storyCats": [],
+      "categoryKey": "yazatas",
+      "category": "yazatas",
+      "spouses": [],
+      "children": []
+    },
+    {
+      "id": "tir",
+      "name": "تیر",
+      "role": "اسطوره",
+      "era": "مزدیسنی",
+      "desc": "روز سیزدهم هر ماه؛ تیر (تِشتر) ایزد باران و ستارهٔ بزرگ آسمان است؛ جشن تیرگان به بزرگداشت او برگزار می‌شود.",
+      "aliases": [
+        "تِشتر",
+        "تیشتر"
+      ],
+      "places": [],
+      "storyCats": [],
+      "categoryKey": "yazatas",
+      "category": "yazatas",
+      "spouses": [],
+      "children": []
+    },
+    {
+      "id": "gosh",
+      "name": "گوش",
+      "role": "اسطوره",
+      "era": "مزدیسنی",
+      "desc": "روز چهاردهم هر ماه؛ گئوش‌اورون ایزد جانِ گاو و پاستوران روانِ جانوران سودمند که از آزار آفریدگان بدی پناه می‌برد.",
+      "aliases": [
+        "گئوش‌اورون",
+        "گوش‌اورون"
+      ],
+      "places": [],
+      "storyCats": [],
+      "categoryKey": "yazatas",
+      "category": "yazatas",
+      "spouses": [],
+      "children": []
+    },
+    {
+      "id": "di_mihr",
+      "name": "دی به مهر",
+      "role": "اسطوره",
+      "era": "مزدیسنی",
+      "desc": "روز پانزدهم هر ماه؛ «دی به مهر» یعنی آفریدنگارِ در پیِ مهر — مهر، ایزد پیمان و روشنایی.",
+      "aliases": [
+        "دی‌به‌مهر"
+      ],
+      "places": [],
+      "storyCats": [],
+      "categoryKey": "yazatas",
+      "category": "yazatas",
+      "spouses": [],
+      "children": []
+    },
+    {
+      "id": "ram",
+      "name": "رام",
+      "role": "اسطوره",
+      "era": "مزدیسنی",
+      "desc": "روز بیست‌ویکم هر ماه؛ رام‌یَشت ایزد آرامش و شادی است و نامش در نیایش‌ها کنار وای و باد آمده است.",
+      "aliases": [
+        "رام‌یَشت"
+      ],
+      "places": [],
+      "storyCats": [],
+      "categoryKey": "yazatas",
+      "category": "yazatas",
+      "spouses": [],
+      "children": []
+    },
+    {
+      "id": "bad_izad",
+      "name": "باد",
+      "role": "اسطوره",
+      "era": "مزدیسنی",
+      "desc": "روز بیست‌ودوم هر ماه؛ باد (وایو) نیرویی مینوی است که هم‌نفس جهان دانسته می‌شود و در نیایش‌های کهن از او یاد شده است.",
+      "aliases": [
+        "وایو",
+        "واد"
+      ],
+      "places": [],
+      "storyCats": [],
+      "categoryKey": "yazatas",
+      "category": "yazatas",
+      "spouses": [],
+      "children": []
+    },
+    {
+      "id": "di_din",
+      "name": "دی به دین",
+      "role": "اسطوره",
+      "era": "مزدیسنی",
+      "desc": "روز بیست‌وسوم هر ماه؛ «دی به دین» یعنی آفریدنگارِ در پیِ دین؛ دین یعنی ایمان و راهِ نیک.",
+      "aliases": [
+        "دی‌به‌دین"
+      ],
+      "places": [],
+      "storyCats": [],
+      "categoryKey": "yazatas",
+      "category": "yazatas",
+      "spouses": [],
+      "children": []
+    },
+    {
+      "id": "din",
+      "name": "دین",
+      "role": "اسطوره",
+      "era": "مزدیسنی",
+      "desc": "روز بیست‌وچهارم هر ماه؛ دین (دَئِنا) ایزدبانوی ایمان و سرچشمهٔ راه نیک است که در متن‌های مزدیسنی روانِ نیک‌کرداران را همراهی می‌کند.",
+      "aliases": [
+        "دَئِنا"
+      ],
+      "places": [],
+      "storyCats": [],
+      "categoryKey": "yazatas",
+      "category": "yazatas",
+      "spouses": [],
+      "children": []
+    },
+    {
+      "id": "ard",
+      "name": "ارد",
+      "role": "اسطوره",
+      "era": "مزدیسنی",
+      "desc": "روز بیست‌وپنجم هر ماه؛ اَرد (اَشی وَنُگوهی) ایزدبانوی برکت، دارایی و زندگی نیک است.",
+      "aliases": [
+        "اَشی وَنُگوهی",
+        "اشی"
+      ],
+      "places": [],
+      "storyCats": [],
+      "categoryKey": "yazatas",
+      "category": "yazatas",
+      "spouses": [],
+      "children": []
+    },
+    {
+      "id": "ashtad",
+      "name": "اشتاد",
+      "role": "اسطوره",
+      "era": "مزدیسنی",
+      "desc": "روز بیست‌وششم هر ماه؛ اشتاد ایزد راستی و کیفر دادگرانه است؛ نامش در برخی جدول‌ها در شمار نیروهای مینوی «پنجه» نیز آمده است.",
+      "aliases": [
+        "اَشتاد"
+      ],
+      "places": [],
+      "storyCats": [],
+      "categoryKey": "yazatas",
+      "category": "yazatas",
+      "spouses": [],
+      "children": []
+    },
+    {
+      "id": "asman",
+      "name": "آسمان",
+      "role": "اسطوره",
+      "era": "مزدیسنی",
+      "desc": "روز بیست‌وهفتم هر ماه؛ آسمان (اَسمان) نخستین آفریدهٔ مینوی دانسته شده؛ گویی سنگی به‌غایت درخشان بر همهٔ جهان گسترده است.",
+      "aliases": [
+        "اَسمان"
+      ],
+      "places": [],
+      "storyCats": [],
+      "categoryKey": "yazatas",
+      "category": "yazatas",
+      "spouses": [],
+      "children": []
+    },
+    {
+      "id": "zamyad",
+      "name": "زامیاد",
+      "role": "اسطوره",
+      "era": "مزدیسنی",
+      "desc": "روز بیست‌وهشتم هر ماه؛ زامیاد ایزد زمین و نامِ کوه‌های اسطوره‌ای است که در روزهای آشوبِ پایان جهان پناهگاه آفریدگان‌اند.",
+      "aliases": [
+        "زَمیَد"
+      ],
+      "places": [],
+      "storyCats": [],
+      "categoryKey": "yazatas",
+      "category": "yazatas",
+      "spouses": [],
+      "children": []
+    },
+    {
+      "id": "mihrasfand",
+      "name": "مهراسپند",
+      "role": "اسطوره",
+      "era": "مزدیسنی",
+      "desc": "روز بیست‌ونهم هر ماه؛ مهراسپند (مانتره‌سپند) ایزدبانوی نیایش و گفتار مقدس است.",
+      "aliases": [
+        "مانتره‌سپند"
+      ],
+      "places": [],
+      "storyCats": [],
+      "categoryKey": "yazatas",
+      "category": "yazatas",
+      "spouses": [],
+      "children": []
+    },
+    {
+      "id": "anaram",
+      "name": "انارام",
+      "role": "اسطوره",
+      "era": "مزدیسنی",
+      "desc": "روز سی‌ام هر ماه؛ انارام (انگرن‌رَئوچَه) روشنایی بی‌پایانِ مینوی است که جایگاه فرّ ایزدی دانسته شده است.",
+      "aliases": [
+        "انگرن‌رَئوچَه"
+      ],
+      "places": [],
+      "storyCats": [],
+      "categoryKey": "yazatas",
+      "category": "yazatas",
+      "spouses": [],
+      "children": []
+    },
+    {
+      "id": "amhupen",
+      "name": "امهوپن",
+      "role": "اسطوره",
+      "era": "مزدیسنی",
+      "desc": "نامی از شش نیروی مینوی («پنجه») در جدول‌های دینی روایات؛ در متن‌های پهلوی این گروه با امشاسپندان برابر دانسته شده است.",
+      "aliases": [
+        "امهوپن"
+      ],
+      "places": [],
+      "storyCats": [],
+      "categoryKey": "yazatas",
+      "category": "yazatas",
+      "spouses": [],
+      "children": []
+    },
+    {
+      "id": "sepandt",
+      "name": "سپندت",
+      "role": "اسطوره",
+      "era": "مزدیسنی",
+      "desc": "نامی از نیروهای مینوی «پنجه» در روایات؛ برخی آن را با سپندارمذ (سپنتا آرمیتی، امشاسپند زمین و ارجان) برابر گرفته‌اند.",
+      "aliases": [
+        "سپندت"
+      ],
+      "places": [],
+      "storyCats": [],
+      "categoryKey": "yazatas",
+      "category": "yazatas",
+      "spouses": [],
+      "children": []
+    },
+    {
+      "id": "vahosht",
+      "name": "وهوشت",
+      "role": "اسطوره",
+      "era": "مزدیسنی",
+      "desc": "نامی از نیروهای مینوی «پنجه»؛ در برخی متن‌ها نزدیک به نام وهومن/بهمن (امشاسپند نیک‌اندیشی) آمده است.",
+      "aliases": [
+        "وهوشت"
+      ],
+      "places": [],
+      "storyCats": [],
+      "categoryKey": "yazatas",
+      "category": "yazatas",
+      "spouses": [],
+      "children": []
+    },
+    {
+      "id": "vahoshtvisht",
+      "name": "وهوشتویشت",
+      "role": "اسطوره",
+      "era": "مزدیسنی",
+      "desc": "گویشی از نام وهوشت در جدول نیروهای مینوی؛ برخی آن را با اَشه وَهیشته (اردیبهشت، امشاسپند راستی) برابر دانسته‌اند.",
+      "aliases": [
+        "وهوشتویشت"
+      ],
+      "places": [],
+      "storyCats": [],
+      "categoryKey": "yazatas",
+      "category": "yazatas",
+      "spouses": [],
+      "children": []
+    },
+    {
+      "id": "ordad",
+      "name": "اورداد",
+      "role": "اسطوره",
+      "era": "مزدیسنی",
+      "desc": "نامی از نیروهای مینوی «پنجه»؛ در برخی متن‌ها با اَمِرِتات (امرداد، ایزد بی‌مرگی و گیاهان) برابر دانسته شده است.",
+      "aliases": [
+        "اورداد"
+      ],
+      "places": [],
+      "storyCats": [],
+      "categoryKey": "yazatas",
+      "category": "yazatas",
+      "spouses": [],
+      "children": []
+    },
+    {
+      "id": "ahuramazda",
+      "name": "اهورامزدا",
+      "role": "اسطوره",
+      "era": "اساطیری",
+      "desc": "آفریدنگار و پادشاه مینوی در آیین زردشتی؛ در شاهنامه با نام‌های یزدان و خدای بزرگ و دادگر از او یاد شده و همهٔ فرّ و پیروزی از آن اوست.",
+      "aliases": [
+        "اهوره‌مزدا",
+        "هرمزد ایزد",
+        "دادگر"
+      ],
+      "places": [],
+      "storyCats": [],
+      "categoryKey": "gods",
+      "category": "gods",
+      "spouses": [],
+      "children": []
+    },
+    {
+      "id": "zurvan_izad",
+      "name": "زروان (ایزد)",
+      "role": "اسطوره",
+      "era": "اساطیری",
+      "desc": "ایزد زمانِ بی‌کران در برخی متن‌های دینی؛ در روایت‌های زروانی، آغازِ آفرینش دانسته شده و برخی او را پدر اهورامزدا و اهریمن شمرده‌اند. (این مدخل را با «زروان» پهلوانِ تاریخی شاهنامه اشتباه نگیرید.)",
+      "aliases": [
+        "زروان ایزد",
+        "زروانِ زمان"
+      ],
+      "places": [],
+      "storyCats": [],
+      "categoryKey": "gods",
+      "category": "gods",
+      "spouses": [],
+      "children": []
+    },
+    {
+      "id": "vay",
+      "name": "وای",
+      "role": "اسطوره",
+      "era": "اساطیری",
+      "desc": "ایزد باد و فضای میان آسمان و زمین در متن‌های مزدیسنی؛ نیرویی مینوی که هم چهرهٔ سازنده و هم چهرهٔ ویرانگر دارد.",
+      "aliases": [
+        "وای‌ایزد",
+        "وایِ میان"
+      ],
+      "places": [],
+      "storyCats": [],
+      "categoryKey": "gods",
+      "category": "gods",
+      "spouses": [],
+      "children": []
+    },
+    {
+      "id": "anahita",
+      "name": "اناهیتا",
+      "role": "اسطوره",
+      "era": "اساطیری",
+      "desc": "ایزدبانوی آب‌ها و باروری (اناهیتا/اردوی‌سورا)؛ روز آبان به نام اوست و آیینش در دوران اشکانی و ساسانی رواج داشت.",
+      "aliases": [
+        "اناهید",
+        "اردوی‌سورا"
+      ],
+      "places": [],
+      "storyCats": [],
+      "categoryKey": "gods",
+      "category": "gods",
+      "spouses": [],
+      "children": []
+    },
+    {
+      "id": "atash_mihr",
+      "name": "آتش مهر (آیین مهر)",
+      "role": "اسطوره",
+      "era": "اساطیری",
+      "desc": "آیین و آتشِ مهر — از آتشکده‌های مهرپرستی در روایات یاد شده و این آیین تا دوران اشکانی و ساسانی نیز دنبال می‌شد؛ مهر نماد پیمان و روشنایی است.",
+      "aliases": [
+        "آیین مهر",
+        "آتش مهر"
+      ],
+      "places": [],
+      "storyCats": [],
+      "categoryKey": "concepts",
+      "category": "concepts",
+      "spouses": [],
+      "children": []
+    },
+    {
+      "id": "avesta",
+      "name": "اوستا",
+      "role": "اسطوره",
+      "era": "اساطیری",
+      "desc": "کتاب مقدس زردشتیان با بخش‌های یسنا، ویسپرد، وندیداد و یشت‌ها؛ در شاهنامه از دین و کتاب زردشت یاد شده است.",
+      "aliases": [
+        "اَوستا"
+      ],
+      "places": [],
+      "storyCats": [],
+      "categoryKey": "concepts",
+      "category": "concepts",
+      "spouses": [],
+      "children": []
+    },
+    {
+      "id": "pasht_ha",
+      "name": "پشت‌ها (بشت‌ها)",
+      "role": "اسطوره",
+      "era": "اساطیری",
+      "desc": "نامی از مقدسات در جدول‌های دینی روایات؛ در برخی نسخه‌ها «بشت» خوانده شده و شرح آن در منابع متفاوت است.",
+      "aliases": [
+        "بشت‌ها"
+      ],
+      "places": [],
+      "storyCats": [],
+      "categoryKey": "concepts",
+      "category": "concepts",
+      "spouses": [],
+      "children": []
+    },
+    {
+      "id": "kar_yekta",
+      "name": "کار یکتا آفریده",
+      "role": "اسطوره",
+      "era": "اساطیری",
+      "desc": "تعبیر شگفت‌انگیزِ آفرینشِ یگانه در ادبیات دینی؛ نماد کار و آفرینشِ بی‌مانندِ آفریدنگار است.",
+      "aliases": [
+        "کار یگانه"
+      ],
+      "places": [],
+      "storyCats": [],
+      "categoryKey": "concepts",
+      "category": "concepts",
+      "spouses": [],
+      "children": []
+    },
+    {
+      "id": "kazareh",
+      "name": "کزره (گرز گاوسر)",
+      "role": "اسطوره",
+      "era": "اساطیری",
+      "desc": "کزره، گرز گاوسرِ نام‌دار؛ گرزی سنگین با سر گاو که از سلاح‌های اسطوره‌ای پهلوانان در روایات است.",
+      "aliases": [
+        "کزره",
+        "گرز گاوسر"
+      ],
+      "places": [],
+      "storyCats": [],
+      "categoryKey": "concepts",
+      "category": "concepts",
+      "spouses": [],
+      "children": []
+    },
+    {
+      "id": "khird",
+      "name": "خرد",
+      "role": "اسطوره",
+      "era": "اساطیری",
+      "desc": "خرد چراغ جان و بهترین یاور است؛ شاهنامه با ستایش «خرد و آگاهی» آغاز می‌شود و در حکایت‌ها خرد از زر و گنج بهتر دانسته شده است.",
+      "aliases": [
+        "خردِ درفشان"
+      ],
+      "places": [],
+      "storyCats": [],
+      "categoryKey": "concepts",
+      "category": "concepts",
+      "spouses": [],
+      "children": []
+    },
+    {
+      "id": "gohar_concept",
+      "name": "گوهر",
+      "role": "اسطوره",
+      "era": "اساطیری",
+      "desc": "در ادبیات حماسی نماد اصل و ارجِ انسان؛ «گوهر» کسی است که ستایش و نام نیکش پایدار می‌ماند.",
+      "aliases": [
+        "گوهَر"
+      ],
+      "places": [],
+      "storyCats": [],
+      "categoryKey": "concepts",
+      "category": "concepts",
+      "spouses": [],
+      "children": []
+    },
+    {
+      "id": "zereh_siavash",
+      "name": "زره سیاوش",
+      "role": "اسطوره",
+      "era": "اساطیری",
+      "desc": "زره‌ای که سیاوش در آزمون آتش بر تن داشت؛ به روایت شاهنامه او با زره و جامه از میان آتش گذشت و بی‌آسیب برآمد و پاکی‌اش آشکار شد.",
+      "aliases": [
+        "زرهٔ سیاوش"
+      ],
+      "places": [],
+      "storyCats": [],
+      "categoryKey": "concepts",
+      "category": "concepts",
+      "spouses": [],
+      "children": []
+    },
+    {
+      "id": "gang_dezh",
+      "name": "گنگ (دیوار گنگ)",
+      "role": "اسطوره",
+      "era": "اساطیری",
+      "desc": "گنگ، سرزمین و دژِ افسانه‌ای در روایات حماسی؛ دیوار رویین‌تن‌مانندِ آن نماد دژی گشوده‌ناپذیر است.",
+      "aliases": [
+        "گنگ‌دژ",
+        "دیوار گنگ",
+        "گنگ"
+      ],
+      "places": [],
+      "storyCats": [],
+      "categoryKey": "concepts",
+      "category": "concepts",
+      "spouses": [],
+      "children": []
+    },
+    {
+      "id": "razm",
+      "name": "رزم",
+      "role": "اسطوره",
+      "era": "اساطیری",
+      "desc": "رزم، نبرد و آیین پهلوانی؛ ساختار داستان‌های شاهنامه بر دو پایهٔ «رزم و بزم» استوار است.",
+      "aliases": [
+        "رَزم"
+      ],
+      "places": [],
+      "storyCats": [],
+      "categoryKey": "concepts",
+      "category": "concepts",
+      "spouses": [],
+      "children": []
+    },
+    {
+      "id": "bazm",
+      "name": "بزم",
+      "role": "اسطوره",
+      "era": "اساطیری",
+      "desc": "بزم، مجلس شادی و پذیرایی شاهان؛ در بزم‌ها چنگ و رود و شراب و ستایش پهلوانان بود.",
+      "aliases": [
+        "بَزم"
+      ],
+      "places": [],
+      "storyCats": [],
+      "categoryKey": "concepts",
+      "category": "concepts",
+      "spouses": [],
+      "children": []
+    },
+    {
+      "id": "peyvand",
+      "name": "پیوند",
+      "role": "اسطوره",
+      "era": "اساطیری",
+      "desc": "پیوند، پیمانِ ازدواج و دوستی در شاهنامه؛ پیوندها — چون زال و رودابه — سرآغاز رویدادهای بزرگ‌اند.",
+      "aliases": [
+        "پِیوند"
+      ],
+      "places": [],
+      "storyCats": [],
+      "categoryKey": "concepts",
+      "category": "concepts",
+      "spouses": [],
+      "children": []
+    },
+    {
+      "id": "mehr_concept",
+      "name": "مهر (پیوند عشق)",
+      "role": "اسطوره",
+      "era": "اساطیری",
+      "desc": "مهر، عشق و پیمان؛ مهرِ بیژن و منیژه و رستم و تهمینه از ماندگارترین مهرهای شاهنامه است.",
+      "aliases": [
+        "مهرِ عشق"
+      ],
+      "places": [],
+      "storyCats": [],
+      "categoryKey": "concepts",
+      "category": "concepts",
+      "spouses": [],
+      "children": []
+    },
+    {
+      "id": "golgun",
+      "name": "گلگون",
+      "role": "اسطوره",
+      "era": "اساطیری",
+      "desc": "نام یکی از اسبان نام‌دار در روایات شاهنامه؛ در فهرست‌های جانوران اسطوره‌ای کنار رخش و شبدیز آمده است.",
+      "aliases": [
+        "گلگون"
+      ],
+      "places": [],
+      "storyCats": [],
+      "categoryKey": "beasts",
+      "category": "beasts",
+      "spouses": [],
+      "children": []
+    },
+    {
+      "id": "gorbe",
+      "name": "کره گربه (گربه وحشی)",
+      "role": "اسطوره",
+      "era": "اساطیری",
+      "desc": "گربه وحشی از جانوران کوه و بیابان در روایات حماسی؛ نامش در فهرست جانوران شاهنامه آمده است.",
+      "aliases": [
+        "گربه وحشی",
+        "گربه"
+      ],
+      "places": [],
+      "storyCats": [],
+      "categoryKey": "beasts",
+      "category": "beasts",
+      "spouses": [],
+      "children": []
+    },
+    {
+      "id": "gaz_tree",
+      "name": "درخت گز",
+      "role": "اسطوره",
+      "era": "اساطیری",
+      "desc": "گز، درخت بیابانیِ مقاوم؛ نامش در توصیف صحنه‌های جنگ و چراگاه‌های ایران و توران در شاهنامه آمده است.",
+      "aliases": [
+        "گز"
+      ],
+      "places": [],
+      "storyCats": [],
+      "categoryKey": "beasts",
+      "category": "beasts",
+      "spouses": [],
+      "children": []
+    },
+    {
+      "id": "haom",
+      "name": "گیاه هوم",
+      "role": "اسطوره",
+      "era": "اساطیری",
+      "desc": "هوم، گیاه مقدس و شفابخش آیینی؛ در روایات از هوم به‌عنوان داروی جان‌افزا و گیاه ستایش‌شده در نیایش‌ها یاد شده است.",
+      "aliases": [
+        "هوم‌گیاه",
+        "گیاه هوم"
+      ],
+      "places": [],
+      "storyCats": [],
+      "categoryKey": "beasts",
+      "category": "beasts",
+      "spouses": [],
+      "children": []
+    },
+    {
+      "id": "kulad_ghaddar",
+      "name": "کولاد غدّار",
+      "role": "دشمن",
+      "era": "کیانی",
+      "desc": "از دیوان در روایات حماسی؛ نامش در فهرست دیوان دانشنامه‌های شاهنامه آمده است و «غدّار» یعنی بدسگال و نیرنگ‌باز.",
+      "aliases": [
+        "کولاد غدی",
+        "کولاد"
+      ],
+      "places": [],
+      "storyCats": [],
+      "categoryKey": "demons",
+      "category": "demons",
+      "spouses": [],
+      "children": []
+    },
+    {
+      "id": "div_bid",
+      "name": "دیو بید (دیو سمنگان)",
+      "role": "دشمن",
+      "era": "کیانی",
+      "desc": "دیوی در روایات سمنگان و مرزهای شرقی؛ نامش در فهرست دیوان روایات شاهنامه آمده است.",
+      "aliases": [
+        "دیو سمنگان",
+        "دیو بید"
+      ],
+      "places": [],
+      "storyCats": [],
+      "categoryKey": "demons",
+      "category": "demons",
+      "spouses": [],
+      "children": []
+    },
+    {
+      "id": "nare_div",
+      "name": "نره دیو",
+      "role": "دشمن",
+      "era": "کیانی",
+      "desc": "نره‌دیو — تعبیر شاهنامه برای دیوِ سترگ و جنگاور؛ در توصیف دشمنان و دیوان به کار رفته است.",
+      "aliases": [
+        "نره‌دیو"
+      ],
+      "places": [],
+      "storyCats": [],
+      "categoryKey": "demons",
+      "category": "demons",
+      "spouses": [],
+      "children": []
+    },
+    {
+      "id": "shah_mazandaran",
+      "name": "شاه مازندران",
+      "role": "دشمن",
+      "era": "کیانی",
+      "desc": "پادشاه سرزمین مازندران در داستان هفت‌خوان؛ پشتیبان دیو سپید بود و پس از شکست دیوان، از رستم فرمان برد و کشورش در فرمان کی‌کاووس افتاد.",
+      "aliases": [
+        "پادشاه مازندران"
+      ],
+      "places": [],
+      "storyCats": [],
+      "categoryKey": "enemies",
+      "category": "enemies",
+      "spouses": [],
+      "children": []
+    },
+    {
+      "id": "chang",
+      "name": "چنگ",
+      "role": "فرهنگی",
+      "era": "اساطیری",
+      "desc": "چنگ، ساز زهی مشهور بزم‌ها؛ در شاهنامه از نوازندگان بزم شاهان (چون باربد و نکیسا) یاد شده است.",
+      "aliases": [
+        "چنگ"
+      ],
+      "places": [],
+      "storyCats": [],
+      "categoryKey": "concepts",
+      "category": "concepts",
+      "spouses": [],
+      "children": []
+    },
+    {
+      "id": "rud",
+      "name": "رود",
+      "role": "فرهنگی",
+      "era": "اساطیری",
+      "desc": "رود، ساز زهی کهن و از نیاکان عود و بربط؛ نامش در بزم‌ها و آوازهای شاهنامه آمده است.",
+      "aliases": [
+        "رود"
+      ],
+      "places": [],
+      "storyCats": [],
+      "categoryKey": "concepts",
+      "category": "concepts",
+      "spouses": [],
+      "children": []
+    },
+    {
+      "id": "nay",
+      "name": "نای (نی)",
+      "role": "فرهنگی",
+      "era": "اساطیری",
+      "desc": "نای، ساز بادی از نی؛ آواز نای در بزم‌ها و سوگ‌ها می‌آید.",
+      "aliases": [
+        "نای (نی)"
+      ],
+      "places": [],
+      "storyCats": [],
+      "categoryKey": "concepts",
+      "category": "concepts",
+      "spouses": [],
+      "children": []
+    },
+    {
+      "id": "barbat",
+      "name": "بربط (عود)",
+      "role": "فرهنگی",
+      "era": "اساطیری",
+      "desc": "بربط، ساز زهی کهن و نیای عود؛ در شاهنامه بربط چنگ‌وار در بزم‌ها نواخته می‌شد.",
+      "aliases": [
+        "عود"
+      ],
+      "places": [],
+      "storyCats": [],
+      "categoryKey": "concepts",
+      "category": "concepts",
+      "spouses": [],
+      "children": []
+    },
+    {
+      "id": "kus",
+      "name": "کوس",
+      "role": "فرهنگی",
+      "era": "اساطیری",
+      "desc": "کوس، ساز کوبه‌ای؛ در شاهنامه کوس و طبل نشانهٔ لشکر و جنگ است — «کوس و کرنا» سوار به فیل و اسب.",
+      "aliases": [
+        "کوس"
+      ],
+      "places": [],
+      "storyCats": [],
+      "categoryKey": "concepts",
+      "category": "concepts",
+      "spouses": [],
+      "children": []
+    },
+    {
+      "id": "karnay",
+      "name": "کرنای",
+      "role": "فرهنگی",
+      "era": "اساطیری",
+      "desc": "کرنای، شیپور بلند جنگی؛ صدای کرنا در آغاز رزم‌ها به وقار لشکر می‌افزود.",
+      "aliases": [
+        "کرنای"
+      ],
+      "places": [],
+      "storyCats": [],
+      "categoryKey": "concepts",
+      "category": "concepts",
+      "spouses": [],
+      "children": []
+    },
+    {
+      "id": "arganun",
+      "name": "ارغنون",
+      "role": "فرهنگی",
+      "era": "اساطیری",
+      "desc": "ارغنون، ساز چندصدایی در روایات؛ نامش در فهرست سازهای کهن و روایت‌های موسیقایی آمده است.",
+      "aliases": [
+        "ارغنون"
+      ],
+      "places": [],
+      "storyCats": [],
+      "categoryKey": "concepts",
+      "category": "concepts",
+      "spouses": [],
+      "children": []
+    },
+    {
+      "id": "daf_sorna",
+      "name": "دف و سرنا",
+      "role": "فرهنگی",
+      "era": "اساطیری",
+      "desc": "دف ساز کوبه‌ای حلقه‌دار و سرنا شیپور جشن؛ هر دو در جشن‌ها و سنت‌های ایرانی آمده‌اند.",
+      "aliases": [
+        "دف",
+        "سرنا"
+      ],
+      "places": [],
+      "storyCats": [],
+      "categoryKey": "concepts",
+      "category": "concepts",
+      "spouses": [],
+      "children": []
+    },
+    {
+      "id": "arshak",
+      "name": "ارشک",
+      "role": "شاه",
+      "era": "تاریخی",
+      "desc": "ارشک (اشک اوّل)، بنیان‌گذار دودمان اشکانی؛ در تبارنامهٔ دانشنامه تبار آرش کمانگیر به او رسیده است.",
+      "aliases": [
+        "اشک اول",
+        "ارشک اول"
+      ],
+      "places": [],
+      "storyCats": [],
+      "categoryKey": "heroes",
+      "category": "heroes",
+      "spouses": [],
+      "children": []
+    },
+    {
+      "id": "arshak_2",
+      "name": "ارشک دوم",
+      "role": "شاه",
+      "era": "تاریخی",
+      "desc": "ارشک دوم، شاه اشکانی؛ در تبارنامهٔ دانشنامه جانشین ارشکِ نخست است.",
+      "aliases": [
+        "ارشک دوم اشکانی"
+      ],
+      "places": [],
+      "storyCats": [],
+      "categoryKey": "heroes",
+      "category": "heroes",
+      "father": "arshak",
+      "spouses": [],
+      "children": []
+    },
+    {
+      "id": "friyapet",
+      "name": "فریاپت",
+      "role": "شاه",
+      "era": "تاریخی",
+      "desc": "فریاپت، شاه اشکانی و پدر فرهاد یکم و مهرداد یکم در تبارنامهٔ دانشنامه.",
+      "aliases": [
+        "فریاپت"
+      ],
+      "places": [],
+      "storyCats": [],
+      "categoryKey": "heroes",
+      "category": "heroes",
+      "father": "arshak_2",
+      "spouses": [],
+      "children": []
+    },
+    {
+      "id": "farhad_1",
+      "name": "فرهاد یکم",
+      "role": "شاه",
+      "era": "تاریخی",
+      "desc": "فرهاد یکم، شاه اشکانی؛ در تبارنامهٔ دانشنامه پسر فریاپت و برادر مهرداد یکم.",
+      "aliases": [
+        "فرهاد یکم"
+      ],
+      "places": [],
+      "storyCats": [],
+      "categoryKey": "heroes",
+      "category": "heroes",
+      "father": "friyapet",
+      "spouses": [],
+      "children": []
+    },
+    {
+      "id": "mehrdad_1",
+      "name": "مهرداد یکم",
+      "role": "شاه",
+      "era": "تاریخی",
+      "desc": "مهرداد یکم (مهرداد بزرگ)، شاه اشکانی؛ در روزگار او قلمرو اشکانیان گسترش یافت و در تبارنامهٔ دانشنامه پدر رودوگون است.",
+      "aliases": [
+        "مهرداد بزرگ"
+      ],
+      "places": [],
+      "storyCats": [],
+      "categoryKey": "heroes",
+      "category": "heroes",
+      "father": "friyapet",
+      "spouses": [],
+      "children": []
+    },
+    {
+      "id": "rudugun",
+      "name": "رودوگون",
+      "role": "شاه",
+      "era": "تاریخی",
+      "desc": "رودوگون، شاه اشکانی و پسر مهرداد یکم در تبارنامهٔ دانشنامه.",
+      "aliases": [
+        "رودوگون"
+      ],
+      "places": [],
+      "storyCats": [],
+      "categoryKey": "heroes",
+      "category": "heroes",
+      "father": "mehrdad_1",
+      "spouses": [],
+      "children": []
+    },
+    {
+      "id": "mehrdad_2",
+      "name": "مهرداد دوم",
+      "role": "شاه",
+      "era": "تاریخی",
+      "desc": "مهرداد دوم، شاه اشکانی از شاخهٔ بزرگ تبارنامه؛ روزگار او را از روزگاران سامان‌یافتهٔ اشکانیان دانسته‌اند.",
+      "aliases": [
+        "مهرداد دوم"
+      ],
+      "places": [],
+      "storyCats": [],
+      "categoryKey": "heroes",
+      "category": "heroes",
+      "spouses": [],
+      "children": []
+    },
+    {
+      "id": "gudarz_ashkani",
+      "name": "گودرز یکم (اشکانی)",
+      "role": "شاه",
+      "era": "تاریخی",
+      "desc": "گودرز یکم، شاه اشکانی در تبارنامهٔ دانشنامه؛ هم‌نام با گودرز پهلوانِ کیانی است و نباید با او یکسان گرفت.",
+      "aliases": [
+        "گودرز یکم"
+      ],
+      "places": [],
+      "storyCats": [],
+      "categoryKey": "heroes",
+      "category": "heroes",
+      "spouses": [],
+      "children": []
+    },
+    {
+      "id": "mehrdad_4",
+      "name": "مهرداد چهارم",
+      "role": "شاه",
+      "era": "تاریخی",
+      "desc": "مهرداد چهارم، شاه اشکانی در نیمهٔ دوم دودمان؛ نامش در تبارنامهٔ دانشنامه آمده است.",
+      "aliases": [
+        "مهرداد چهارم"
+      ],
+      "places": [],
+      "storyCats": [],
+      "categoryKey": "heroes",
+      "category": "heroes",
+      "spouses": [],
+      "children": []
+    },
+    {
+      "id": "farhad_4",
+      "name": "فرهاد چهارم",
+      "role": "شاه",
+      "era": "تاریخی",
+      "desc": "فرهاد چهارم، شاه اشکانی؛ همسرش موزا ملکهٔ بانفوذ بود و فرهاد پنجم پسر ایشان است.",
+      "aliases": [
+        "فرهاد چهارم"
+      ],
+      "places": [],
+      "storyCats": [],
+      "categoryKey": "heroes",
+      "category": "heroes",
+      "spouses": [
+        "moza"
+      ],
+      "children": [
+        "farhad_5",
+        "pakor"
+      ]
+    },
+    {
+      "id": "moza",
+      "name": "موزا",
+      "role": "بانو",
+      "era": "تاریخی",
+      "desc": "موزا، ملکهٔ اشکانی و همسر فرهاد چهارم؛ مادر فرهاد پنجم و پاکور. در روایت‌های تاریخی از او به‌عنوان بانویی بانفوذ یاد شده است.",
+      "aliases": [
+        "موزا"
+      ],
+      "places": [],
+      "storyCats": [],
+      "categoryKey": "women",
+      "category": "women",
+      "spouses": [
+        "farhad_4"
+      ],
+      "children": [
+        "farhad_5",
+        "pakor"
+      ]
+    },
+    {
+      "id": "farhad_5",
+      "name": "فرهاد پنجم",
+      "role": "شاه",
+      "era": "تاریخی",
+      "desc": "فرهاد پنجم (فرهادکا)، پسر فرهاد چهارم و موزا؛ به روایت تبارنامه با مادرش بر تخت اشکانی نشست.",
+      "aliases": [
+        "فرهادکا"
+      ],
+      "places": [],
+      "storyCats": [],
+      "categoryKey": "heroes",
+      "category": "heroes",
+      "father": "farhad_4",
+      "mother": "moza",
+      "spouses": [],
+      "children": []
+    },
+    {
+      "id": "pakor",
+      "name": "پاکور اول",
+      "role": "شاه",
+      "era": "تاریخی",
+      "desc": "پاکور اول، شاه اشکانی؛ نامش در فهرست تبارنامهٔ دانشنامه پس از فرهاد پنجم آمده است.",
+      "aliases": [
+        "پاکور"
+      ],
+      "places": [],
+      "storyCats": [],
+      "categoryKey": "heroes",
+      "category": "heroes",
+      "father": "farhad_4",
+      "mother": "moza",
+      "spouses": [],
+      "children": []
+    },
+    {
+      "id": "ardavan_1",
+      "name": "اردوان یکم",
+      "role": "شاه",
+      "era": "تاریخی",
+      "desc": "اردوان یکم، شاه اشکانی؛ در تبارنامهٔ دانشنامه نیای شاخهٔ اردوانیان است.",
+      "aliases": [
+        "اردوان یکم"
+      ],
+      "places": [],
+      "storyCats": [],
+      "categoryKey": "heroes",
+      "category": "heroes",
+      "spouses": [],
+      "children": []
+    },
+    {
+      "id": "balash_ashkani",
+      "name": "بلاش یکم",
+      "role": "شاه",
+      "era": "تاریخی",
+      "desc": "بلاش یکم، شاه اشکانی؛ نیای شاهانِ «بلاش» در تبارنامه و واپسین اردوان (اردوان پنجم) از همین شاخه بر تخت نشست.",
+      "aliases": [
+        "بلاش یکم"
+      ],
+      "places": [],
+      "storyCats": [],
+      "categoryKey": "heroes",
+      "category": "heroes",
+      "father": "ardavan_1",
+      "spouses": [],
+      "children": []
+    },
+    {
+      "id": "house_spandiyar",
+      "name": "خاندان اسپندیار",
+      "role": "پهلوان",
+      "era": "تاریخی",
+      "desc": "خاندان اسپندیار از خاندان‌های بزرگ دوران اشکانی و ساسانی در روایات دانشنامه‌ای است.",
+      "aliases": [
+        "خاندان اسپندیار"
+      ],
+      "places": [],
+      "storyCats": [],
+      "categoryKey": "houses",
+      "category": "houses",
+      "spouses": [],
+      "children": []
+    },
+    {
+      "id": "house_zurvan",
+      "name": "خاندان زروان",
+      "role": "پهلوان",
+      "era": "تاریخی",
+      "desc": "خاندان زروان از خاندان‌های بزرگ دوران اشکانی و ساسانی در روایات دانشنامه‌ای است.",
+      "aliases": [
+        "خاندان زروان"
+      ],
+      "places": [],
+      "storyCats": [],
+      "categoryKey": "houses",
+      "category": "houses",
+      "spouses": [],
+      "children": []
+    },
+    {
+      "id": "hormozd_2",
+      "name": "هرمز دوم",
+      "role": "شاه",
+      "era": "تاریخی",
+      "desc": "هرمز دوم، پسر نرسی؛ در تبارنامهٔ دانشنامه پدر آذرنرسی و شاپور دوم است.",
+      "aliases": [
+        "هرمز دوم"
+      ],
+      "places": [],
+      "storyCats": [],
+      "categoryKey": "heroes",
+      "category": "heroes",
+      "spouses": [],
+      "children": []
+    },
+    {
+      "id": "azarnarsi",
+      "name": "آذرنرسی",
+      "role": "شاه",
+      "era": "تاریخی",
+      "desc": "آذرنرسی، پسر هرمز دوم؛ به‌کوتاهی پادشاهی کرد و پس از او شاپور ذوالاکتاف بر تخت نشست.",
+      "aliases": [
+        "آذرنرسی"
+      ],
+      "places": [],
+      "storyCats": [],
+      "categoryKey": "heroes",
+      "category": "heroes",
+      "father": "hormozd_2",
+      "spouses": [],
+      "children": []
+    },
+    {
+      "id": "shapur_3",
+      "name": "شاپور سوم",
+      "role": "شاه",
+      "era": "تاریخی",
+      "desc": "شاپور سوم، پسر شاپور ذوالاکتاف در تبارنامهٔ دانشنامه؛ پدر بهرام چهارم.",
+      "aliases": [
+        "شاپور سوم"
+      ],
+      "places": [],
+      "storyCats": [],
+      "categoryKey": "heroes",
+      "category": "heroes",
+      "father": "shapur_2",
+      "spouses": [],
+      "children": []
+    },
+    {
+      "id": "bahram_4",
+      "name": "بهرام چهارم",
+      "role": "شاه",
+      "era": "تاریخی",
+      "desc": "بهرام چهارم (بهرام شاپور)، پسر شاپور سوم؛ پس از او یزدگرد بزهکار بر تخت نشست.",
+      "aliases": [
+        "بهرام شاپور"
+      ],
+      "places": [],
+      "storyCats": [],
+      "categoryKey": "heroes",
+      "category": "heroes",
+      "father": "shapur_3",
+      "spouses": [],
+      "children": []
+    },
+    {
+      "id": "yazdgerd_2",
+      "name": "یزدگرد دوم",
+      "role": "شاه",
+      "era": "تاریخی",
+      "desc": "یزدگرد دوم، پسر بهرام گور؛ در روایت‌ها به سخت‌گیری و کیش‌داری شهرت دارد و پس از او هرمز سوم و پیروز و بلاش بر تخت نشستند.",
+      "aliases": [
+        "یزدگرد دوم"
+      ],
+      "places": [],
+      "storyCats": [],
+      "categoryKey": "heroes",
+      "category": "heroes",
+      "father": "bahramgur",
+      "spouses": [],
+      "children": []
+    },
+    {
+      "id": "hormozd_3",
+      "name": "هرمز سوم",
+      "role": "شاه",
+      "era": "تاریخی",
+      "desc": "هرمز سوم، پسر یزدگرد دوم و برادر قباد و پیروز؛ به‌کوتاهی پادشاهی کرد.",
+      "aliases": [
+        "هرمز سوم"
+      ],
+      "places": [],
+      "storyCats": [],
+      "categoryKey": "heroes",
+      "category": "heroes",
+      "father": "yazdgerd_2",
+      "spouses": [],
+      "children": []
+    },
+    {
+      "id": "kawus_qobad",
+      "name": "کاووس (پسر قباد)",
+      "role": "شاه",
+      "era": "تاریخی",
+      "desc": "کاووس پسر قباد؛ در تبارنامهٔ دانشنامه از فرزندان قباد یکم شمرده می‌شود. (این کاووس را با کی‌کاووسِ کیانی اشتباه نگیرید.)",
+      "aliases": [
+        "کاووس"
+      ],
+      "places": [],
+      "storyCats": [],
+      "categoryKey": "heroes",
+      "category": "heroes",
+      "father": "qobad_1",
+      "spouses": [],
+      "children": []
+    },
+    {
+      "id": "zam",
+      "name": "زم (پسر قباد)",
+      "role": "شاه",
+      "era": "تاریخی",
+      "desc": "زم پسر قباد، برادر انوشیروان؛ در تبارنامهٔ دانشنامه از فرزندان قباد یکم است.",
+      "aliases": [
+        "زم"
+      ],
+      "places": [],
+      "storyCats": [],
+      "categoryKey": "heroes",
+      "category": "heroes",
+      "father": "qobad_1",
+      "spouses": [],
+      "children": []
+    },
+    {
+      "id": "ardeshir_2",
+      "name": "اردشیر نکوکار",
+      "role": "شاه",
+      "era": "تاریخی",
+      "desc": "اردشیر نکوکار (اردشیر دوم)، پسر شاپور ذوالاکتاف در تبارنامهٔ دانشنامه؛ لقب «نکوکار» به دادگری او اشاره دارد.",
+      "aliases": [
+        "اردشیر دوم"
+      ],
+      "places": [],
+      "storyCats": [],
+      "categoryKey": "heroes",
+      "category": "heroes",
+      "father": "shapur_2",
+      "spouses": [],
+      "children": []
+    },
+    {
+      "id": "ardeshir_shiruyi",
+      "name": "اردشیر شیروی",
+      "role": "شاه",
+      "era": "تاریخی",
+      "desc": "اردشیر شیروی، پسر شیرویه؛ پس از او روزگار آشوب بر تخت ساسانیان چیره شد.",
+      "aliases": [
+        "اردشیر شیروی"
+      ],
+      "places": [],
+      "storyCats": [],
+      "categoryKey": "heroes",
+      "category": "heroes",
+      "father": "shiruyeh",
+      "spouses": [],
+      "children": []
+    },
+    {
+      "id": "bistun",
+      "name": "بیستون",
+      "role": "شاه",
+      "era": "تاریخی",
+      "desc": "بیستون، برادر بندوی و ویستهم؛ از بزرگان دربار خسرو پرویز در روایت‌های آن عصر.",
+      "aliases": [
+        "بیستون"
+      ],
+      "places": [],
+      "storyCats": [],
+      "categoryKey": "heroes",
+      "category": "heroes",
+      "spouses": [],
+      "children": []
+    },
+    {
+      "id": "kordiyeh",
+      "name": "کردیه (کردی)",
+      "role": "شاه",
+      "era": "تاریخی",
+      "desc": "کردیه (کردی)، از خاندان بهرام چوبین در تبارنامهٔ دانشنامه؛ نامش در فهرست خویشان او آمده است.",
+      "aliases": [
+        "کردی"
+      ],
+      "places": [],
+      "storyCats": [],
+      "categoryKey": "heroes",
+      "category": "heroes",
+      "father": "bahram_chobin",
+      "spouses": [],
+      "children": []
+    },
+    {
+      "id": "nouzar_chobin",
+      "name": "نوذر (پسر بهرام چوبین)",
+      "role": "شاه",
+      "era": "تاریخی",
+      "desc": "نوذر پسر بهرام چوبین؛ در روایت‌ها پس از شکست پدر، از سوی خسرو پرویز پذیرفته شد. (این نوذر را با نوذر پسر منوچهر اشتباه نگیرید.)",
+      "aliases": [
+        "نوذر (پسر بهرام چوبین)"
+      ],
+      "places": [],
+      "storyCats": [],
+      "categoryKey": "heroes",
+      "category": "heroes",
+      "father": "bahram_chobin",
+      "spouses": [],
+      "children": []
+    },
+    {
+      "id": "farhad_chobin",
+      "name": "فرهاد (پسر بهرام چوبین)",
+      "role": "شاه",
+      "era": "تاریخی",
+      "desc": "فرهاد پسر بهرام چوبین؛ نامش در تبارنامهٔ دانشنامه در شمار فرزندان او آمده است.",
+      "aliases": [
+        "فرهاد (پسر بهرام چوبین)"
+      ],
+      "places": [],
+      "storyCats": [],
+      "categoryKey": "heroes",
+      "category": "heroes",
+      "father": "bahram_chobin",
+      "spouses": [],
+      "children": []
+    },
+    {
+      "id": "shahriyar_khosrow",
+      "name": "شهریار (پسر خسرو پرویز)",
+      "role": "شاه",
+      "era": "تاریخی",
+      "desc": "شهریار پسر خسرو پرویز؛ در روایت‌های پایان ساسانیان، پدر یزدگرد سوم.",
+      "aliases": [
+        "شهریار (پسر خسرو پرویز)"
+      ],
+      "places": [],
+      "storyCats": [],
+      "categoryKey": "heroes",
+      "category": "heroes",
+      "father": "khosrowparviz",
+      "spouses": [],
+      "children": []
+    },
+    {
+      "id": "frood_khosrow",
+      "name": "فرود (پسر خسرو پرویز)",
+      "role": "شاه",
+      "era": "تاریخی",
+      "desc": "فرود پسر خسرو پرویز؛ هم‌نام با فرودِ پسر سیاوش است و نباید با او یکسان گرفت.",
+      "aliases": [
+        "فرود (پسر خسرو پرویز)"
+      ],
+      "places": [],
+      "storyCats": [],
+      "categoryKey": "heroes",
+      "category": "heroes",
+      "father": "khosrowparviz",
+      "spouses": [],
+      "children": []
+    },
+    {
+      "id": "mardanshah",
+      "name": "مردانشاه",
+      "role": "شاه",
+      "era": "تاریخی",
+      "desc": "مردانشاه، فرزند خسرو پرویز در تبارنامهٔ دانشنامه.",
+      "aliases": [
+        "مردانشاه"
+      ],
+      "places": [],
+      "storyCats": [],
+      "categoryKey": "heroes",
+      "category": "heroes",
+      "father": "khosrowparviz",
+      "spouses": [],
+      "children": []
+    },
+    {
+      "id": "maya",
+      "name": "مایا",
+      "role": "شاه",
+      "era": "تاریخی",
+      "desc": "مایا، از خاندان یزدگرد سوم در روایت‌های پایان ساسانیان.",
+      "aliases": [
+        "مایا"
+      ],
+      "places": [],
+      "storyCats": [],
+      "categoryKey": "heroes",
+      "category": "heroes",
+      "father": "yazdgerd_3",
+      "spouses": [],
+      "children": []
+    },
+    {
+      "id": "sasan_yazdgerd",
+      "name": "ساسان (فرزند یزدگرد سوم)",
+      "role": "شاه",
+      "era": "تاریخی",
+      "desc": "ساسان، از فرزندان یزدگرد سوم؛ پس از سقوط ساسانیان نام خاندان در روایت‌ها ماندگار شد. (این ساسان را با ساسانِ پسر بهمن اشتباه نگیرید.)",
+      "aliases": [
+        "ساسان (فرزند یزدگرد سوم)"
+      ],
+      "places": [],
+      "storyCats": [],
+      "categoryKey": "heroes",
+      "category": "heroes",
+      "father": "yazdgerd_3",
+      "spouses": [],
+      "children": []
+    },
+    {
+      "id": "shahrbano",
+      "name": "شهربانو",
+      "role": "شاه",
+      "era": "تاریخی",
+      "desc": "شهربانو، از خاندان یزدگرد سوم در روایت‌های پساساسانی؛ نامش در روایت‌های ایرانیِ دوران اسلامی پرآوازه است.",
+      "aliases": [
+        "شهربانو"
+      ],
+      "places": [],
+      "storyCats": [],
+      "categoryKey": "heroes",
+      "category": "heroes",
+      "father": "yazdgerd_3",
+      "spouses": [],
+      "children": []
+    },
+    {
+      "id": "adrez",
+      "name": "آدرز",
+      "role": "شاه",
+      "era": "تاریخی",
+      "desc": "آدرز، از خاندان یزدگرد سوم در تبارنامهٔ دانشنامه.",
+      "aliases": [
+        "آدرز"
+      ],
+      "places": [],
+      "storyCats": [],
+      "categoryKey": "heroes",
+      "category": "heroes",
+      "father": "yazdgerd_3",
+      "spouses": [],
+      "children": []
+    },
+    {
+      "id": "farrokh_hormozd",
+      "name": "فرخ‌هرمز",
+      "role": "شاه",
+      "era": "تاریخی",
+      "desc": "فرخ‌هرمز، سپهبد خراسان و پدر رستم فرخزاد؛ در روزهای پایانی ساسانیان از توانمندانِ سپاه بود.",
+      "aliases": [
+        "فرخ‌هرمز"
+      ],
+      "places": [],
+      "storyCats": [],
+      "categoryKey": "heroes",
+      "category": "heroes",
+      "spouses": [],
+      "children": []
+    },
+    {
+      "id": "farrokhzad",
+      "name": "فرخزاد",
+      "role": "شاه",
+      "era": "تاریخی",
+      "desc": "فرخزاد، پسر فرخ‌هرمز و برادر رستم فرخزاد؛ در بخش تاریخی شاهنامه «پادشاهی فرخ‌زاد» از روزگاران پایانی است.",
+      "aliases": [
+        "فرخزاد"
+      ],
+      "places": [],
+      "storyCats": [],
+      "categoryKey": "heroes",
+      "category": "heroes",
+      "father": "farrokh_hormozd",
+      "spouses": [],
+      "children": []
+    },
+    {
+      "id": "firoozan",
+      "name": "فیروزان",
+      "role": "شاه",
+      "era": "تاریخی",
+      "desc": "فیروزان، از سرداران روزگار پایانی ساسانی در روایت‌ها؛ نامش در جدول خاندان‌های اواخر ساسانی آمده است.",
+      "aliases": [
+        "فیروزان"
+      ],
+      "places": [],
+      "storyCats": [],
+      "categoryKey": "heroes",
+      "category": "heroes",
+      "spouses": [],
+      "children": []
+    },
+    {
+      "id": "gurvi_zereh",
+      "name": "گروی‌زره",
+      "role": "دشمن",
+      "era": "کیانی",
+      "desc": "گروی‌زره، از پهلوانان توران و همراه ارجاسپ در جنگ با گشتاسپ؛ در تبارنامهٔ دانشنامه پسر زره شمرده شده است.",
+      "aliases": [
+        "گروی زره"
+      ],
+      "places": [],
+      "storyCats": [],
+      "categoryKey": "enemies",
+      "category": "enemies",
+      "spouses": [],
+      "children": []
+    },
+    {
+      "id": "zarseb",
+      "name": "زرسب (دختر طوس)",
+      "role": "بانو",
+      "era": "کیانی",
+      "desc": "زرسب، از خاندان طوس در تبارنامهٔ دانشنامه؛ در برخی نسخه‌ها فرزند طوس شمرده شده است.",
+      "aliases": [
+        "زرسب"
+      ],
+      "places": [],
+      "storyCats": [],
+      "categoryKey": "women",
+      "category": "women",
+      "spouses": [],
+      "children": []
+    },
+    {
+      "id": "kabude",
+      "name": "کبوده",
+      "role": "دشمن",
+      "era": "اساطیری",
+      "desc": "کبوده، نامی از تبار و نزدیکان ضحاک در تبارنامهٔ دانشنامه؛ کنار کاکوی و کندرو آمده است.",
+      "aliases": [
+        "کبوده"
+      ],
+      "places": [],
+      "storyCats": [],
+      "categoryKey": "enemies",
+      "category": "enemies",
+      "spouses": [],
+      "children": []
+    },
+    {
+      "id": "kaveyan",
+      "name": "کاویان (پسر کاوه)",
+      "role": "پهلوان",
+      "era": "اساطیری",
+      "desc": "کاویان، از خاندان کاوه آهنگر در تبارنامهٔ دانشنامه؛ نام خاندان او «کاویان» و درفشش «درفش کاویانی» است.",
+      "aliases": [
+        "کاویان"
+      ],
+      "places": [],
+      "storyCats": [],
+      "categoryKey": "heroes",
+      "category": "heroes",
+      "spouses": [],
+      "children": []
+    },
+    {
+      "id": "kobadz",
+      "name": "کوبدز",
+      "role": "پهلوان",
+      "era": "اساطیری",
+      "desc": "کوبدز، از خاندان کاوه آهنگر در تبارنامهٔ دانشنامه؛ نامش در فهرست نزدیکان کاوه آمده است.",
+      "aliases": [
+        "کوبدز"
+      ],
+      "places": [],
+      "storyCats": [],
+      "categoryKey": "heroes",
+      "category": "heroes",
+      "spouses": [],
+      "children": []
+    },
+    {
+      "id": "shurab",
+      "name": "شوراب",
+      "role": "پهلوان",
+      "era": "اساطیری",
+      "desc": "شوراب، نامی از نزدیکان دربار فریدون در تبارنامهٔ دانشنامه؛ جزئیات روایت او در نسخه‌ها متفاوت است.",
+      "aliases": [
+        "شوراب"
+      ],
+      "places": [],
+      "storyCats": [],
+      "categoryKey": "heroes",
+      "category": "heroes",
+      "spouses": [],
+      "children": []
+    },
+    {
+      "id": "zadeshtam",
+      "name": "زدشتم",
+      "role": "پهلوان",
+      "era": "کیانی",
+      "desc": "زدشتم، پدر ویسه در تبارنامهٔ دانشنامه؛ خاندان ویسه و پیران از تبار اوست.",
+      "aliases": [
+        "زدشتم"
+      ],
+      "places": [],
+      "storyCats": [],
+      "categoryKey": "heroes",
+      "category": "heroes",
+      "spouses": [],
+      "children": []
+    },
+    {
+      "id": "nastihan",
+      "name": "نستیهن",
+      "role": "دشمن",
+      "era": "کیانی",
+      "desc": "نستیهن، از خاندان ویسه و برادران پیران در تبارنامهٔ دانشنامه.",
+      "aliases": [
+        "نستیهن"
+      ],
+      "places": [],
+      "storyCats": [],
+      "categoryKey": "enemies",
+      "category": "enemies",
+      "spouses": [],
+      "children": []
+    },
+    {
+      "id": "golbad",
+      "name": "گلباد",
+      "role": "دشمن",
+      "era": "کیانی",
+      "desc": "گلباد، از پسران ویسه در تبارنامهٔ دانشنامه؛ برادر پیران ویسه.",
+      "aliases": [
+        "گلباد"
+      ],
+      "places": [],
+      "storyCats": [],
+      "categoryKey": "enemies",
+      "category": "enemies",
+      "spouses": [],
+      "children": []
+    },
+    {
+      "id": "spiz",
+      "name": "اسپیذ",
+      "role": "دشمن",
+      "era": "کیانی",
+      "desc": "اسپیذ، از دشمنان و تورانیان در جداول تبارنامهٔ دانشنامه.",
+      "aliases": [
+        "اسپیذ"
+      ],
+      "places": [],
+      "storyCats": [],
+      "categoryKey": "enemies",
+      "category": "enemies",
+      "spouses": [],
+      "children": []
+    },
+    {
+      "id": "balashan",
+      "name": "بلاشان",
+      "role": "دشمن",
+      "era": "کیانی",
+      "desc": "بلاشان، از پادشاهان و دشمنان شرقی در جداول تبارنامهٔ دانشنامه.",
+      "aliases": [
+        "بلاشان"
+      ],
+      "places": [],
+      "storyCats": [],
+      "categoryKey": "enemies",
+      "category": "enemies",
+      "spouses": [],
+      "children": []
+    },
+    {
+      "id": "kafur",
+      "name": "کافور",
+      "role": "دشمن",
+      "era": "کیانی",
+      "desc": "کافور، از نام‌های دشمنان در جداول تبارنامهٔ دانشنامه؛ در کنار کندان و چنگش آمده است.",
+      "aliases": [
+        "کافور"
+      ],
+      "places": [],
+      "storyCats": [],
+      "categoryKey": "enemies",
+      "category": "enemies",
+      "spouses": [],
+      "children": []
+    },
+    {
+      "id": "kandan",
+      "name": "کندان",
+      "role": "دشمن",
+      "era": "کیانی",
+      "desc": "کندان، از نام‌های دشمنان در جداول تبارنامهٔ دانشنامه؛ در کنار کافور و چنگش آمده است.",
+      "aliases": [
+        "کندان"
+      ],
+      "places": [],
+      "storyCats": [],
+      "categoryKey": "enemies",
+      "category": "enemies",
+      "spouses": [],
+      "children": []
+    },
+    {
+      "id": "changesh",
+      "name": "چنگش",
+      "role": "دشمن",
+      "era": "کیانی",
+      "desc": "چنگش، از نام‌های دشمنان در جداول تبارنامهٔ دانشنامه.",
+      "aliases": [
+        "چنگش"
+      ],
+      "places": [],
+      "storyCats": [],
+      "categoryKey": "enemies",
+      "category": "enemies",
+      "spouses": [],
+      "children": []
+    },
+    {
+      "id": "shekaste",
+      "name": "شکسته",
+      "role": "دشمن",
+      "era": "کیانی",
+      "desc": "شکسته، از نام‌های دشمنان در جداول تبارنامهٔ دانشنامه.",
+      "aliases": [
+        "شکسته"
+      ],
+      "places": [],
+      "storyCats": [],
+      "categoryKey": "enemies",
+      "category": "enemies",
+      "spouses": [],
+      "children": []
+    },
+    {
+      "id": "zersep",
+      "name": "زرسپ بال",
+      "role": "پهلوان",
+      "era": "کیانی",
+      "desc": "زرسپ بال (تاج)، از فرزندان رستم در تبارنامهٔ دانشنامه؛ نامش در روایات خاندان سیستان آمده است.",
+      "aliases": [
+        "زرسپ تاج"
+      ],
+      "places": [],
+      "storyCats": [],
+      "categoryKey": "heroes",
+      "category": "heroes",
+      "spouses": [],
+      "children": []
+    },
+    {
+      "id": "arm_rostam",
+      "name": "ارم (فرزند رستم)",
+      "role": "پهلوان",
+      "era": "کیانی",
+      "desc": "ارم، از فرزندان رستم در تبارنامهٔ دانشنامه؛ نامش در شمار خاندان سیستان آمده است.",
+      "aliases": [
+        "ارم"
+      ],
+      "places": [],
+      "storyCats": [],
+      "categoryKey": "heroes",
+      "category": "heroes",
+      "spouses": [],
+      "children": []
+    },
+    {
+      "id": "shahriyar_rostam",
+      "name": "شهریار (فرزند رستم)",
+      "role": "پهلوان",
+      "era": "کیانی",
+      "desc": "شهریار، از فرزندان رستم در تبارنامهٔ دانشنامه؛ هم‌نام با شهریار پسر خسرو پرویز است.",
+      "aliases": [
+        "شهریار (فرزند رستم)"
+      ],
+      "places": [],
+      "storyCats": [],
+      "categoryKey": "heroes",
+      "category": "heroes",
+      "spouses": [],
+      "children": []
+    },
+    {
+      "id": "key_arash",
+      "name": "کی‌آرش",
+      "role": "پهلوان",
+      "era": "کیانی",
+      "desc": "کی‌آرش، پسر کیقباد؛ در تبارنامهٔ دانشنامه برادر کیکاووس و کی‌پشین است.",
+      "aliases": [
+        "کی‌آرش"
+      ],
+      "places": [],
+      "storyCats": [],
+      "categoryKey": "heroes",
+      "category": "heroes",
+      "spouses": [],
+      "children": []
+    },
+    {
+      "id": "hotus",
+      "name": "هوتوس",
+      "role": "بانو",
+      "era": "کیانی",
+      "desc": "هوتوس، همسر جاماسپ حکیم و خواهر گشتاسپ در روایات کیانی.",
+      "aliases": [
+        "هوتَوس"
+      ],
+      "places": [],
+      "storyCats": [],
+      "categoryKey": "women",
+      "category": "women",
+      "spouses": [],
+      "children": []
+    },
+    {
+      "id": "firdausi",
+      "name": "فردوسی",
+      "role": "شاعر",
+      "era": "تاریخی",
+      "desc": "حکیم ابوالقاسم فردوسی، سرایندهٔ شاهنامه؛ کتاب را نزدیک سی سال نظم کرد و نامش با شهر توس پیوند دارد. آرامگاه او در توس، زیارتگاه دوستداران زبان پارسی است.",
+      "aliases": [
+        "فردوسی",
+        "حکیم ابوالقاسم فردوسی",
+        "ابوالقاسم فردوسی"
+      ],
+      "places": [
+        "toos"
+      ],
+      "storyCats": [
+        34
+      ],
+      "categoryKey": "wise",
+      "category": "wise",
+      "spouses": [],
+      "children": []
     }
   ]
 }
