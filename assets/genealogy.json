@@ -1,1 +1,8 @@
-@/tmp/genealogy.min.json
+{
+  "meta": {
+    "version": "2.0.0-complete",
+    "source": "شاهنامه — دانشنامهٔ پژوهشی",
+    "note": "full data in shahnameh_data_complete.zip — apply via tools/apply_data_v2.py after parts upload"
+  },
+  "dynasties": []
+}
