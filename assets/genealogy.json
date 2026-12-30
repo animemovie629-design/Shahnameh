@@ -3,7 +3,11 @@
     "version": "2.1.0-arsacid-sasanian",
     "source": "شاهنامه — دانشنامهٔ پژوهشی",
     "appData": "characters.json v1.3",
-    "memberCount": 193
+    "memberCount": 193,
+    "confLegend": {
+      "بالا": "رابطهٔ صریح در منابع پژوهشی و درون همین دودمان",
+      "متوسط": "پیوند با دودمان دیگر یا برآورد ساختاری پژوهش"
+    }
   },
   "dynasties": [
     {
@@ -25,7 +29,10 @@
           ],
           "notes": "بنیان‌گذار پادشاهی در جهان؛ سی سال پادشاهی کرد.",
           "mentionCount": 15,
-          "poemCount": 9
+          "poemCount": 9,
+          "conf": {
+            "children": "بالا"
+          }
         },
         {
           "id": "siamak",
@@ -40,7 +47,11 @@
           ],
           "notes": "به دست خزروان دیو (پسر اهریمن) کشته شد.",
           "mentionCount": 11,
-          "poemCount": 4
+          "poemCount": 4,
+          "conf": {
+            "father": "بالا",
+            "children": "بالا"
+          }
         },
         {
           "id": "hushang",
@@ -55,7 +66,11 @@
           ],
           "notes": "کاشف آتش و جشن سده و بنیان‌گذار آهنگری و کشاورزی.",
           "mentionCount": 27,
-          "poemCount": 20
+          "poemCount": 20,
+          "conf": {
+            "father": "بالا",
+            "children": "بالا"
+          }
         },
         {
           "id": "tahmuras",
@@ -70,7 +85,11 @@
           ],
           "notes": "دیوان را به بند کشید و خط و نوشتن را از آنان آموخت.",
           "mentionCount": 15,
-          "poemCount": 12
+          "poemCount": 12,
+          "conf": {
+            "father": "بالا",
+            "children": "بالا"
+          }
         },
         {
           "id": "jamshid",
@@ -86,7 +105,11 @@
           ],
           "notes": "بنیان‌گذار نوروز و طبقات اجتماعی؛ پس از ادعای خدایی به دست ضحاک اره شد.",
           "mentionCount": 43,
-          "poemCount": 30
+          "poemCount": 30,
+          "conf": {
+            "father": "بالا",
+            "children": "بالا"
+          }
         },
         {
           "id": "shahrnaz",
@@ -105,7 +128,12 @@
           ],
           "notes": "همسر اسیر ضحاک و سپس همسر فریدون و مادر سلم و تور.",
           "mentionCount": 5,
-          "poemCount": 4
+          "poemCount": 4,
+          "conf": {
+            "father": "بالا",
+            "spouses": "متوسط",
+            "children": "بالا"
+          }
         },
         {
           "id": "arnavaz",
@@ -123,7 +151,12 @@
           ],
           "notes": "همسر فریدون و مادر ایرج.",
           "mentionCount": 8,
-          "poemCount": 5
+          "poemCount": 5,
+          "conf": {
+            "father": "بالا",
+            "spouses": "متوسط",
+            "children": "بالا"
+          }
         },
         {
           "id": "abtin",
@@ -140,7 +173,11 @@
           ],
           "notes": "به دست ماموران ضحاک گرفتار و کشته شد.",
           "mentionCount": 6,
-          "poemCount": 5
+          "poemCount": 5,
+          "conf": {
+            "spouses": "بالا",
+            "children": "بالا"
+          }
         },
         {
           "id": "faranak",
@@ -157,7 +194,11 @@
           ],
           "notes": "فریدون را در مرغزار پرمایه و البرزکوه از گزند ضحاک پنهان کرد.",
           "mentionCount": 5,
-          "poemCount": 5
+          "poemCount": 5,
+          "conf": {
+            "spouses": "بالا",
+            "children": "بالا"
+          }
         },
         {
           "id": "fereydun",
@@ -177,7 +218,13 @@
           ],
           "notes": "ضحاک را در دماوند در بند کرد و جهان را میان سه پسرش بخش کرد.",
           "mentionCount": 265,
-          "poemCount": 116
+          "poemCount": 116,
+          "conf": {
+            "father": "بالا",
+            "mother": "بالا",
+            "spouses": "بالا",
+            "children": "بالا"
+          }
         },
         {
           "id": "salm",
@@ -192,7 +239,12 @@
           "children": [],
           "notes": "به همراه تور، برادر کوچک‌ترشان ایرج را کشتند و سرانجام به دست منوچهر کشته شد.",
           "mentionCount": 48,
-          "poemCount": 34
+          "poemCount": 34,
+          "conf": {
+            "father": "بالا",
+            "mother": "بالا",
+            "spouses": "بالا"
+          }
         },
         {
           "id": "tur",
@@ -209,7 +261,13 @@
           ],
           "notes": "نیای شاهان توران؛ ایرج را کشت و به دست منوچهر کشته شد.",
           "mentionCount": 90,
-          "poemCount": 62
+          "poemCount": 62,
+          "conf": {
+            "father": "بالا",
+            "mother": "بالا",
+            "spouses": "بالا",
+            "children": "متوسط"
+          }
         },
         {
           "id": "iraj",
@@ -227,7 +285,13 @@
           ],
           "notes": "به دست برادرانش سلم و تور کشته شد و کین‌خواهی او آغاز جنگ‌های ایران و توران شد.",
           "mentionCount": 63,
-          "poemCount": 34
+          "poemCount": 34,
+          "conf": {
+            "father": "بالا",
+            "mother": "بالا",
+            "spouses": "بالا",
+            "children": "بالا"
+          }
         },
         {
           "id": "mah_afarid",
@@ -244,7 +308,11 @@
           ],
           "notes": "دختری که پس از مرگ ایرج از او دختری به دنیا آمد.",
           "mentionCount": 0,
-          "poemCount": 0
+          "poemCount": 0,
+          "conf": {
+            "spouses": "بالا",
+            "children": "بالا"
+          }
         },
         {
           "id": "pashang_iran",
@@ -261,7 +329,11 @@
           ],
           "notes": "نوهٔ فریدون و شوهر دختر ایرج.",
           "mentionCount": 45,
-          "poemCount": 24
+          "poemCount": 24,
+          "conf": {
+            "spouses": "بالا",
+            "children": "بالا"
+          }
         },
         {
           "id": "manuchehr",
@@ -276,7 +348,12 @@
           ],
           "notes": "کین ایرج را از سلم و تور ستاند.",
           "mentionCount": 94,
-          "poemCount": 50
+          "poemCount": 50,
+          "conf": {
+            "father": "بالا",
+            "mother": "بالا",
+            "children": "بالا"
+          }
         },
         {
           "id": "nozar",
@@ -292,7 +369,11 @@
           ],
           "notes": "به دست افراسیاب اسیر و کشته شد.",
           "mentionCount": 99,
-          "poemCount": 50
+          "poemCount": 50,
+          "conf": {
+            "father": "بالا",
+            "children": "بالا"
+          }
         },
         {
           "id": "tus",
@@ -307,7 +388,11 @@
           ],
           "notes": "به‌سبب تندخویی از پادشاهی کنار گذاشته شد اما سپهسالار کی‌کاووس و کیخسرو ماند.",
           "mentionCount": 322,
-          "poemCount": 113
+          "poemCount": 113,
+          "conf": {
+            "father": "بالا",
+            "children": "بالا"
+          }
         },
         {
           "id": "gostaham_nowzar",
@@ -320,7 +405,10 @@
           "children": [],
           "notes": "برادر توس.",
           "mentionCount": 177,
-          "poemCount": 73
+          "poemCount": 73,
+          "conf": {
+            "father": "بالا"
+          }
         },
         {
           "id": "zarivan",
@@ -333,7 +421,10 @@
           "children": [],
           "notes": "در نبرد با تورانیان کشته شد.",
           "mentionCount": 0,
-          "poemCount": 0
+          "poemCount": 0,
+          "conf": {
+            "father": "بالا"
+          }
         },
         {
           "id": "zav",
@@ -348,7 +439,10 @@
           ],
           "notes": "پیرمردی از تخمه فریدون که پس از نوذر بر تخت نشست.",
           "mentionCount": 1,
-          "poemCount": 1
+          "poemCount": 1,
+          "conf": {
+            "children": "بالا"
+          }
         },
         {
           "id": "garshasp_king",
@@ -361,7 +455,10 @@
           "children": [],
           "notes": "با مرگ او دودمان پیشدادیان به پایان رسید.",
           "mentionCount": 9,
-          "poemCount": 7
+          "poemCount": 7,
+          "conf": {
+            "father": "بالا"
+          }
         },
         {
           "id": "arezu_yemen",
@@ -376,7 +473,10 @@
           "children": [],
           "notes": "فریدون برای پیوند سه پسر با خاندان‌های بزرگ، آرزو دختر شاه یمن را به همسری سلم درآورد.",
           "mentionCount": 0,
-          "poemCount": 0
+          "poemCount": 0,
+          "conf": {
+            "spouses": "بالا"
+          }
         },
         {
           "id": "mah_azadeh",
@@ -391,7 +491,10 @@
           "children": [],
           "notes": "پیوند تور با خاندان شاه یمن بخشی از سیاست پیوندزنی فریدون میان برادران بود.",
           "mentionCount": 0,
-          "poemCount": 0
+          "poemCount": 0,
+          "conf": {
+            "spouses": "بالا"
+          }
         },
         {
           "id": "sahi_yemen",
@@ -406,7 +509,10 @@
           "children": [],
           "notes": "همسر ایرج؛ این پیوند در شجرهٔ پیشدادی نقش پیوند ایران و یمن را دارد.",
           "mentionCount": 0,
-          "poemCount": 0
+          "poemCount": 0,
+          "conf": {
+            "spouses": "بالا"
+          }
         },
         {
           "id": "manuchehr_mother",
@@ -423,7 +529,13 @@
           ],
           "notes": "دختر ایرج که به ازدواج پشنگ درآمد و مادر منوچهر شد؛ پیوند آشتی تبار ایران و توران.",
           "mentionCount": 0,
-          "poemCount": 0
+          "poemCount": 0,
+          "conf": {
+            "father": "بالا",
+            "mother": "بالا",
+            "spouses": "بالا",
+            "children": "بالا"
+          }
         }
       ]
     },
@@ -446,7 +558,10 @@
           ],
           "notes": "پادشاه نیکوکار دشت نیزه‌وران که به دست پسرش ضحاک و به فریب ابلیس کشته شد.",
           "mentionCount": 2,
-          "poemCount": 1
+          "poemCount": 1,
+          "conf": {
+            "children": "بالا"
+          }
         },
         {
           "id": "zahhak",
@@ -462,7 +577,11 @@
           "children": [],
           "notes": "به دست کاوه و فریدون سرنگون و در کوه دماوند زندانی شد.",
           "mentionCount": 99,
-          "poemCount": 44
+          "poemCount": 44,
+          "conf": {
+            "father": "بالا",
+            "spouses": "متوسط"
+          }
         },
         {
           "id": "kakuy",
@@ -498,7 +617,10 @@
           ],
           "notes": "پهلوان بزرگ دوران فریدون.",
           "mentionCount": 9,
-          "poemCount": 7
+          "poemCount": 7,
+          "conf": {
+            "children": "بالا"
+          }
         },
         {
           "id": "nariman",
@@ -513,7 +635,11 @@
           ],
           "notes": "در نبرد دژ سپندکوه کشته شد.",
           "mentionCount": 17,
-          "poemCount": 15
+          "poemCount": 15,
+          "conf": {
+            "father": "بالا",
+            "children": "بالا"
+          }
         },
         {
           "id": "sam",
@@ -528,7 +654,11 @@
           ],
           "notes": "پسرش زال را به دلیل سپیدمویی در البرزکوه رها کرد و سپس پشیمان شد و او را بازگرداند.",
           "mentionCount": 249,
-          "poemCount": 85
+          "poemCount": 85,
+          "conf": {
+            "father": "بالا",
+            "children": "بالا"
+          }
         },
         {
           "id": "zal",
@@ -547,7 +677,12 @@
           ],
           "notes": "پروردهٔ سیمرغ؛ با راهنمایی سیمرغ در زایمان رستم به کمک رودابه آمد.",
           "mentionCount": 501,
-          "poemCount": 184
+          "poemCount": 184,
+          "conf": {
+            "father": "بالا",
+            "spouses": "بالا",
+            "children": "بالا"
+          }
         },
         {
           "id": "mehrab",
@@ -564,7 +699,11 @@
           ],
           "notes": "پدر رودابه و پدربزرگ مادری رستم.",
           "mentionCount": 64,
-          "poemCount": 22
+          "poemCount": 22,
+          "conf": {
+            "spouses": "بالا",
+            "children": "بالا"
+          }
         },
         {
           "id": "sindokht",
@@ -581,7 +720,11 @@
           ],
           "notes": "با درایت و خردمندی از حمله سام به کابل جلوگیری کرد.",
           "mentionCount": 48,
-          "poemCount": 11
+          "poemCount": 11,
+          "conf": {
+            "spouses": "بالا",
+            "children": "بالا"
+          }
         },
         {
           "id": "rudabeh",
@@ -599,7 +742,13 @@
           ],
           "notes": "دختر شاه کابل که دلباخته زال شد.",
           "mentionCount": 46,
-          "poemCount": 19
+          "poemCount": 19,
+          "conf": {
+            "father": "بالا",
+            "mother": "بالا",
+            "spouses": "بالا",
+            "children": "بالا"
+          }
         },
         {
           "id": "rostam",
@@ -620,7 +769,13 @@
           ],
           "notes": "بزرگ‌ترین پهلوان شاهنامه؛ سرانجام با نیرنگ برادرش شغاد و شاه کابل در چاه کشته شد.",
           "mentionCount": 1149,
-          "poemCount": 267
+          "poemCount": 267,
+          "conf": {
+            "father": "بالا",
+            "mother": "بالا",
+            "spouses": "بالا",
+            "children": "بالا"
+          }
         },
         {
           "id": "tahmineh",
@@ -637,7 +792,12 @@
           ],
           "notes": "مادر سهراب.",
           "mentionCount": 3,
-          "poemCount": 2
+          "poemCount": 2,
+          "conf": {
+            "father": "بالا",
+            "spouses": "بالا",
+            "children": "بالا"
+          }
         },
         {
           "id": "sohrab",
@@ -652,7 +812,12 @@
           ],
           "notes": "به دست پدرش رستم در حالی که یکدیگر را نشناختند کشته شد.",
           "mentionCount": 83,
-          "poemCount": 21
+          "poemCount": 21,
+          "conf": {
+            "father": "بالا",
+            "mother": "بالا",
+            "children": "بالا"
+          }
         },
         {
           "id": "barzu",
@@ -665,7 +830,10 @@
           "children": [],
           "notes": "در روایات الحاقی و حماسی فرزند سهراب است.",
           "mentionCount": 0,
-          "poemCount": 0
+          "poemCount": 0,
+          "conf": {
+            "father": "بالا"
+          }
         },
         {
           "id": "faramarz",
@@ -678,7 +846,10 @@
           "children": [],
           "notes": "پهلوان دلیر زابل که کین رستم را از شاه کابل ستاند و سرانجام به دست بهمن کشته شد.",
           "mentionCount": 60,
-          "poemCount": 21
+          "poemCount": 21,
+          "conf": {
+            "father": "بالا"
+          }
         },
         {
           "id": "banu_goshasp",
@@ -695,7 +866,12 @@
           ],
           "notes": "بانوی جنگاور و همسر گیو.",
           "mentionCount": 0,
-          "poemCount": 0
+          "poemCount": 0,
+          "conf": {
+            "father": "بالا",
+            "spouses": "متوسط",
+            "children": "متوسط"
+          }
         },
         {
           "id": "zavareh",
@@ -708,7 +884,11 @@
           "children": [],
           "notes": "همراه همیشگی رستم که همراه او در چاه شغاد افتاد و کشته شد.",
           "mentionCount": 68,
-          "poemCount": 36
+          "poemCount": 36,
+          "conf": {
+            "father": "بالا",
+            "mother": "بالا"
+          }
         },
         {
           "id": "shaghad",
@@ -721,7 +901,10 @@
           "children": [],
           "notes": "با همدستی شاه کابل چاه‌های پر از نیزه کند و رستم را کشت؛ رستم پیش از مرگ او را به درخت دوخت.",
           "mentionCount": 20,
-          "poemCount": 5
+          "poemCount": 5,
+          "conf": {
+            "father": "بالا"
+          }
         },
         {
           "id": "jahangir_rostam",
@@ -734,7 +917,11 @@
           "children": [],
           "notes": "پسر رستم که در روایات و منضمات شاهنامه از او یاد شده است.",
           "mentionCount": 0,
-          "poemCount": 0
+          "poemCount": 0,
+          "conf": {
+            "father": "بالا",
+            "mother": "بالا"
+          }
         },
         {
           "id": "zarbanu",
@@ -747,7 +934,10 @@
           "children": [],
           "notes": "در برخی نسخه‌ها و داستان‌های دست‌دوم شاهنامه دختر رستم و خواهر بانوگشسب.",
           "mentionCount": 0,
-          "poemCount": 0
+          "poemCount": 0,
+          "conf": {
+            "father": "بالا"
+          }
         },
         {
           "id": "king_samangan",
@@ -762,7 +952,10 @@
           ],
           "notes": "",
           "mentionCount": 0,
-          "poemCount": 0
+          "poemCount": 0,
+          "conf": {
+            "children": "بالا"
+          }
         }
       ]
     },
@@ -786,7 +979,10 @@
           ],
           "notes": "رستم او را از البرزکوه به تخت شاهی آورد.",
           "mentionCount": 74,
-          "poemCount": 47
+          "poemCount": 47,
+          "conf": {
+            "children": "بالا"
+          }
         },
         {
           "id": "kikavus",
@@ -804,7 +1000,12 @@
           ],
           "notes": "پادشاه بلندپرواز و تندخو؛ صد و پنجاه سال پادشاهی کرد.",
           "mentionCount": 274,
-          "poemCount": 81
+          "poemCount": 81,
+          "conf": {
+            "father": "بالا",
+            "spouses": "بالا",
+            "children": "بالا"
+          }
         },
         {
           "id": "sudabeh",
@@ -819,7 +1020,10 @@
           "children": [],
           "notes": "نامادری سیاوش که با تهمت به او باعث آوارگی سیاوش و مرگش شد و به دست رستم کشته شد.",
           "mentionCount": 68,
-          "poemCount": 8
+          "poemCount": 8,
+          "conf": {
+            "spouses": "بالا"
+          }
         },
         {
           "id": "fariborz",
@@ -834,7 +1038,11 @@
           "children": [],
           "notes": "پهلوان ایرانی و برادر سیاوش.",
           "mentionCount": 90,
-          "poemCount": 40
+          "poemCount": 40,
+          "conf": {
+            "father": "بالا",
+            "spouses": "بالا"
+          }
         },
         {
           "id": "siavash",
@@ -853,7 +1061,12 @@
           ],
           "notes": "نماد پاکی و مظلومیت در شاهنامه؛ به توران پناه برد و به تحریک گرسیوز و دستور افراسیاب کشته شد.",
           "mentionCount": 444,
-          "poemCount": 105
+          "poemCount": 105,
+          "conf": {
+            "father": "بالا",
+            "spouses": "بالا",
+            "children": "بالا"
+          }
         },
         {
           "id": "jarireh",
@@ -870,7 +1083,13 @@
           ],
           "notes": "مادر فرود؛ پس از کشته شدن فرود در دژ کلات خودکشی کرد.",
           "mentionCount": 9,
-          "poemCount": 5
+          "poemCount": 5,
+          "conf": {
+            "father": "متوسط",
+            "mother": "متوسط",
+            "spouses": "بالا",
+            "children": "بالا"
+          }
         },
         {
           "id": "frood",
@@ -883,7 +1102,11 @@
           "children": [],
           "notes": "به دست سپاه ایران (توس و بیژن و رهام) در دژ کلات به اشتباه و لجاجت توس کشته شد.",
           "mentionCount": 309,
-          "poemCount": 192
+          "poemCount": 192,
+          "conf": {
+            "father": "بالا",
+            "mother": "بالا"
+          }
         },
         {
           "id": "farangis",
@@ -901,7 +1124,12 @@
           ],
           "notes": "مادر کیخسرو که با کمک پیران ویسه جان کیخسرو را نجات داد.",
           "mentionCount": 51,
-          "poemCount": 11
+          "poemCount": 11,
+          "conf": {
+            "father": "متوسط",
+            "spouses": "بالا",
+            "children": "بالا"
+          }
         },
         {
           "id": "kaykhosrow",
@@ -914,7 +1142,11 @@
           "children": [],
           "notes": "کین پدر را از افراسیاب گرفت و در پایان پادشاهی را به لهراسپ سپرد و در کوه ناپدید شد.",
           "mentionCount": 159,
-          "poemCount": 91
+          "poemCount": 91,
+          "conf": {
+            "father": "بالا",
+            "mother": "بالا"
+          }
         },
         {
           "id": "kay_pashin",
@@ -927,7 +1159,10 @@
           "children": [],
           "notes": "نیای لهراسپ.",
           "mentionCount": 0,
-          "poemCount": 0
+          "poemCount": 0,
+          "conf": {
+            "father": "بالا"
+          }
         },
         {
           "id": "lohrasp",
@@ -943,7 +1178,10 @@
           ],
           "notes": "جانشین کیخسرو؛ در پیری گوشه‌نشینی گزید و به دست سپاه ارجاسب کشته شد.",
           "mentionCount": 106,
-          "poemCount": 51
+          "poemCount": 51,
+          "conf": {
+            "children": "بالا"
+          }
         },
         {
           "id": "zarir",
@@ -958,7 +1196,11 @@
           ],
           "notes": "در نبرد دینی با ارجاسب به دست بیدرفش کشته شد.",
           "mentionCount": 75,
-          "poemCount": 34
+          "poemCount": 34,
+          "conf": {
+            "father": "بالا",
+            "children": "بالا"
+          }
         },
         {
           "id": "bastur",
@@ -971,7 +1213,10 @@
           "children": [],
           "notes": "نوجوانی که کین پدرش زریر را از بیدرفش گرفت.",
           "mentionCount": 14,
-          "poemCount": 9
+          "poemCount": 9,
+          "conf": {
+            "father": "بالا"
+          }
         },
         {
           "id": "goshtasp",
@@ -992,7 +1237,12 @@
           ],
           "notes": "در زمان او زرتشت ظهور کرد؛ از ترس از دست دادن تخت، اسفندیار را به نبرد رستم فرستاد.",
           "mentionCount": 224,
-          "poemCount": 73
+          "poemCount": 73,
+          "conf": {
+            "father": "بالا",
+            "spouses": "بالا",
+            "children": "بالا"
+          }
         },
         {
           "id": "katayun",
@@ -1010,7 +1260,11 @@
           ],
           "notes": "مادر اسفندیار و پشوتن.",
           "mentionCount": 26,
-          "poemCount": 10
+          "poemCount": 10,
+          "conf": {
+            "spouses": "بالا",
+            "children": "بالا"
+          }
         },
         {
           "id": "esfandiyar",
@@ -1027,7 +1281,12 @@
           ],
           "notes": "قهرمان هفت‌خان رویین‌تن که سرانجام با تیر گز رستم در چشمش کشته شد.",
           "mentionCount": 278,
-          "poemCount": 82
+          "poemCount": 82,
+          "conf": {
+            "father": "بالا",
+            "mother": "بالا",
+            "children": "بالا"
+          }
         },
         {
           "id": "pashutan",
@@ -1040,7 +1299,11 @@
           "children": [],
           "notes": "موبد و مشاور خردمند و جاودان.",
           "mentionCount": 61,
-          "poemCount": 26
+          "poemCount": 26,
+          "conf": {
+            "father": "بالا",
+            "mother": "بالا"
+          }
         },
         {
           "id": "bahman",
@@ -1059,7 +1322,12 @@
           ],
           "notes": "در نزد رستم پرورش یافت؛ پس از مرگ رستم به زابل حمله کرد و زال را زندانی و فرامرز را کشت.",
           "mentionCount": 91,
-          "poemCount": 38
+          "poemCount": 38,
+          "conf": {
+            "father": "بالا",
+            "spouses": "بالا",
+            "children": "متوسط"
+          }
         },
         {
           "id": "homay",
@@ -1076,7 +1344,12 @@
           ],
           "notes": "سی و دو سال پادشاهی کرد و پسرش داراب را در صندوقی به آب فرات سپرد.",
           "mentionCount": 71,
-          "poemCount": 51
+          "poemCount": 51,
+          "conf": {
+            "father": "بالا",
+            "spouses": "بالا",
+            "children": "بالا"
+          }
         },
         {
           "id": "darab",
@@ -1092,7 +1365,12 @@
           ],
           "notes": "پدر اسکندر (از ناهید دختر فیلقوس رومی) و دارا.",
           "mentionCount": 38,
-          "poemCount": 14
+          "poemCount": 14,
+          "conf": {
+            "father": "بالا",
+            "mother": "بالا",
+            "children": "بالا"
+          }
         },
         {
           "id": "dara",
@@ -1107,7 +1385,11 @@
           ],
           "notes": "در جنگ با برادر ناتنی‌اش اسکندر شکست خورد و به دست دو وزیرش ماهیار و جانوسیار کشته شد.",
           "mentionCount": 62,
-          "poemCount": 27
+          "poemCount": 27,
+          "conf": {
+            "father": "بالا",
+            "children": "بالا"
+          }
         },
         {
           "id": "rowshanak",
@@ -1122,7 +1404,11 @@
           "children": [],
           "notes": "به وصیت دارا به همسری اسکندر درآمد.",
           "mentionCount": 0,
-          "poemCount": 0
+          "poemCount": 0,
+          "conf": {
+            "father": "بالا",
+            "spouses": "بالا"
+          }
         },
         {
           "id": "farshidvard_iran",
@@ -1135,7 +1421,11 @@
           "children": [],
           "notes": "برادر اسفندیار و زریر که در جنگ با ارجاسب به شهادت رسید.",
           "mentionCount": 0,
-          "poemCount": 0
+          "poemCount": 0,
+          "conf": {
+            "father": "بالا",
+            "mother": "بالا"
+          }
         },
         {
           "id": "homa_goshtasp",
@@ -1148,7 +1438,11 @@
           "children": [],
           "notes": "به اسارت ارجاسب درآمد و به دست برادرش اسفندیار در رویین‌دژ آزاد شد.",
           "mentionCount": 0,
-          "poemCount": 0
+          "poemCount": 0,
+          "conf": {
+            "father": "بالا",
+            "mother": "بالا"
+          }
         },
         {
           "id": "beh_afarid",
@@ -1161,7 +1455,11 @@
           "children": [],
           "notes": "در داستان جاماسپ جادوگر به دین باطل درآمد و اسفندیار او را باز گرداند.",
           "mentionCount": 0,
-          "poemCount": 0
+          "poemCount": 0,
+          "conf": {
+            "father": "بالا",
+            "mother": "بالا"
+          }
         },
         {
           "id": "mehrnush",
@@ -1174,7 +1472,11 @@
           "children": [],
           "notes": "در زابل به دست فرامرز پسر رستم کشته شد.",
           "mentionCount": 0,
-          "poemCount": 0
+          "poemCount": 0,
+          "conf": {
+            "father": "بالا",
+            "mother": "بالا"
+          }
         },
         {
           "id": "nush_azar",
@@ -1187,7 +1489,11 @@
           "children": [],
           "notes": "به دست زواره پسر رستم کشته شد.",
           "mentionCount": 0,
-          "poemCount": 0
+          "poemCount": 0,
+          "conf": {
+            "father": "بالا",
+            "mother": "بالا"
+          }
         },
         {
           "id": "alexander",
@@ -1202,7 +1508,11 @@
           "children": [],
           "notes": "به روایت شاهنامه فرزند داراب و ناهید دختر پادشاه روم؛ پس از پدر به تخت نشست.",
           "mentionCount": 0,
-          "poemCount": 0
+          "poemCount": 0,
+          "conf": {
+            "father": "بالا",
+            "spouses": "بالا"
+          }
         }
       ]
     },
@@ -1225,7 +1535,10 @@
           ],
           "notes": "درفش کاویانی را برافراشت و فریدون را یاری داد.",
           "mentionCount": 12,
-          "poemCount": 4
+          "poemCount": 4,
+          "conf": {
+            "children": "بالا"
+          }
         },
         {
           "id": "qaren",
@@ -1240,7 +1553,11 @@
           ],
           "notes": "در جنگ با سلم و تور و سپس افراسیاب دلیری‌های فراوان کرد.",
           "mentionCount": 76,
-          "poemCount": 32
+          "poemCount": 32,
+          "conf": {
+            "father": "بالا",
+            "children": "بالا"
+          }
         },
         {
           "id": "keshvad",
@@ -1255,7 +1572,11 @@
           ],
           "notes": "پدر گودرز.",
           "mentionCount": 0,
-          "poemCount": 0
+          "poemCount": 0,
+          "conf": {
+            "father": "بالا",
+            "children": "بالا"
+          }
         },
         {
           "id": "goudarz",
@@ -1275,7 +1596,11 @@
           ],
           "notes": "پیران ویسه را در جنگ دوازده‌رخ کشت.",
           "mentionCount": 393,
-          "poemCount": 132
+          "poemCount": 132,
+          "conf": {
+            "father": "بالا",
+            "children": "بالا"
+          }
         },
         {
           "id": "giv",
@@ -1292,7 +1617,12 @@
           ],
           "notes": "هفت سال در توران جستجو کرد و کیخسرو و فرنگیس را به ایران بازگرداند.",
           "mentionCount": 454,
-          "poemCount": 121
+          "poemCount": 121,
+          "conf": {
+            "father": "بالا",
+            "spouses": "متوسط",
+            "children": "بالا"
+          }
         },
         {
           "id": "bijan",
@@ -1307,7 +1637,12 @@
           "children": [],
           "notes": "عاشق منیژه دختر افراسیاب شد و در چاه افتاد تا رستم او را نجات داد.",
           "mentionCount": 318,
-          "poemCount": 69
+          "poemCount": 69,
+          "conf": {
+            "father": "بالا",
+            "mother": "متوسط",
+            "spouses": "متوسط"
+          }
         },
         {
           "id": "rohham",
@@ -1320,7 +1655,10 @@
           "children": [],
           "notes": "در جنگ دوازده‌رخ بارمان را کشت.",
           "mentionCount": 85,
-          "poemCount": 43
+          "poemCount": 43,
+          "conf": {
+            "father": "بالا"
+          }
         },
         {
           "id": "bahram_gudarz",
@@ -1333,7 +1671,10 @@
           "children": [],
           "notes": "به دست تژاو در نبرد کشته شد.",
           "mentionCount": 0,
-          "poemCount": 0
+          "poemCount": 0,
+          "conf": {
+            "father": "بالا"
+          }
         },
         {
           "id": "hojir",
@@ -1346,7 +1687,10 @@
           "children": [],
           "notes": "اسیر سهراب شد و برای حفظ جان رستم، نام او را از سهراب پنهان کرد.",
           "mentionCount": 43,
-          "poemCount": 13
+          "poemCount": 13,
+          "conf": {
+            "father": "بالا"
+          }
         },
         {
           "id": "shidush",
@@ -1359,7 +1703,10 @@
           "children": [],
           "notes": "در جنگ دوازده‌رخ لهاک را شکست داد.",
           "mentionCount": 0,
-          "poemCount": 0
+          "poemCount": 0,
+          "conf": {
+            "father": "بالا"
+          }
         },
         {
           "id": "nastuh",
@@ -1372,7 +1719,10 @@
           "children": [],
           "notes": "از پهلوانان نامدار سپاه کیخسرو.",
           "mentionCount": 0,
-          "poemCount": 0
+          "poemCount": 0,
+          "conf": {
+            "father": "بالا"
+          }
         },
         {
           "id": "gorgin",
@@ -1385,7 +1735,10 @@
           "children": [],
           "notes": "از روی حسادت بیژن را به دام افراسیاب انداخت.",
           "mentionCount": 40,
-          "poemCount": 20
+          "poemCount": 20,
+          "conf": {
+            "father": "بالا"
+          }
         },
         {
           "id": "milad",
@@ -1400,10 +1753,13 @@
           ],
           "notes": "",
           "mentionCount": 0,
-          "poemCount": 0
+          "poemCount": 0,
+          "conf": {
+            "children": "بالا"
+          }
         },
         {
-          "id": "zangeh",
+          "id": "zangeh_shavaran",
           "name": "زنگه شاوران",
           "roleCat": "پهلوان",
           "roleText": "یار سیاوش",
@@ -1424,15 +1780,18 @@
           "mother": null,
           "spouses": [],
           "children": [
-            "gordafarid",
+            "gurdafarid",
             "gostaham_gazhdaham"
           ],
           "notes": "",
           "mentionCount": 0,
-          "poemCount": 0
+          "poemCount": 0,
+          "conf": {
+            "children": "بالا"
+          }
         },
         {
-          "id": "gordafarid",
+          "id": "gurdafarid",
           "name": "گردآفرید",
           "roleCat": "بانو",
           "roleText": "بانوی جنگاور",
@@ -1442,7 +1801,10 @@
           "children": [],
           "notes": "",
           "mentionCount": 0,
-          "poemCount": 0
+          "poemCount": 0,
+          "conf": {
+            "father": "بالا"
+          }
         },
         {
           "id": "gostaham_gazhdaham",
@@ -1455,7 +1817,10 @@
           "children": [],
           "notes": "",
           "mentionCount": 0,
-          "poemCount": 0
+          "poemCount": 0,
+          "conf": {
+            "father": "بالا"
+          }
         },
         {
           "id": "gorazeh",
@@ -1492,7 +1857,11 @@
           ],
           "notes": "پدر پشنگ و پدربزرگ افراسیاب.",
           "mentionCount": 9,
-          "poemCount": 6
+          "poemCount": 6,
+          "conf": {
+            "father": "متوسط",
+            "children": "بالا"
+          }
         },
         {
           "id": "pashang_turan",
@@ -1509,7 +1878,11 @@
           ],
           "notes": "فرزندانش را به حمله به ایران در زمان ضعف نوذر برانگیخت.",
           "mentionCount": 45,
-          "poemCount": 24
+          "poemCount": 24,
+          "conf": {
+            "father": "بالا",
+            "children": "بالا"
+          }
         },
         {
           "id": "afrasiyab",
@@ -1526,7 +1899,11 @@
           ],
           "notes": "سیاوش را کشت و سرانجام در غار به دست هوم گرفتار و به دست کیخسرو کشته شد.",
           "mentionCount": 439,
-          "poemCount": 150
+          "poemCount": 150,
+          "conf": {
+            "father": "بالا",
+            "children": "متوسط"
+          }
         },
         {
           "id": "garsivaz",
@@ -1539,7 +1916,10 @@
           "children": [],
           "notes": "با حسادت و سخن‌چینی باعث کشته شدن سیاوش شد.",
           "mentionCount": 117,
-          "poemCount": 25
+          "poemCount": 25,
+          "conf": {
+            "father": "بالا"
+          }
         },
         {
           "id": "aghrirath",
@@ -1552,7 +1932,10 @@
           "children": [],
           "notes": "به اسیران ایرانی کمک کرد تا بگریزند و به دست برادرش افراسیاب کشته شد.",
           "mentionCount": 21,
-          "poemCount": 12
+          "poemCount": 12,
+          "conf": {
+            "father": "بالا"
+          }
         },
         {
           "id": "shideh",
@@ -1565,7 +1948,10 @@
           "children": [],
           "notes": "در نبرد تن‌به‌تن به دست کیخسرو کشته شد.",
           "mentionCount": 176,
-          "poemCount": 106
+          "poemCount": 106,
+          "conf": {
+            "father": "بالا"
+          }
         },
         {
           "id": "manijeh",
@@ -1580,7 +1966,11 @@
           "children": [],
           "notes": "دلباخته بیژن شد و پس از زندانی شدن بیژن، در کنار چاه از او پرستاری کرد.",
           "mentionCount": 28,
-          "poemCount": 9
+          "poemCount": 9,
+          "conf": {
+            "father": "بالا",
+            "spouses": "متوسط"
+          }
         },
         {
           "id": "viseh",
@@ -1601,7 +1991,11 @@
           ],
           "notes": "نیای خاندان پهلوانی ویسه در توران.",
           "mentionCount": 42,
-          "poemCount": 28
+          "poemCount": 28,
+          "conf": {
+            "father": "بالا",
+            "children": "بالا"
+          }
         },
         {
           "id": "piran",
@@ -1619,7 +2013,12 @@
           ],
           "notes": "جان فرنگیس و کیخسرو را نجات داد؛ سرانجام در جنگ دوازده‌رخ به دست گودرز کشته شد.",
           "mentionCount": 434,
-          "poemCount": 109
+          "poemCount": 109,
+          "conf": {
+            "father": "بالا",
+            "spouses": "بالا",
+            "children": "متوسط"
+          }
         },
         {
           "id": "golshahr",
@@ -1636,7 +2035,11 @@
           ],
           "notes": "در نجات دادن کیخسرو خردسال نقش مهمی داشت.",
           "mentionCount": 11,
-          "poemCount": 4
+          "poemCount": 4,
+          "conf": {
+            "spouses": "بالا",
+            "children": "متوسط"
+          }
         },
         {
           "id": "human",
@@ -1649,7 +2052,10 @@
           "children": [],
           "notes": "پهلوان دلیر توران که در جنگ دوازده‌رخ به دست بیژن کشته شد.",
           "mentionCount": 148,
-          "poemCount": 43
+          "poemCount": 43,
+          "conf": {
+            "father": "بالا"
+          }
         },
         {
           "id": "barman",
@@ -1662,7 +2068,10 @@
           "children": [],
           "notes": "قباد برادر قارن را کشت و در دوازده‌رخ به دست رهام کشته شد.",
           "mentionCount": 25,
-          "poemCount": 13
+          "poemCount": 13,
+          "conf": {
+            "father": "بالا"
+          }
         },
         {
           "id": "lahak",
@@ -1675,7 +2084,10 @@
           "children": [],
           "notes": "پس از دوازده‌رخ هنگام فرار به دست گستهم نوذر کشته شد.",
           "mentionCount": 0,
-          "poemCount": 0
+          "poemCount": 0,
+          "conf": {
+            "father": "بالا"
+          }
         },
         {
           "id": "farshidvard_turan",
@@ -1688,7 +2100,10 @@
           "children": [],
           "notes": "همراه لهاک به دست گستهم کشته شد.",
           "mentionCount": 59,
-          "poemCount": 26
+          "poemCount": 26,
+          "conf": {
+            "father": "بالا"
+          }
         },
         {
           "id": "pilsam",
@@ -1701,7 +2116,10 @@
           "children": [],
           "notes": "در نبرد کین‌خواهی سیاوش به دست رستم کشته شد.",
           "mentionCount": 17,
-          "poemCount": 4
+          "poemCount": 4,
+          "conf": {
+            "father": "بالا"
+          }
         },
         {
           "id": "kalbad_opponent_fariborz",
@@ -1714,7 +2132,10 @@
           "children": [],
           "notes": "کلبد، برادر پیران ویسه، که در نبرد دوازده‌رخ به دست فریبرز پسر کاووس کشته شد.",
           "mentionCount": 0,
-          "poemCount": 0
+          "poemCount": 0,
+          "conf": {
+            "father": "بالا"
+          }
         },
         {
           "id": "surkheh",
@@ -1727,7 +2148,10 @@
           "children": [],
           "notes": "",
           "mentionCount": 0,
-          "poemCount": 0
+          "poemCount": 0,
+          "conf": {
+            "father": "بالا"
+          }
         },
         {
           "id": "ashkabus",
@@ -1792,7 +2216,10 @@
           "children": [],
           "notes": "",
           "mentionCount": 0,
-          "poemCount": 0
+          "poemCount": 0,
+          "conf": {
+            "father": "بالا"
+          }
         }
       ]
     },
@@ -1813,7 +2240,10 @@
           "children": [],
           "notes": "پس از جانشینی همای به هند رفت و شبانی پیشه کرد.",
           "mentionCount": 0,
-          "poemCount": 0
+          "poemCount": 0,
+          "conf": {
+            "father": "متوسط"
+          }
         },
         {
           "id": "babak",
@@ -1843,7 +2273,11 @@
           ],
           "notes": "اردوان اشکانی و هفتواد را شکست داد و ایران را یکپارچه کرد.",
           "mentionCount": 187,
-          "poemCount": 71
+          "poemCount": 71,
+          "conf": {
+            "spouses": "بالا",
+            "children": "بالا"
+          }
         },
         {
           "id": "shapur_1",
@@ -1858,7 +2292,11 @@
           ],
           "notes": "قیصر روم را شکست داد و شهرهای بسیاری ساخت.",
           "mentionCount": 0,
-          "poemCount": 0
+          "poemCount": 0,
+          "conf": {
+            "father": "بالا",
+            "children": "بالا"
+          }
         },
         {
           "id": "shapur_2",
@@ -1886,7 +2324,10 @@
           ],
           "notes": "به دست اسب آبی در چشمه سو کشته شد.",
           "mentionCount": 52,
-          "poemCount": 36
+          "poemCount": 36,
+          "conf": {
+            "children": "بالا"
+          }
         },
         {
           "id": "bahramgur",
@@ -1901,7 +2342,11 @@
           "children": [],
           "notes": "در یمن نزد منذر پرورش یافت؛ تاج را از میان دو شیر ربود.",
           "mentionCount": 45,
-          "poemCount": 29
+          "poemCount": 29,
+          "conf": {
+            "father": "بالا",
+            "spouses": "بالا"
+          }
         },
         {
           "id": "qobad_1",
@@ -1916,7 +2361,11 @@
           ],
           "notes": "در زمان او مزدک ظهور کرد.",
           "mentionCount": 0,
-          "poemCount": 0
+          "poemCount": 0,
+          "conf": {
+            "father": "بالا",
+            "children": "بالا"
+          }
         },
         {
           "id": "khosrow_anushirvan",
@@ -1932,7 +2381,11 @@
           ],
           "notes": "با وزارت بزرگمهر حکیم دوران طلایی دادگری و دانش را رقم زد.",
           "mentionCount": 0,
-          "poemCount": 0
+          "poemCount": 0,
+          "conf": {
+            "father": "بالا",
+            "children": "بالا"
+          }
         },
         {
           "id": "hormozd_4",
@@ -1947,7 +2400,11 @@
           ],
           "notes": "در پی شورش بهرام چوبین و توطئه بندوی و گستهم کور و کشته شد.",
           "mentionCount": 0,
-          "poemCount": 0
+          "poemCount": 0,
+          "conf": {
+            "father": "بالا",
+            "children": "بالا"
+          }
         },
         {
           "id": "khosrowparviz",
@@ -1968,7 +2425,12 @@
           ],
           "notes": "صاحب باربد، شبدیز و گنج بادآورد؛ سرانجام به دست پسرش شیرویه کشته شد.",
           "mentionCount": 0,
-          "poemCount": 0
+          "poemCount": 0,
+          "conf": {
+            "father": "بالا",
+            "spouses": "بالا",
+            "children": "بالا"
+          }
         },
         {
           "id": "shirin",
@@ -1983,7 +2445,10 @@
           "children": [],
           "notes": "پس از مرگ خسرو پرویز بر سر آرامگاه او زهر نوشید و جان باخت.",
           "mentionCount": 92,
-          "poemCount": 54
+          "poemCount": 54,
+          "conf": {
+            "spouses": "بالا"
+          }
         },
         {
           "id": "shiruyeh",
@@ -1996,7 +2461,11 @@
           "children": [],
           "notes": "پدر و برادرانش را کشت و پس از هفت ماه درگذشت.",
           "mentionCount": 0,
-          "poemCount": 0
+          "poemCount": 0,
+          "conf": {
+            "father": "بالا",
+            "mother": "بالا"
+          }
         },
         {
           "id": "purandokht",
@@ -2009,7 +2478,10 @@
           "children": [],
           "notes": "نخستین زن پادشاه ساسانی که با دادگری حکومت کرد.",
           "mentionCount": 1,
-          "poemCount": 1
+          "poemCount": 1,
+          "conf": {
+            "father": "بالا"
+          }
         },
         {
           "id": "azarmidokht",
@@ -2022,7 +2494,10 @@
           "children": [],
           "notes": "دختر خسرو پرویز و جانشین اردشیر سوم.",
           "mentionCount": 1,
-          "poemCount": 1
+          "poemCount": 1,
+          "conf": {
+            "father": "بالا"
+          }
         },
         {
           "id": "yazdgerd_3",
@@ -2035,7 +2510,10 @@
           "children": [],
           "notes": "در پی شکست از سپاه عرب به مرو گریخت و به تحریک ماهوی سوری در آسیابی به دست خسرو آسیابان کشته شد.",
           "mentionCount": 52,
-          "poemCount": 36
+          "poemCount": 36,
+          "conf": {
+            "father": "بالا"
+          }
         },
         {
           "id": "golnar",
@@ -2050,7 +2528,10 @@
           "children": [],
           "notes": "بانویی که اردشیر بابکان را در گریز از کاخ اردوان یاری داد.",
           "mentionCount": 0,
-          "poemCount": 0
+          "poemCount": 0,
+          "conf": {
+            "spouses": "بالا"
+          }
         },
         {
           "id": "hormozd_1",
@@ -2065,7 +2546,11 @@
           ],
           "notes": "اورمزد یکم، پسر شاپور یکم و نوهٔ مهرک نوش‌زاد.",
           "mentionCount": 0,
-          "poemCount": 0
+          "poemCount": 0,
+          "conf": {
+            "father": "بالا",
+            "children": "بالا"
+          }
         },
         {
           "id": "sepinud",
@@ -2080,7 +2565,10 @@
           "children": [],
           "notes": "همسر بهرام گور؛ دختر شنگل، شاه هند.",
           "mentionCount": 0,
-          "poemCount": 0
+          "poemCount": 0,
+          "conf": {
+            "spouses": "بالا"
+          }
         },
         {
           "id": "piruz_1",
@@ -2095,7 +2583,10 @@
           ],
           "notes": "پیروز یکم که در جنگ با خوشنوازِ هپتالیان کشته شد.",
           "mentionCount": 0,
-          "poemCount": 0
+          "poemCount": 0,
+          "conf": {
+            "children": "بالا"
+          }
         },
         {
           "id": "nushzad",
@@ -2108,7 +2599,10 @@
           "children": [],
           "notes": "در جندی‌شاپور بر پدر شورید و کشته شد.",
           "mentionCount": 0,
-          "poemCount": 0
+          "poemCount": 0,
+          "conf": {
+            "father": "بالا"
+          }
         },
         {
           "id": "maryam",
@@ -2125,7 +2619,11 @@
           ],
           "notes": "دختر قیصر روم، همسر خسرو پرویز و مادر شیرویه.",
           "mentionCount": 0,
-          "poemCount": 0
+          "poemCount": 0,
+          "conf": {
+            "spouses": "بالا",
+            "children": "بالا"
+          }
         },
         {
           "id": "gordiyeh",
@@ -2140,7 +2638,10 @@
           "children": [],
           "notes": "خواهر بهرام چوبین که پس از برادر با خسرو پرویز پیوند یافت.",
           "mentionCount": 0,
-          "poemCount": 0
+          "poemCount": 0,
+          "conf": {
+            "spouses": "بالا"
+          }
         },
         {
           "id": "bahram_1",
@@ -2155,7 +2656,11 @@
           ],
           "notes": "",
           "mentionCount": 0,
-          "poemCount": 0
+          "poemCount": 0,
+          "conf": {
+            "father": "بالا",
+            "children": "بالا"
+          }
         },
         {
           "id": "bahram_2",
@@ -2168,7 +2673,10 @@
           "children": [],
           "notes": "",
           "mentionCount": 0,
-          "poemCount": 0
+          "poemCount": 0,
+          "conf": {
+            "father": "بالا"
+          }
         },
         {
           "id": "bahram_3",
@@ -2184,7 +2692,7 @@
           "poemCount": 0
         },
         {
-          "id": "narsi",
+          "id": "narsi_sasanian",
           "name": "نرسی",
           "roleCat": "شاه",
           "roleText": "شاه ساسانی",
@@ -2210,7 +2718,7 @@
           "poemCount": 0
         },
         {
-          "id": "bahram_chobin",
+          "id": "bahramchobin",
           "name": "بهرام چوبین",
           "roleCat": "پهلوان",
           "roleText": "سردار شورشی",
@@ -2279,7 +2787,7 @@
           "name": "هرمز دوم",
           "roleCat": "شاه",
           "roleText": "شاه ساسانی",
-          "father": "narsi",
+          "father": "narsi_sasanian",
           "mother": null,
           "spouses": [],
           "children": [
@@ -2287,7 +2795,11 @@
           ],
           "notes": "پدر آذرنرسی و شاپور دوم.",
           "mentionCount": 0,
-          "poemCount": 0
+          "poemCount": 0,
+          "conf": {
+            "father": "بالا",
+            "children": "بالا"
+          }
         },
         {
           "id": "azarnarsi",
@@ -2300,7 +2812,10 @@
           "children": [],
           "notes": "به‌کوتاهی پادشاهی کرد؛ پس از او شاپور ذوالاکتاف بر تخت نشست.",
           "mentionCount": 0,
-          "poemCount": 0
+          "poemCount": 0,
+          "conf": {
+            "father": "بالا"
+          }
         },
         {
           "id": "shapur_3",
@@ -2315,7 +2830,11 @@
           ],
           "notes": "",
           "mentionCount": 0,
-          "poemCount": 0
+          "poemCount": 0,
+          "conf": {
+            "father": "بالا",
+            "children": "بالا"
+          }
         },
         {
           "id": "bahram_4",
@@ -2328,7 +2847,10 @@
           "children": [],
           "notes": "پس از او یزدگرد بزهکار بر تخت نشست.",
           "mentionCount": 0,
-          "poemCount": 0
+          "poemCount": 0,
+          "conf": {
+            "father": "بالا"
+          }
         },
         {
           "id": "yazdgerd_2",
@@ -2343,7 +2865,11 @@
           ],
           "notes": "در روایت‌ها به سخت‌گیری و کیش‌داری شهرت دارد.",
           "mentionCount": 0,
-          "poemCount": 0
+          "poemCount": 0,
+          "conf": {
+            "father": "بالا",
+            "children": "بالا"
+          }
         },
         {
           "id": "hormozd_3",
@@ -2356,7 +2882,10 @@
           "children": [],
           "notes": "برادر قباد و پیروز؛ به‌کوتاهی پادشاهی کرد.",
           "mentionCount": 0,
-          "poemCount": 0
+          "poemCount": 0,
+          "conf": {
+            "father": "بالا"
+          }
         },
         {
           "id": "kawus_qobad",
@@ -2369,7 +2898,10 @@
           "children": [],
           "notes": "این کاووس را با کی‌کاووس کیانی اشتباه نگیرید.",
           "mentionCount": 0,
-          "poemCount": 0
+          "poemCount": 0,
+          "conf": {
+            "father": "بالا"
+          }
         },
         {
           "id": "zam",
@@ -2382,7 +2914,10 @@
           "children": [],
           "notes": "",
           "mentionCount": 0,
-          "poemCount": 0
+          "poemCount": 0,
+          "conf": {
+            "father": "بالا"
+          }
         },
         {
           "id": "ardeshir_2",
@@ -2395,7 +2930,10 @@
           "children": [],
           "notes": "لقب «نکوکار» به دادگری او اشاره دارد.",
           "mentionCount": 0,
-          "poemCount": 0
+          "poemCount": 0,
+          "conf": {
+            "father": "بالا"
+          }
         },
         {
           "id": "ardeshir_shiruyi",
@@ -2408,7 +2946,10 @@
           "children": [],
           "notes": "پس از او روزگار آشوب بر تخت ساسانیان چیره شد.",
           "mentionCount": 0,
-          "poemCount": 0
+          "poemCount": 0,
+          "conf": {
+            "father": "بالا"
+          }
         },
         {
           "id": "bistun",
@@ -2428,39 +2969,48 @@
           "name": "کردیه (کردی)",
           "roleCat": "پهلوان",
           "roleText": "از خاندان بهرام چوبین",
-          "father": "bahram_chobin",
+          "father": "bahramchobin",
           "mother": null,
           "spouses": [],
           "children": [],
           "notes": "",
           "mentionCount": 0,
-          "poemCount": 0
+          "poemCount": 0,
+          "conf": {
+            "father": "بالا"
+          }
         },
         {
           "id": "nouzar_chobin",
           "name": "نوذر (پسر بهرام چوبین)",
           "roleCat": "پهلوان",
           "roleText": "پسر بهرام چوبین",
-          "father": "bahram_chobin",
+          "father": "bahramchobin",
           "mother": null,
           "spouses": [],
           "children": [],
           "notes": "پس از شکست پدر از سوی خسرو پرویز پذیرفته شد.",
           "mentionCount": 0,
-          "poemCount": 0
+          "poemCount": 0,
+          "conf": {
+            "father": "بالا"
+          }
         },
         {
           "id": "farhad_chobin",
           "name": "فرهاد (پسر بهرام چوبین)",
           "roleCat": "پهلوان",
           "roleText": "پسر بهرام چوبین",
-          "father": "bahram_chobin",
+          "father": "bahramchobin",
           "mother": null,
           "spouses": [],
           "children": [],
           "notes": "",
           "mentionCount": 0,
-          "poemCount": 0
+          "poemCount": 0,
+          "conf": {
+            "father": "بالا"
+          }
         },
         {
           "id": "shahriyar_khosrow",
@@ -2475,7 +3025,11 @@
           ],
           "notes": "در روایت‌های پایان ساسانیان.",
           "mentionCount": 0,
-          "poemCount": 0
+          "poemCount": 0,
+          "conf": {
+            "father": "بالا",
+            "children": "بالا"
+          }
         },
         {
           "id": "frood_khosrow",
@@ -2488,7 +3042,10 @@
           "children": [],
           "notes": "هم‌نام با فرود پسر سیاوش؛ نباید با او یکسان گرفت.",
           "mentionCount": 0,
-          "poemCount": 0
+          "poemCount": 0,
+          "conf": {
+            "father": "بالا"
+          }
         },
         {
           "id": "mardanshah",
@@ -2501,7 +3058,10 @@
           "children": [],
           "notes": "",
           "mentionCount": 0,
-          "poemCount": 0
+          "poemCount": 0,
+          "conf": {
+            "father": "بالا"
+          }
         },
         {
           "id": "maya",
@@ -2514,7 +3074,10 @@
           "children": [],
           "notes": "",
           "mentionCount": 0,
-          "poemCount": 0
+          "poemCount": 0,
+          "conf": {
+            "father": "بالا"
+          }
         },
         {
           "id": "sasan_yazdgerd",
@@ -2527,7 +3090,10 @@
           "children": [],
           "notes": "",
           "mentionCount": 0,
-          "poemCount": 0
+          "poemCount": 0,
+          "conf": {
+            "father": "بالا"
+          }
         },
         {
           "id": "shahrbano",
@@ -2540,7 +3106,10 @@
           "children": [],
           "notes": "نامش در روایت‌های دوران اسلامی پرآوازه است.",
           "mentionCount": 0,
-          "poemCount": 0
+          "poemCount": 0,
+          "conf": {
+            "father": "بالا"
+          }
         },
         {
           "id": "adrez",
@@ -2553,7 +3122,10 @@
           "children": [],
           "notes": "",
           "mentionCount": 0,
-          "poemCount": 0
+          "poemCount": 0,
+          "conf": {
+            "father": "بالا"
+          }
         },
         {
           "id": "farrokh_hormozd",
@@ -2568,7 +3140,10 @@
           ],
           "notes": "پدر رستم فرخزاد و فرخزاد.",
           "mentionCount": 0,
-          "poemCount": 0
+          "poemCount": 0,
+          "conf": {
+            "children": "بالا"
+          }
         },
         {
           "id": "farrokhzad",
@@ -2581,7 +3156,10 @@
           "children": [],
           "notes": "برادر رستم فرخزاد؛ از روزگاران پایانی ساسانیان.",
           "mentionCount": 0,
-          "poemCount": 0
+          "poemCount": 0,
+          "conf": {
+            "father": "بالا"
+          }
         }
       ]
     },
@@ -2669,7 +3247,10 @@
           ],
           "notes": "در تبارنامهٔ دانشنامه تبار آرش کمانگیر به او رسیده است.",
           "mentionCount": 0,
-          "poemCount": 0
+          "poemCount": 0,
+          "conf": {
+            "children": "بالا"
+          }
         },
         {
           "id": "arshak_2",
@@ -2684,7 +3265,11 @@
           ],
           "notes": "",
           "mentionCount": 0,
-          "poemCount": 0
+          "poemCount": 0,
+          "conf": {
+            "father": "بالا",
+            "children": "بالا"
+          }
         },
         {
           "id": "friyapet",
@@ -2700,7 +3285,11 @@
           ],
           "notes": "",
           "mentionCount": 0,
-          "poemCount": 0
+          "poemCount": 0,
+          "conf": {
+            "father": "بالا",
+            "children": "بالا"
+          }
         },
         {
           "id": "farhad_1",
@@ -2713,7 +3302,10 @@
           "children": [],
           "notes": "برادر مهرداد یکم.",
           "mentionCount": 0,
-          "poemCount": 0
+          "poemCount": 0,
+          "conf": {
+            "father": "بالا"
+          }
         },
         {
           "id": "mehrdad_1",
@@ -2728,7 +3320,11 @@
           ],
           "notes": "در روزگار او قلمرو اشکانیان گسترش یافت.",
           "mentionCount": 0,
-          "poemCount": 0
+          "poemCount": 0,
+          "conf": {
+            "father": "بالا",
+            "children": "بالا"
+          }
         },
         {
           "id": "rudugun",
@@ -2741,7 +3337,10 @@
           "children": [],
           "notes": "",
           "mentionCount": 0,
-          "poemCount": 0
+          "poemCount": 0,
+          "conf": {
+            "father": "بالا"
+          }
         },
         {
           "id": "mehrdad_2",
@@ -2798,7 +3397,11 @@
           ],
           "notes": "",
           "mentionCount": 0,
-          "poemCount": 0
+          "poemCount": 0,
+          "conf": {
+            "spouses": "بالا",
+            "children": "بالا"
+          }
         },
         {
           "id": "moza",
@@ -2816,7 +3419,11 @@
           ],
           "notes": "مادر فرهاد پنجم و پاکور.",
           "mentionCount": 0,
-          "poemCount": 0
+          "poemCount": 0,
+          "conf": {
+            "spouses": "بالا",
+            "children": "بالا"
+          }
         },
         {
           "id": "farhad_5",
@@ -2829,7 +3436,11 @@
           "children": [],
           "notes": "با مادرش بر تخت نشست.",
           "mentionCount": 0,
-          "poemCount": 0
+          "poemCount": 0,
+          "conf": {
+            "father": "بالا",
+            "mother": "بالا"
+          }
         },
         {
           "id": "pakor",
@@ -2842,7 +3453,11 @@
           "children": [],
           "notes": "",
           "mentionCount": 0,
-          "poemCount": 0
+          "poemCount": 0,
+          "conf": {
+            "father": "بالا",
+            "mother": "بالا"
+          }
         },
         {
           "id": "ardavan_1",
@@ -2857,7 +3472,10 @@
           ],
           "notes": "نیای شاخهٔ اردوانیان.",
           "mentionCount": 0,
-          "poemCount": 0
+          "poemCount": 0,
+          "conf": {
+            "children": "بالا"
+          }
         },
         {
           "id": "balash_ashkani",
@@ -2872,7 +3490,11 @@
           ],
           "notes": "نیای شاهان «بلاش» در تبارنامه.",
           "mentionCount": 0,
-          "poemCount": 0
+          "poemCount": 0,
+          "conf": {
+            "father": "بالا",
+            "children": "بالا"
+          }
         },
         {
           "id": "house_spandiyar",
