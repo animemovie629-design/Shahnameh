@@ -27,7 +27,7 @@ void main() {
   runApp(const ShahnamehApp());
 }
 
-const String kAppVersion = '5.0.5';
+const String kAppVersion = '5.0.6';
 const String kUpdatesUrl =
     'https://raw.githubusercontent.com/animemovie629-design/Shahnameh/main/updates.json';
 const String kReleasesUrl =
@@ -385,7 +385,72 @@ class EncyclopediaData {
   static Future<EncyclopediaData> load() async {
     final str = await rootBundle.loadString('assets/characters.json');
     final raw = json.decode(str) as Map<String, dynamic>;
-    return EncyclopediaData.fromJsonMap(raw);
+    final base = EncyclopediaData.fromJsonMap(raw);
+    // باگ تب‌های خالی: characters.json فقط کلید «characters» دارد و کلیدهای
+    // places/timeline در آن نیستند؛ اگر همان از base رد می‌شد، تب «مکان‌ها» و
+    // تب «خط زمانی» همیشه پیام «ثبت نشده است» می‌نمودند.
+    // مکان‌ها از assets/map_places.json (۸۲ مکان اطلس) و خط زمانی از
+    // assets/timeline.json بار می‌شوند و در نبود فایل، تب پیام خالی می‌دهد.
+    List<PlaceInfo> places = base.places;
+    List<TimelineEntry> timeline = base.timeline;
+    if (places.isEmpty) {
+      try {
+        final mapStr = await rootBundle.loadString('assets/map_places.json');
+        final mapRaw = json.decode(mapStr) as Map<String, dynamic>;
+        final rawPlaces = ((mapRaw['places'] as List?) ?? const [])
+            .whereType<Map>()
+            .map((e) => Map<String, dynamic>.from(e))
+            .toList();
+        if (rawPlaces.isNotEmpty) {
+          // نگاشت نام‌های فارسی شخصیت‌ها به شناسهٔ دانشنامه برای چیپ‌های
+          // «شخصیت‌های مرتبط» هر مکان.
+          final nameToId = <String, String>{};
+          for (final c in base.characters) {
+            nameToId[normalizePersianSearch(c.name)] = c.id;
+            for (final a in c.aliases) {
+              nameToId.putIfAbsent(normalizePersianSearch(a), () => c.id);
+            }
+          }
+          String? resolve(String name) =>
+              nameToId[normalizePersianSearch(name)];
+          places = rawPlaces.map((j) {
+            final desc =
+                (j['description'] ?? j['desc'] ?? j['summary'] ?? '').toString();
+            final charIds = ((j['characters'] as List?) ?? const [])
+                .map((e) => resolve(e.toString()))
+                .whereType<String>()
+                .toSet()
+                .toList();
+            return PlaceInfo(
+              id: j['id']?.toString() ?? '',
+              name: (j['name'] ?? j['title'] ?? '').toString(),
+              desc: desc,
+              charIds: charIds,
+            );
+          }).toList();
+        }
+      } catch (_) {
+        // نبود فایل نقشه فقط یعنی تب با پیام «مکانی ثبت نشده است» رندر می‌شود.
+      }
+    }
+    if (timeline.isEmpty) {
+      try {
+        final tStr = await rootBundle.loadString('assets/timeline.json');
+        final tRaw = json.decode(tStr) as Map<String, dynamic>;
+        timeline = ((tRaw['timeline'] as List?) ?? const [])
+            .whereType<Map>()
+            .map((e) => TimelineEntry.fromJson(Map<String, dynamic>.from(e)))
+            .toList();
+      } catch (_) {
+        // نبود فایل خط زمانی هم نرم‌مدیریت می‌شود.
+      }
+    }
+    return EncyclopediaData(
+      characters: base.characters,
+      families: base.families,
+      places: places,
+      timeline: timeline,
+    );
   }
 }
 
