@@ -59,8 +59,9 @@ void main() {
     });
 
     test('دسته‌های دانشنامه تعریف کامل دارند', () {
-      // ۴ دستهٔ پایه + ۴ دستهٔ افزودهٔ دانشنامهٔ پژوهشی (enemies/women/wise/mythical)
-      expect(kCharacterCategories.length, 8);
+      // ۴ دستهٔ پایه + ۷ دستهٔ افزودهٔ دانشنامهٔ پژوهشی
+      // (enemies/women/wise/mythical/yazatas/houses/concepts)
+      expect(kCharacterCategories.length, 11);
       expect(kCharacterCategories['heroes'], contains('پهلوانان'));
       expect(kCharacterCategories['gods'], contains('ایزدان'));
       expect(kCharacterCategories['demons'], contains('دشمنان'));
@@ -69,6 +70,9 @@ void main() {
       expect(kCharacterCategories['women'], contains('بانوان'));
       expect(kCharacterCategories['wise'], contains('دانایان'));
       expect(kCharacterCategories['mythical'], contains('شگفت'));
+      expect(kCharacterCategories['yazatas'], contains('امشاسپندان'));
+      expect(kCharacterCategories['houses'], contains('خاندان'));
+      expect(kCharacterCategories['concepts'], contains('مفاهیم'));
     });
   });
 
